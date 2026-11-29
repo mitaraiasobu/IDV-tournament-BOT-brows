@@ -723,7 +723,7 @@
   //        変えた内容は、上の「💾 保存」で、ほかのタブの変更といっしょに送る（抽選のあとは、裏で、対戦カードの用意とお知らせも行う） ─────
   var BRS = null, BRSEL = null, BRMSEL = null;                                                     // 保存していない変更：{draw, swaps, modes, starts, breaks}／入れ替えで1つ目に選んだチーム
   function brState() { if (!BRS) BRS = { draw: null, swaps: [], modes: {}, starts: {}, fmts: {}, flex: {}, dls: {}, bases: {}, breaks: null }; return BRS; }
-  function brDirty() { var b = BRS; return !!b && (!!b.draw || b.swaps.length > 0 || Object.keys(b.modes).length > 0 || Object.keys(b.flex || {}).length > 0 || Object.keys(b.dls || {}).length > 0 || Object.keys(b.bases || {}).length > 0 || Object.keys(b.streams || {}).length > 0 || Object.keys(b.pbreaks || {}).length > 0 || Object.keys(b.confirms || {}).length > 0 || Object.keys(b.starts).length > 0 || Object.keys(b.fmts || {}).length > 0 || b.breaks !== null || b.half !== undefined); }
+  function brDirty() { var b = BRS; return !!b && (!!b.draw || b.swaps.length > 0 || Object.keys(b.modes).length > 0 || Object.keys(b.flex || {}).length > 0 || Object.keys(b.dls || {}).length > 0 || Object.keys(b.bases || {}).length > 0 || Object.keys(b.streams || {}).length > 0 || Object.keys(b.pbreaks || {}).length > 0 || Object.keys(b.dsplits || {}).length > 0 || Object.keys(b.confirms || {}).length > 0 || Object.keys(b.starts).length > 0 || Object.keys(b.fmts || {}).length > 0 || b.breaks !== null || b.half !== undefined); }
   function fmtDT(s) { var d = parseLocal(s); return d ? (d.getMonth() + 1) + "/" + d.getDate() + " " + hhmm(d) : "--"; }
   function brNorm(B) {
     ["teams", "current", "rounds", "breaks"].forEach(function (k) { if (!Array.isArray(B[k])) B[k] = []; });   // 空のリストは、データ置き場（Firebase）で消えて届かない
@@ -1209,6 +1209,7 @@
     Object.keys(st.streams || {}).forEach(function (r) { ops.push({ op: "set_round_stream", round: Number(r), on: st.streams[r] }); });
     Object.keys(st.confirms || {}).forEach(function (r) { ops.push({ op: "set_round_confirm", round: Number(r), on: st.confirms[r] }); });      // ラウンドの確定ボタン
     Object.keys(st.pbreaks || {}).forEach(function (r) { ops.push({ op: "set_round_part_break", round: Number(r), on: st.pbreaks[r] }); });           // このラウンドから、配信を分ける
+    Object.keys(st.dsplits || {}).forEach(function (r) { ops.push({ op: "set_round_delay_split", round: Number(r), on: st.dsplits[r] }); });          // このラウンドから、遅延を分けて計算する
     Object.keys(st.starts).forEach(function (r) { ops.push({ op: "set_round_start", round: Number(r), at: st.starts[r] }); });
     if (st.half !== undefined) ops.push({ op: "set_settings", values: { half_minutes: st.half == null ? "" : st.half } });     // 想定時間（大会設定と同じ設定）
     if (st.breaks !== null) ops.push({ op: "set_breaks", items: st.breaks.map(function (b) { return { after: b.after, minutes: b.minutes, label: (b.label || "休憩").trim() || "休憩" }; }) });
@@ -1321,6 +1322,16 @@
         }));
         pbw.title = "「分ける」にすると、前のラウンドの終わりで、配信をいったん終え（本日の全試合が終了しました）、このラウンドから、もう一度、開会の演出で始めます";
         set.appendChild(pbw);
+      }
+      if (r.no >= 2) {                                                                                // 遅延を分けて計算するか（配信の有無に関係なく。決めていなければ、日付が変わるラウンドで分ける）
+        st.dsplits = st.dsplits || {};
+        var ds = st.dsplits[r.no] != null ? st.dsplits[r.no] : r.delay_split;
+        var dsw = el("div", "muted", "遅延：");
+        dsw.appendChild(sseg([["0", "前のラウンドの遅延を引き継ぐ"], ["1", "⏱ ここから、遅延を分けて計算する"]], ds ? "1" : "0", function (x) {
+          var want = x === "1"; if (want === !!r.delay_split) delete st.dsplits[r.no]; else st.dsplits[r.no] = want; renderBracket();
+        }));
+        dsw.title = "「分けて計算する」にすると、前のラウンドまでの遅延を、このラウンドからは足しません（別の日・別の時間帯のラウンドなど）。決めていないときは、前のラウンドの開始から12時間以上あいていれば、分けます";
+        set.appendChild(dsw);
       }
       var cur = st.starts[r.no] !== undefined ? st.starts[r.no] : (r.no === 1 ? B.start_at : r.override);
       var dt = el("input"); dt.type = "datetime-local"; dt.value = cur || ""; dt.title = r.no === 1 ? "大会日時（ラウンド1の開始）" : "日を分けるときの、このラウンドの開始（空＝前のラウンドから自動）";
