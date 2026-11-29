@@ -1471,7 +1471,7 @@
   }
   var SP_TOP = 0;
   function removePickCol() { var pc = $("sppick"); if (pc) pc.remove(); var lf = $("lofull"); if (lf) lf.remove(); }
-  function hunterChoosing() { return MY === "h" && !!UID && !!S && S.status === "done" && S.stage !== "play" && (S.loadout_pending || LO.edit) && !(ownLoadout() && !LO.edit); }
+  function hunterChoosing() { return SIDE === "h" && !!UID && !!S && S.status === "done" && S.stage !== "play" && (S.loadout_pending || LO.edit) && !(ownLoadout() && !LO.edit); }
   var LOCALC = {};                                                                          // いま選んだばかりの衣装（BOTの返事が来るまで、選択肢を出さない）
   function myCostumeCards() {                                                               // 自分が使うキャラのうち、衣装がまだ決まっていないもの（自分の側の秘密の中にある）
     var cs = (OPENED.data && OPENED.data.cs) || [];
@@ -1486,7 +1486,7 @@
     }).catch(function (e) { delete LOCALC[c.c]; SP_NOTE = { cls: "ng", text: "⚠ " + (e.message || "つながりませんでした。") }; }).then(function () { render(); });
   }
   function costumeBox() {                                                                   // 左の枠：そのキャラをPICKした人にだけ、虹色で目立つように出す
-    if (MY === "h" && S.loadout_pending) return null;                                      // ハンターは、人格・特質を選んでから（衣装は、そのあと）
+    if (SIDE === "h" && S.loadout_pending) return null;                                      // ハンターは、人格・特質を選んでから（衣装は、そのあと）
     var list = myCostumeCards();
     if (!list.length) {
       if (!S.costume_pending) return null;
@@ -1556,7 +1556,7 @@
   }
   function loadoutBox() {                                                                 // 左の枠（衣装より上）：ハンターには、選ぶまで目立つように。ほかの人には、待っていると知らせる
     if (!S || S.status !== "done" || S.stage === "play" || !MY) return null;
-    if (MY !== "h" || !UID) return null;                                                     // ハンター以外には、左の枠に「選んでいます…」を出さない
+    if (SIDE !== "h" || !UID) return null;                                                   // ハンターの選手だけ（ハンター側の観戦のメンバーには、出さない）
     var cur = ownLoadout(), editing = LO.edit || !cur;
     if (!editing) {                                                                       // 選び終わった：まとめだけ（試合の前なら、選び直せる）
       var dn = el("div", "lobox done");
@@ -1659,7 +1659,7 @@
       } else card.appendChild(el("div", "sub2", "サバイバー代表が、試合を省略するかを選んでいます…"));
     } else if (pm.phase === "game") {
       hunterRoomNote(card);
-      card.appendChild(el("div", "sub2", MY === "h" ? "試合が終了したら、Discordの「試合が終了した」ボタンを押してください。" : "試合中です。試合が終了すると、ハンター選手が、Discordのボタンを押します。"));
+      card.appendChild(el("div", "sub2", SIDE === "h" ? "試合が終了したら、Discordの「試合が終了した」ボタンを押してください。" : "試合中です。試合が終了すると、ハンター選手が、Discordのボタンを押します。"));
     } else if (pm.phase === "result") {
       if (pm.skip) card.appendChild(el("div", "sub2", "試合を省略して結果入力に移ります。好きな結果を入力してください。"));
       if (entryMine && UID) {
