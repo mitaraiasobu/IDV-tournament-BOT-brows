@@ -1107,6 +1107,35 @@
     }
   });
 
+  // ───── 🚪 脱退・取り消し・失格（見るだけ） ─────
+  TABS.push({
+    id: "lv", label: "🚪 脱退・取り消し・失格",
+    intro: "Discordサーバーから抜けた人・エントリーを取り消した人・失格のチームの一覧です（見るだけ）。",
+    render: function (root, K) {
+      var el = K.el, X = (K.data() || {}).leaves || {};
+      function list(c, rows, line) {
+        if (!(rows || []).length) { c.appendChild(el("div", "note", "（ありません）")); return; }
+        rows.forEach(function (r) { var d = el("div", ""); d.style.cssText = "padding:6px 0;border-top:1px solid var(--line)"; d.textContent = line(r); c.appendChild(d); });
+      }
+      var w = box(el, "🚪 Discordサーバーから抜けた人（" + (X.days || 30) + "日の猶予中）",
+        "抜けてから" + (X.days || 30) + "日は、選手情報を消しません。そのあいだに戻れば、そのままです。戻らなければ、" + (X.days || 30) + "日たったときに、選手情報を消して、チームから外します。");
+      list(w, X.waiting, function (r) { return r.name + (r.team ? "（" + r.team + "）" : "") + "｜抜けた日 " + r.at + "｜あと " + r.days + " 日で消します"; });
+      root.appendChild(w);
+      var g = box(el, "🗑 抜けたため、消したもの", "Discordサーバーから抜けたあと、自動で消した記録です。");
+      list(g, X.gone, function (r) { return r.at + "｜" + r.what + "｜" + r.name; });
+      root.appendChild(g);
+      var c = box(el, "↩ エントリーの取り消し", "チーム・選手・マネージャーの削除と、エントリーの取り下げの記録です。");
+      list(c, X.cancel, function (r) { return r.at + "｜" + r.what + "｜" + r.name + (r.by ? "（" + r.by + "）" : ""); });
+      root.appendChild(c);
+      var q = box(el, "🚫 失格のチーム", "いま失格になっているチームです。");
+      list(q, X.dq, function (r) { return r.team + "｜ラウンド" + r.round + "から｜" + (r.reason || "理由なし") + "｜" + r.at; });
+      root.appendChild(q);
+      var m = box(el, "🚫 試合ごとの失格", "試合ごとに決めた失格（放置など）の記録です。");
+      list(m, X.match_dq, function (r) { return r.at + "｜" + r.match + "｜" + (r.both ? "両チーム" : (r.team || "")) + "｜" + (r.reason || "理由なし") + (r.by ? "（" + r.by + "）" : ""); });
+      root.appendChild(m);
+    }
+  });
+
   // ───── ⚠ やり直し・削除（取り返しがつかない操作） ─────
   // ───── 🎬 リハーサル ─────
   TABS.push({
