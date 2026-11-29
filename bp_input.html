@@ -1423,7 +1423,7 @@
   function hunterWaitNote(card) {                                                           // ハンター側：人格・特質（と衣装）を選び終えるまで、部屋に入る案内は出さない（混乱しないように）
     if (MY !== "h" || S.hunter_room_ready !== false) return false;
     var box = el("div", "hrn"); box.appendChild(el("div", "big", "🎭 先に、左の枠で選んでください"));
-    box.appendChild(el("div", "sub2", S.loadout_pending ? "人格（2つ）と特質（1つ）を選ぶと、次に進みます。（衣装がある場合は、そのあとに衣装も選びます）" : "使用する衣装を選ぶと、部屋に入る案内が出ます。"));
+    box.appendChild(el("div", "sub2", S.loadout_pending ? "人格（2つまで）と特質（1つ）を決めると、次に進みます。（衣装がある場合は、そのあとに衣装も選びます）" : "使用する衣装を選ぶと、部屋に入る案内が出ます。"));
     box.appendChild(el("div", "sub2", "全部選び終わるまで、部屋には入らないでください。"));
     card.appendChild(box);
     return true;
@@ -1512,12 +1512,12 @@
   var LO = { p: null, t: null, edit: false, busy: false }, DEMO_LO = null;
   function ownLoadout() {                                                                 // 自分の側（ハンター）の、いまの人格・特質（BOTが覚えているもの）
     var o = OPENED.data && OPENED.data.lo;
-    if (o && o.p && o.p.length === 2 && o.t != null) return { p: o.p.slice(), t: o.t };
+    if (o && o.t != null && (o.p || []).length <= 2) return { p: (o.p || []).slice(), t: o.t };          // 人格は0〜2個
     return window.BP_DEMO && DEMO_LO ? DEMO_LO : null;
   }
   function loDraft() { if (!LO.p) { var cur = ownLoadout(); LO.p = cur ? cur.p.slice() : []; LO.t = cur ? cur.t : null; } return LO; }
   function saveLoadout() {
-    var d = loDraft(); if (d.p.length !== 2 || d.t == null || LO.busy) return;
+    var d = loDraft(); if (d.p.length > 2 || d.t == null || LO.busy) return;
     var p = d.p.slice().sort(function (a, b) { return a - b; }), t = d.t;
     LO.busy = true; render();                                                             // すぐ「送信中…」にする
     showLoNotice();                                                                       // 「あとで変えてもOK」は、押した瞬間に出す（BOTの返事を待たない。下の行は「送信中…」）
@@ -1563,6 +1563,7 @@
       dn.appendChild(el("div", "lotitle", "🎭 ハンターの人格・特質"));
       var sm = el("div", "loicons");
       cur.p.forEach(function (i) { var f = el("figure"), im = el("img"); im.src = personaUrl("h", i); im.alt = PERSONA.h[i][1]; f.appendChild(im); f.appendChild(el("figcaption", "", PERSONA.h[i][1])); sm.appendChild(f); });
+      if (!cur.p.length) sm.appendChild(el("div", "trait", "人格なし"));                    // 人格を選ばなかった
       sm.appendChild(el("div", "trait", TRAITS[cur.t]));
       dn.appendChild(sm);
       var ch = el("button", "btn", "選び直す"); ch.type = "button"; ch.style.marginTop = "8px";
@@ -1571,10 +1572,10 @@
       return dn;
     }
     var d = loDraft(), box = el("div", "lobox lochoose");                                   // 選ぶ間は、画面全体に出す（ensurePickCol が #lofull に入れる）
-    box.appendChild(el("div", "lotitle", "🎭 人格（2つ）と特質（1つ）を選んでください！"));
+    box.appendChild(el("div", "lotitle", "🎭 人格（2つまで）と特質（1つ）を選んでください！"));
     var lt = el("div", "lotimer"); lt.id = "lotimer"; box.appendChild(lt); loTimer();          // 90秒の残り（過ぎたら、警告だけ。終わりにはしない）
     box.appendChild(el("div", "lonote", "生配信でキャスターが紹介します。ただし試合の前に変えても大丈夫です！ここで決定したものが絶対ではないため、最善の人格・特質で試合開始してください！"));
-    box.appendChild(el("div", "lolab", "人格（2つ）　" + d.p.length + "/2"));
+    box.appendChild(el("div", "lolab", "人格（2つまで・選ばなくてもOK）　" + d.p.length + "/2"));
     var pr = el("div", "lopers");
     PERSONA.h.forEach(function (pp, i) {
       var b = el("button", d.p.indexOf(i) >= 0 ? "on" : ""); b.type = "button"; b.title = pp[1];
@@ -1596,7 +1597,7 @@
     });
     box.appendChild(tr);
     var ok = el("button", "btn go", LO.busy ? "送信中…" : "決定する"); ok.type = "button"; ok.style.marginTop = "10px";
-    ok.disabled = d.p.length !== 2 || d.t == null || LO.busy;
+    ok.disabled = d.p.length > 2 || d.t == null || LO.busy;
     ok.addEventListener("click", saveLoadout);
     box.appendChild(ok);
     if (LO.busy) box.appendChild(el("div", "losending", "⏳ 送信中です。少しお待ちください…"));
