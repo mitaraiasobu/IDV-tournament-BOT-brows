@@ -2235,17 +2235,26 @@
     document.addEventListener(n, function () { PTR_DOWN = false; if (PTR_PEND) { PTR_PEND = false; setTimeout(function () { render(); }, 0); } }, true);
   });
   function softRender() { if (PTR_DOWN) { PTR_PEND = true; return; } render(); }
-  var NULLS = 0;
+  var NULLS = 0, GONE = 0, STOPPED = false;
+  // データを取る。通信の失敗（スマホでアプリを切り替えた瞬間・電波が弱いなど）は { ok: false }。データが無い（終わった・中止）ときだけ { ok: true, d: null }
+  function getData(u) {
+    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) { return { ok: true, d: d }; }, function () { return { ok: false }; });
+  }
   function refresh() {
-    return getJson(DATA_URL + "?t=" + Date.now()).then(function (d) {
+    return getData(DATA_URL + "?t=" + Date.now()).then(function (x) {
+      if (!x.ok) return;                                                                   // 通信の失敗では止めない（次の回に、取り直す）
+      var d = x.d;
       if (!d || d.kind !== "bp") {
         if (!S && NULLS++ < 30) {                                                          // 開いた直後で、まだデータが無い（BOTが公開するまで、数秒かかることがある）：止めずに、待って、取り直す
           var lw = $("work"); if (!lw.firstChild) { var lh = el("div", "hint", "読み込んでいます…（準備ができるまで、少しお待ちください）"); lw.appendChild(lh); }
           return;
         }
+        if (S && ++GONE < 3) return;                                                       // 1回だけ無い（BOTが書き直している途中など）：3回続けて無いときだけ、止める
         stopped(); return;
       }
-      NULLS = 0;
+      if (STOPPED) { location.reload(); return; }                                          // 止めたあとで、データが戻った：最初から読み直す
+      NULLS = 0; GONE = 0;
       var lwk = $("work"); if (!S && lwk.firstChild && !lwk.querySelector(".blk, .selwrap")) lwk.textContent = "";
       var changed = !S || d.cur !== S.cur || d.n !== S.n || d.status !== S.status || d.stage !== S.stage || d.confirmed !== S.confirmed || d.start_at !== S.start_at || d.costume_pending !== S.costume_pending || d.loadout_pending !== S.loadout_pending || d.hunter_room_ready !== S.hunter_room_ready || d.dummy_shot_at !== S.dummy_shot_at || d.gate !== S.gate
         || JSON.stringify([d.ended, d.res_in, d.res_mismatch, d.res_done]) !== JSON.stringify([S.ended, S.res_in, S.res_mismatch, S.res_done])
@@ -2256,7 +2265,10 @@
     });
   }
   function stopped() {
+    if (STOPPED) return;                                                                   // もう止めてある（ときどきの確かめを、続ける）
     clearInterval(timer);
+    if (key && BASE) timer = setInterval(function () { if (!document.hidden) refresh(); }, 10000);   // 止めたあとも、ときどき確かめる（間違いで止まったときに、戻れるように）
+    STOPPED = true;
     document.querySelector("main").classList.add("view"); $("notice").textContent = ""; $("bar").textContent = "";
     var w = $("work"); w.textContent = "";
     var b = el("div", "stop"); b.appendChild(el("h2", "", "このBAN/PICKは、ブラウザでは入力できません"));

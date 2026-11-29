@@ -2186,7 +2186,17 @@
   var LASTSIG = "";
   function load() {
     fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d) { document.getElementById("lead").textContent = "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。"; return; }
+      if (!d || d.closed) {                                                             // 募集が終わった（抽選のあとなど）：大会ルールだけは、読めるように
+        var ld = document.getElementById("lead"); ld.textContent = "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
+        if (d && d.title) document.getElementById("ttl").textContent = d.title;
+        if (d && /^[A-Za-z0-9]{12}$/.test(d.rulebook || "") && !document.getElementById("rbopen")) {
+          var rr = el("div", "row"), rbtn = el("button", "go", "📖 大会ルールを見る"); rbtn.type = "button"; rbtn.id = "rbopen";
+          rbtn.addEventListener("click", function () { try { localStorage.setItem("rb_back:" + d.rulebook, location.href); } catch (e) { /* そのまま */ } location.href = "rulebook.html?t=" + d.rulebook; });
+          rr.appendChild(rbtn); ld.parentNode.insertBefore(rr, ld.nextSibling);
+        }
+        return;
+      }
+      var rbo = document.getElementById("rbopen"); if (rbo) rbo.parentNode.remove();      // 募集がまた始まった
       D = d; loadRulebook(); if (me && d.cs) admInit();
       var r = d.result;
       if (ADM_WAIT && r && r.nonce === ADM_WAIT) {                                    // 管理者かどうかの返事（静かに受け取る）
