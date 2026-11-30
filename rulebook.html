@@ -799,7 +799,7 @@
     main.appendChild(allBar());
     if (t.builtin !== "home") navButtons(main, true);                                           // ◀ 戻る・次へ ▶ は、上にも（ホームは、いちばん下に「次へ」）
     if (t.builtin === "quiz") {                                                          // 📝 ルールの確認テスト（専用のページ）
-      if (RBF.quizDone(key, D)) main.appendChild(el("div", "msg", "✅ 確認テストに合格しています。エントリーできる状態です。"));
+      if (RBF.quizDone(key, D)) { main.appendChild(el("div", "msg", "✅ 確認テストに合格しています。エントリーできる状態です。")); main.appendChild(RBF.quizReview(D)); }     // 合格したあとも、控え（問題と答え）を見られる
       else if (allRead()) main.appendChild(RBF.quizBox(key, D, function () { setTimeout(function () { render(); showReady(); }, 600); }));
       else {
         var qw = el("div", "msg", "先に、すべてのルールを読んで「既読」にしてください。読み終わると、ここで確認テストに答えられます。");

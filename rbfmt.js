@@ -35,6 +35,15 @@
     if (k === "n") { var n = /^(\d+)/.exec(s); return n ? String(+n[1]) : s; }
     return s;
   }
+  function quizReview(doc) {                                                          // 合格したあとの、テストの控え（問題と、正しい答え）
+    var box = el("div", "rbquiz"); box.appendChild(el("h3", "", "📝 確認テストの控え"));
+    quizList(doc).forEach(function (q, i) {
+      var it = el("div", "qi"); it.appendChild(el("div", "qq", "Q" + (i + 1) + ". " + q.q));
+      it.appendChild(el("div", "qans", "答え：" + (q.k === "c" ? (q.o || [])[q.a] : q.k === "t" ? normAns("t", q.a) : String(q.a))));
+      box.appendChild(it);
+    });
+    return box;
+  }
   function quizBox(pub, doc, onPass) {
     var qs = quizList(doc), box = el("div", "rbquiz"), ans = {};
     box.appendChild(el("h3", "", "📝 ルールの確認テスト"));
@@ -314,6 +323,7 @@
       ".rbquiz .qq{font-weight:800;margin-bottom:6px}.rbquiz .qo{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer}" +
       ".rbquiz .qin{font:inherit;font-size:18px;padding:6px 10px;width:10em;border-radius:8px}" +
       ".rbquiz .qtime{display:flex;align-items:center;gap:6px}.rbquiz .qhm{width:3.2em;text-align:center}.rbquiz .qcolon{font-size:22px;font-weight:900}.rbquiz .qunit{opacity:.7;font-size:14px}" +
+      ".rbquiz .qans{font-weight:800;color:#3ad38a}" +
       ".rbquiz .go{margin-top:8px;font-size:17px;padding:10px 26px}.rbquiz .qres{margin-top:8px;font-weight:800}.rbquiz .qres.ng{color:#ff6b7d}.rbquiz .qres.ok{color:#3ad38a}";
     document.head.appendChild(s);
   }
@@ -431,5 +441,5 @@
 
   window.RBF = { render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
                   markChanges: markChanges, changeFor: changeFor, seenId: seenId, setSeen: setSeen, kindChanges: kindChanges, attention: attention,
-                  quizList: quizList, quizDone: quizDone, quizBox: function (pub, doc, onPass) { css(); return quizBox(pub, doc, onPass); }, markAll: markAll, normAns: normAns };
+                  quizList: quizList, quizDone: quizDone, quizBox: function (pub, doc, onPass) { css(); return quizBox(pub, doc, onPass); }, quizReview: function (doc) { css(); return quizReview(doc); }, markAll: markAll, normAns: normAns };
 })();
