@@ -1315,7 +1315,8 @@
     if (!S || !S.gate) { GATE_AUTO = false; return; }
     if (HOST && UID && !GATE_AUTO) {                                                         // BAN/PICKが終わったら、すぐ（「BANPICK完了」の演出の間に、BOTの返事が届くように）
       GATE_AUTO = true;
-      sendAct("roomok").then(function () { return refresh(); }).catch(function () { GATE_AUTO = false; });
+      sendAct("roomok").then(function (res) { if (!(res && (res.ok || /もう終わって/.test(res.error || "")))) setTimeout(function () { GATE_AUTO = false; buildGate(); }, 1500); return refresh(); })   // 返事が無い・断られた：少しして送り直す
+        .catch(function () { setTimeout(function () { GATE_AUTO = false; buildGate(); }, 1500); });
     }
   }
   // ───── 試合中：試合終了（サバイバー側・ハンター側の両方が押す。試合開始の3分後から）→結果の入力（両側が入力して、一致したら登録） ─────
