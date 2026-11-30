@@ -435,7 +435,7 @@
   #notice .bar.waiting { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #notice .bar.waiting .wlate { flex-basis: 100%; font-size: .72em; color: #ff6b7d; white-space: pre-line; animation: blink .8s steps(2, start) infinite; }
   #notice .bar.waiting .wlate:empty { display: none; }
-  #notice .bar.waiting .wtime { margin-left: 10px; font-variant-numeric: tabular-nums; } #notice .bar.waiting .wtime.warn { color: var(--gold); } #notice .bar.waiting .wtime.ng { color: #ff6b7d; }
+  #notice .bar.waiting .wtime { margin-left: 10px; font-variant-numeric: tabular-nums; } #notice .bar.waiting .wtime.warn { color: var(--gold); } #notice .bar.waiting .wtime.ng { color: #ff6b7d; animation: blink .6s steps(2, start) infinite; }
   .wspin { display: inline-block; animation: wspin 1.6s ease-in-out infinite; }
   .wdots i { font-style: normal; font-size: 9px; margin-left: 4px; display: inline-block; animation: wdot 1.2s ease-in-out infinite; } .wdots i:nth-child(2) { animation-delay: .2s; } .wdots i:nth-child(3) { animation-delay: .4s; }
   .wshine { position: absolute; left: 0; bottom: 0; height: 3px; width: 35%; background: linear-gradient(90deg, transparent, var(--ac), transparent); animation: wshine 1.8s linear infinite; }
@@ -1165,8 +1165,7 @@
     lt.hidden = true;                                                                      // 赤い帯は出さない（「◯◯の操作中です」の下に書く）
     if (!S || S.status !== "active" || !S.since) { st.textContent = ""; st.className = ""; if (wl0) wl0.textContent = ""; return; }
     var e = Math.max(0, Math.floor(Date.now() / 1000 - S.since)), lim = S.limit || 90, over = e >= lim;
-    st.textContent = "⏱ " + e + "/" + lim + "秒";                                                     // 短く（右上の1行に収める。過ぎたら、赤く点滅）                // 「1:25/90秒」ではなく、秒だけ（85/90秒）
-    st.className = over ? "ng" : e >= lim - 20 ? "warn" : "ok";
+    st.textContent = ""; st.className = "";                                                // 右上の時間は出さない（「◯◯の操作中です」の中に、残りの秒数を出す）
     if (over && myTurn()) overAlert("bp:" + S.sid + ":" + S.cur + ":" + S.since);
     if (wt0) { wt0.textContent = over ? "⏱ 0秒" : "⏱ 残り" + (lim - e) + "秒"; wt0.className = "wtime" + (over ? " ng" : lim - e <= 20 ? " warn" : ""); }
     if (wl0) wl0.textContent = !over ? "" : myTurn() ? OVER_TEXT                          // 入力する本人：ポップアップと同じ文
