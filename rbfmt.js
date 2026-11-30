@@ -24,6 +24,51 @@
     ((doc && doc.tabs) || []).forEach(function (t) { (t.sections || []).forEach(function (s) { n++; if (isRead(pub, s)) r++; }); });
     return { read: r, total: n };
   }
+  // ───── 大会ルールの確認テスト：全部読んだあと（「✅ 全て読んだ」でも）、最後に答える。合格の印は、読んだ印と同じ置き場（"q"＋問題の印。アカウントにも覚えてもらえる） ─────
+  function quizList(doc) { return (doc && Array.isArray(doc.quiz)) ? doc.quiz : []; }
+  function quizKey(pub, doc) { return "rb_read:" + pub + ":q" + hash(JSON.stringify(quizList(doc))).slice(0, 8); }
+  function quizDone(pub, doc) { if (!quizList(doc).length) return true; var k = quizKey(pub, doc); if (MEM[k]) return true; try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
+  function markAll(pub, doc) { ((doc && doc.tabs) || []).forEach(function (t) { (t.sections || []).forEach(function (s) { setRead(pub, s, true); }); }); }
+  function normAns(k, v) {                                                             // 全角・「16時」「16：00」なども、同じ答えにする
+    var s = String(v == null ? "" : v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[：時]/g, ":").replace(/\s/g, "");
+    if (k === "t") { var m = /^(\d{1,2})(?::(\d{1,2}))?:?$/.exec(s.replace(/分$/, "")); return m ? (+m[1]) + ":" + ("0" + (+(m[2] || 0))).slice(-2) : s; }
+    if (k === "n") { var n = /^(\d+)/.exec(s); return n ? String(+n[1]) : s; }
+    return s;
+  }
+  function quizBox(pub, doc, onPass) {
+    var qs = quizList(doc), box = el("div", "rbquiz"), ans = {};
+    box.appendChild(el("h3", "", "📝 ルールの確認テスト"));
+    box.appendChild(el("div", "qlead", "最後に、大事なところの確認です。全部正解すると、エントリーできる状態になります。"));
+    var items = [];
+    qs.forEach(function (q, i) {
+      var it = el("div", "qi"); it.appendChild(el("div", "qq", "Q" + (i + 1) + ". " + q.q));
+      if (q.k === "c") {
+        (q.o || []).forEach(function (o, j) {
+          var lb = el("label", "qo"), r = el("input"); r.type = "radio"; r.name = "rbq" + i; r.value = String(j);
+          r.addEventListener("change", function () { ans[i] = j; it.classList.remove("ng"); });
+          lb.appendChild(r); lb.appendChild(el("span", "", o)); it.appendChild(lb);
+        });
+      } else {
+        var inp = el("input", "qin"); inp.type = "text"; inp.inputMode = q.k === "n" ? "numeric" : "text"; inp.placeholder = q.k === "t" ? "例：16:00" : "数字";
+        inp.addEventListener("input", function () { ans[i] = inp.value; it.classList.remove("ng"); }); it.appendChild(inp);
+      }
+      items.push(it); box.appendChild(it);
+    });
+    var res = el("div", "qres"), go = el("button", "go", "答え合わせ"); go.type = "button";
+    go.addEventListener("click", function () {
+      var bad = 0;
+      qs.forEach(function (q, i) {
+        var ok = q.k === "c" ? ans[i] === q.a : normAns(q.k, ans[i]) === normAns(q.k, q.a);
+        items[i].classList.toggle("ng", !ok); if (!ok) bad++;
+      });
+      if (bad) { res.className = "qres ng"; res.textContent = "まちがいが " + bad + " 問あります（赤い問題）。ルールを見直して、もう一度答えてください。"; return; }
+      var k = quizKey(pub, doc); MEM[k] = 1; try { localStorage.setItem(k, "1"); } catch (e) { /* そのまま */ }
+      res.className = "qres ok"; res.textContent = "🎉 全問正解です！";
+      if (onPass) onPass();
+    });
+    box.appendChild(go); box.appendChild(res);
+    return box;
+  }
   // ───── 変更前と変更後を比べて、変わったところに {chg}…{/chg} をつける（行ごとに比べて、変わった行は、前後で同じ頭と尻尾を除いた真ん中だけ） ─────
   var LINE_PREFIX = /^(\s*(?:#{1,3}\s+|[-・*]\s+|>\s?)?)/;
   function markLine(line, old) {
@@ -252,6 +297,12 @@
       ".rte.full .area{flex:1;min-height:0;overflow-y:auto;border-radius:0;font-size:17px;padding:16px 18px 40vh}" +
       "@media (pointer:coarse){.rte .tbar button{min-width:44px;min-height:44px}.rte .pal .sw{width:42px;height:42px}}" +
       "@media (max-width:640px){.rte .area{min-height:300px}.rte .tbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 8px}.rte .tbar button{flex:none;white-space:nowrap}}";
+    s.textContent += ".rbquiz{margin:18px 0;padding:16px;border:2px solid var(--accent,#6f95ff);border-radius:12px;background:var(--panel,rgba(0,0,0,.2))}" +
+      ".rbquiz h3{margin:0 0 6px;font-size:20px}.rbquiz .qlead{opacity:.85;margin-bottom:10px}" +
+      ".rbquiz .qi{padding:10px 12px;margin:8px 0;border-radius:10px;border:1px solid var(--line,#3a4157)}.rbquiz .qi.ng{border:2px solid #ff3b52;background:rgba(255,59,82,.1)}" +
+      ".rbquiz .qq{font-weight:800;margin-bottom:6px}.rbquiz .qo{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer}" +
+      ".rbquiz .qin{font:inherit;font-size:18px;padding:6px 10px;width:10em;border-radius:8px}" +
+      ".rbquiz .go{margin-top:8px;font-size:17px;padding:10px 26px}.rbquiz .qres{margin-top:8px;font-weight:800}.rbquiz .qres.ng{color:#ff6b7d}.rbquiz .qres.ok{color:#3ad38a}";
     document.head.appendChild(s);
   }
   function editor(value, onChange, opts) {
@@ -367,5 +418,6 @@
   }
 
   window.RBF = { render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
-                  markChanges: markChanges, changeFor: changeFor, seenId: seenId, setSeen: setSeen, kindChanges: kindChanges, attention: attention };
+                  markChanges: markChanges, changeFor: changeFor, seenId: seenId, setSeen: setSeen, kindChanges: kindChanges, attention: attention,
+                  quizList: quizList, quizDone: quizDone, quizBox: function (pub, doc, onPass) { css(); return quizBox(pub, doc, onPass); }, markAll: markAll, normAns: normAns };
 })();

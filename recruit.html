@@ -644,7 +644,7 @@
   }
   function rulesText() { return ((D && D.rules) || {}).apply || ""; }
   function rulesKey() { var t = rulesText(), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return "rc_rules:" + ((me && me.key) ? me.key.slice(0, 12) : "") + ":" + h; }
-  function rulesOk() { var g = rbGate(); if (g) return !g.loading && g.read >= g.total; if (!rulesText().trim()) return true; try { return localStorage.getItem(rulesKey()) === "1"; } catch (e) { return !!RULES_MEM; } }
+  function rulesOk() { var g = rbGate(); if (g) return !g.loading && g.read >= g.total && RBF.quizDone(rbKey(), RBDOC); if (!rulesText().trim()) return true; try { return localStorage.getItem(rulesKey()) === "1"; } catch (e) { return !!RULES_MEM; } }
   var RULES_MEM = false;
   function setRulesOk() { RULES_MEM = true; try { localStorage.setItem(rulesKey(), "1"); } catch (e) { /* そのまま */ } }
   function rulesGate(box, then) {                                                    // 登録の前：大会ルールを全部読んで「既読」に（ルールのページへ）。無い大会は、前からの「同意して進む」
@@ -653,8 +653,15 @@
       var c0 = el("div", "card"); c0.appendChild(el("h2", "", "📖 大会ルールを読んでください"));
       if (g.loading) { var rr0 = el("div", "row"), rb1 = el("button", "", "もう一度読み込む"); rb1.type = "button"; rb1.addEventListener("click", function () { loadRulebook(true); }); rr0.appendChild(rb1); setTimeout(function () { c0.appendChild(rr0); }, 0); }
       c0.appendChild(el("div", "lead", g.loading ? "大会ルールを読み込んでいます…" : "エントリーするには、大会ルールをすべて読んで「既読」にする必要があります。すべて読み終わると、「エントリーできる状態になりました！」と表示されて、エントリーに進めます。"));
+      if (!g.loading && g.read >= g.total && !RBF.quizDone(rbKey(), RBDOC)) {             // 全部読んだ：最後の確認テスト（このページでも答えられる）
+        c0.appendChild(RBF.quizBox(rbKey(), RBDOC, function () { syncReadUp(); setTimeout(function () { if (then) then(); else render(); }, 600); }));
+        box.appendChild(c0); return;
+      }
       if (!g.loading) {
         var pr = el("div", "msg", "読んだ：" + g.read + " / " + g.total); pr.style.fontWeight = "800"; c0.appendChild(pr);
+        var ra = el("button", "", "✅ 全て読んだ（すぐテストへ）"); ra.type = "button";               // 公開のページ・別の端末で、もう読んだ人
+        ra.addEventListener("click", function () { if (!confirm("大会ルールを、すべて読みましたか？\n「OK」で、全部を「既読」にして、確認テストに進みます。")) return; RBF.markAll(rbKey(), RBDOC); syncReadUp(); render(); });
+        c0.appendChild(ra);
         var r0 = el("div", "row"), b0 = el("button", "go", g.read ? "続きを読む（大会ルール）" : "大会ルールを開く"); b0.type = "button"; b0.addEventListener("click", openRulebook); r0.appendChild(b0); c0.appendChild(r0);
       }
       box.appendChild(c0); return;
@@ -1844,6 +1851,11 @@
   function render() {
     var grid = document.getElementById("grid"), mine = document.getElementById("mine");
     if (!D) return;
+    if (PAGE === "bracket" && rbKey()) {                                                // Discordの「🌐 トーナメント表を開く」から：大会ページのトーナメント表のタブへ（そこの「戻る」で、このページ（☰メニュー）に戻れる）
+      var bk = new URL(location.href); bk.searchParams.delete("p");
+      try { localStorage.setItem("rb_back:" + rbKey(), bk.href); } catch (e) { /* そのまま */ }
+      PAGE = "home"; location.replace("rulebook.html?t=" + rbKey() + "#tab=bracket"); return;
+    }
     var active = document.activeElement, focusTag = active && active.closest ? (active.closest("#mine") || active.closest("#ov")) : null;
     if (focusTag && ((active.tagName === "INPUT" && (active.type === "text" || active.type === "number" || active.type === "password" || active.type === "color")) || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;      // 文字を書いている途中だけ、描き直さない
     grid.textContent = ""; mine.textContent = "";
@@ -2249,6 +2261,8 @@
   document.getElementById("sharebtn").addEventListener("click", sharePrompt);
 
   load(); setInterval(load, 4000);
+  var LOADING_W = false;
+  setInterval(function () { if (WAIT && !LOADING_W) { LOADING_W = true; load(); setTimeout(function () { LOADING_W = false; }, 800); } }, 800);   // 送信中（BOTの返事を待っている間）は、早めに読み直す（データ送信中を短く）
 })();
 </script>
 </body>

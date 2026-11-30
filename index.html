@@ -57,7 +57,7 @@
   .bracket.wide .round.champ { width: 260px; }
   .round h2 { margin: 0; height: 44px; font-size: 24px; color: var(--sub); font-weight: 600; letter-spacing: .1em;
               display: flex; gap: 12px; align-items: center; }
-  .round h2 small { font-size: 15px; padding: 1px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .round h2 small { font-size: 22px; font-weight: 800; padding: 1px 12px; border: 2px solid var(--accent); color: var(--accent); border-radius: 999px; }   /* 試合形式（Bo1／Bo3）：大きく */
   .col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .group { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
   .group::after { content: ""; position: absolute; right: -20px; width: 20px; top: 25%; bottom: 25%;
@@ -220,7 +220,7 @@
   html.flow .bracket { display: flex; flex-direction: column; gap: 1.2em; }
   html.flow .round, html.flow .round.champ, html.flow .bracket.wide .round.champ { width: 100%; }
   html.flow .round h2 { height: auto; font-size: 1.1em; margin-bottom: .4em; }
-  html.flow .round h2 small { font-size: .7em; }
+  html.flow .round h2 small { font-size: .9em; }
   html.flow .col, html.flow .group { display: block; flex: none; }
   html.flow .group::after, html.flow .round .match::before, html.flow .round .match::after, html.flow .round .slot::before, html.flow .round .slot::after,
   html.flow .round.champ .box::before { display: none !important; }
@@ -403,9 +403,9 @@
   }
 
   // ── 1920x1080 を表示領域いっぱいに拡縮（OBSが1920x1080なら等倍） ──
-  // 縦長・狭い画面（スマホなど）は、横長の表を90°回して画面いっぱいに出す（スマホを横にして見る）。「縦に並べる」で、縦に並べる表示（flow）にもできる
+  // 縦長・狭い画面（スマホなど）は、最初は縦に並べる表示（flow）。「横向きの表で見る」で、横長の表を90°回して画面いっぱいに出す（スマホを横にして見る）こともできる
   var LAYOUT_KEY = "tournament_mobile_layout";
-  function getLayout() { try { return localStorage.getItem(LAYOUT_KEY) === "flow" ? "flow" : "rotate"; } catch (e) { return "rotate"; } }
+  function getLayout() { try { return localStorage.getItem(LAYOUT_KEY) === "rotate" ? "rotate" : "flow"; } catch (e) { return "flow"; } }   // スマホは、縦に並べる表示が最初（横向きの表は、小さくて、ポイントが読めない）
   function setLayout(v) { try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) { /* 保存できなくても、このまま表示する */ } }
   function layoutButton(show, flow) {
     var b = document.getElementById("layoutBtn");
@@ -653,9 +653,11 @@
   // ラウンドの進行方法と開始予定：「同時進行（実況・解説なし）・10/24 16:00 開始予定」
   function roundNote(rd) {
     var parts = [];
-    if (rd.concurrent === true) parts.push("同時進行（実況・解説なし）");
-    else if (rd.concurrent === false) parts.push("順番に進行");
+    if (rd.how) parts.push(rd.how + (rd.concurrent === true ? "（実況・解説なし）" : ""));   // 「全チーム同時に開始」「上から順に1試合ずつ」
+    else if (rd.concurrent === true) parts.push("全チーム同時に開始（実況・解説なし）");
+    else if (rd.concurrent === false) parts.push("上から順に1試合ずつ");
     if (rd.start) parts.push(fmtDT(rd.start_base || rd.start) + " 開始予定" + (rd.start_base ? shiftTag(rd.start_base, rd.start, rd.shift) : ""));
+    if (rd.mins) parts.push(rd.mins);                                                // 1試合にかかる時間（準備＋試合＋小休憩）
     return parts.join("・");
   }
   function roundCol(cls, title, fmt, body, note) {

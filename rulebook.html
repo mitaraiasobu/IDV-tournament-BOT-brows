@@ -328,6 +328,13 @@
     return box;
   }
   function allRead() { var p = allProg(); return p.total > 0 && p.read >= p.total; }
+  function entryOk() { return allRead() && RBF.quizDone(key, D); }                     // エントリーできる：全部読んで、確認テストにも合格
+  function lastTab() { return Math.max(0, tabs().length - 1); }
+  function readAllNow() {                                                             // 「✅ 全て読んだ」：別の端末・公開のページで読んだ人も、すぐテストに進める
+    if (!confirm("大会ルールを、すべて読みましたか？\n「OK」で、全部を「既読」にして、最後の確認テストに進みます。")) return;
+    RBF.markAll(key, D);
+    if (RBF.quizDone(key, D)) { render(); showReady(); } else goTab(lastTab());
+  }
   function backUrl() {                                                                // エントリーのページから来たとき：戻る先（同じサイトの、エントリーのページだけ）
     try { var b = localStorage.getItem("rb_back:" + key); if (!b) return ""; var u = new URL(b, location.href); return u.origin === location.origin && /\/recruit\.html$/.test(u.pathname) ? u.href : ""; } catch (e) { return ""; }
   }
@@ -345,6 +352,11 @@
     var p = allProg(), box = el("div", "allbar");
     var none = document.createDocumentFragment();                                     // 出すものが無いときは、枠ごと出さない（中身の無い棒を残さない）
     if (!p.total) return none;
+    if (p.read >= p.total && !RBF.quizDone(key, D)) {                                // 全部読んだ：あとは、最後の確認テスト
+      box.appendChild(el("div", "t", "📝 最後に、ルールの確認テストに答えてください（最後のページにあります）。"));
+      if (TAB !== lastTab()) { var tq = el("button", "go", "テストへ"); tq.type = "button"; tq.addEventListener("click", function () { goTab(lastTab()); }); box.appendChild(tq); }
+      return box;
+    }
     if (p.read >= p.total) {
       var seenK = "rb_ready_seen:" + key, seen = false;                                // 一度だけ出して、あとは、出さない
       try { seen = localStorage.getItem(seenK) === "1"; if (!seen) localStorage.setItem(seenK, "1"); } catch (e) { /* そのまま */ }
@@ -354,6 +366,7 @@
     } else {
       box.appendChild(el("div", "t", "エントリーするには、すべてのルールを「既読」にしてください　全体：" + p.read + " / " + p.total));
       var bar = el("div", "pb"), fill = el("div", "pf"); fill.style.width = Math.round(p.read * 100 / p.total) + "%"; bar.appendChild(fill); box.appendChild(bar);
+      var ra = el("button", "", "✅ 全て読んだ（テストへ）"); ra.type = "button"; ra.addEventListener("click", readAllNow); box.appendChild(ra);
     }
     return box;
   }
@@ -772,8 +785,8 @@
       var lastId = 0; RBF.kindChanges(D, t.builtin).forEach(function (c) { if (c.id > lastId) lastId = c.id; }); if (lastId) RBF.setSeen(key, t.builtin, lastId);          // 見たので、次からは！をつけない（この表示では、まだ目立つ）
       if (t.builtin === "bp") { var bw = el("div", "bpw"); main.appendChild(bw); drawBp(bw); }
       else {
-        var lb = el("div", "lytbar"), lk = "tournament_mobile_layout", lbb = el("button"); lbb.type = "button";           // 「縦に並べて見る」：表の外の、上に置く（スマホだけ）
-        function lbT() { var fl = false; try { fl = localStorage.getItem(lk) === "flow"; } catch (e) { /* 既定 */ } return fl; }
+        var lb = el("div", "lytbar"), lk = "tournament_mobile_layout", lbb = el("button"); lbb.type = "button";           // 「横向きの表で見る／縦に並べて見る」：表の外の、上に置く（スマホだけ。最初は、縦の表示）
+        function lbT() { var fl = true; try { fl = localStorage.getItem(lk) !== "rotate"; } catch (e) { fl = true; } return fl; }
         function lbS() { lbb.textContent = lbT() ? "↻ 横向きの表で見る" : "☰ 縦に並べて見る"; } lbS();
         lbb.addEventListener("click", function () { try { localStorage.setItem(lk, lbT() ? "rotate" : "flow"); } catch (e) { /* 保存できなくても */ } lbS(); main.querySelectorAll(".bkw iframe").forEach(function (fr) { try { fr.contentWindow.postMessage({ type: "rb_layout" }, location.origin); } catch (e) { /* そのまま */ } }); });
         lb.appendChild(lbb); main.appendChild(lb);
@@ -821,7 +834,7 @@
         var tgt = document.getElementById("sec" + (nx >= 0 ? nx : i)); if (tgt) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
         var tabDone = false;
         if (nx < 0) { var c2 = counts(t); if (c2[0] === c2[1]) { tabDone = true; toast("✓ 「" + nm(t) + "」を全部読みました。" + (TAB < tabs().length - 1 ? "次のタブへ進みます。" : "")); } }
-        if (!wasAll && allRead()) showReady();
+        if (!wasAll && allRead()) { if (RBF.quizDone(key, D)) showReady(); else setTimeout(function () { toast("📝 最後に、ルールの確認テストに答えてください。"); goTab(lastTab()); }, 700); }
         else if (tabDone && TAB < tabs().length - 1) setTimeout(function () { goTab(TAB + 1); }, 700);          // このタブを全部読んだ：自動で次のタブへ
       });
       dn.appendChild(db); bd.appendChild(dn); d.appendChild(bd); main.appendChild(d);
@@ -830,6 +843,9 @@
   }
   function navButtons(main) {                                                         // 前のタブ・次のタブ
     var ts = tabs(), nv = el("div", "nav");
+    if (TAB === ts.length - 1 && allRead() && !RBF.quizDone(key, D)) {                  // 最後のページ：全部読んだら、確認テスト（合格で、エントリーできる状態に）
+      main.appendChild(RBF.quizBox(key, D, function () { setTimeout(function () { render(); showReady(); }, 600); }));
+    }
     if (TAB > 0) { var p = el("button", "", "◀ 戻る"); p.title = nm(ts[TAB - 1]); p.type = "button"; p.addEventListener("click", function () { goTab(TAB - 1); }); nv.appendChild(p); } else nv.appendChild(el("span"));
     if (TAB < ts.length - 1) { var n = el("button", "go", "次へ ▶"); n.title = nm(ts[TAB + 1]); n.type = "button"; n.addEventListener("click", function () { goTab(TAB + 1); }); nv.appendChild(n); }
     main.appendChild(nv);
@@ -850,6 +866,7 @@
         if (!d || !d.tabs) { if (!D) document.getElementById("msg").textContent = "まだ、大会ルールはありません。"; return; }
         var sg = JSON.stringify(d); if (sg === SIG) return; SIG = sg; BP = null;
         var first = !D; D = d; paint();
+        if (first && /tab=bracket/.test(location.hash)) { var bix = tabs().findIndex(function (t) { return t.builtin === "bracket"; }); if (bix >= 0) TAB = bix; }   // 「🌐 トーナメント表を開く」ボタンから：トーナメント表のタブ
         if (first) { var nm = /name=([^&]+)/.exec(location.hash); if (nm) { var want = decodeURIComponent(nm[1]); (d.tabs || []).some(function (t, i) { if (String(t.title || "").indexOf(want) >= 0) { TAB = i; return true; } return false; }); } }   // 大会設定ブラウザの「実際のページを見る」：そのタブを開く
         if (first || !document.getElementById("menu").hidden || !document.querySelector("iframe")) render();   // 中に出したトーナメント表は、開き直さない
       }).catch(function () { if (!D) document.getElementById("msg").textContent = "データを読み込めませんでした。しばらくしてからもう一度開いてください。"; });

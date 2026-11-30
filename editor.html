@@ -257,9 +257,9 @@
       (function tick(n) {
         load().then(function (d) {
           if (d && d.result && d.result.nonce === nonce) { data = d; res(d.result); }
-          else if (n <= 0) res(null); else setTimeout(function () { tick(n - 1); }, 1500);
-        }).catch(function () { if (n <= 0) res(null); else setTimeout(function () { tick(n - 1); }, 1500); });
-      })(tries || 20);
+          else if (n <= 0) res(null); else setTimeout(function () { tick(n - 1); }, 700);
+        }).catch(function () { if (n <= 0) res(null); else setTimeout(function () { tick(n - 1); }, 700); });
+      })((tries || 20) * 2);                         // 見に行く間隔を半分にしたので、回数は2倍
     });
   }
 

@@ -136,6 +136,13 @@
   /* 目立たせる：PICK・BANの数がそろったら「確定」を光らせる／サバイバーPICKで名札を選んだら、入れられる空の枠を光らせる（軽い動き：box-shadow と transform だけ） */
   @keyframes bp-ready { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, .75), 0 0 10px 2px rgba(255, 210, 63, .5); } 50% { box-shadow: 0 0 0 7px rgba(255, 210, 63, 0), 0 0 22px 6px rgba(255, 210, 63, .95); } }
   #bar .btn.go.ready { outline: 2px solid var(--gold); animation: bp-ready 1.1s ease-in-out infinite; transform: scale(1.05); }
+  .asgarrow { margin: 4px 0 8px; padding: 8px 12px; border-radius: 8px; background: #ff2bd6; color: #fff; font-size: 17px; font-weight: 900; text-align: center; animation: asgbob .8s ease-in-out infinite; }
+  .frame.pickme { position: relative; }
+  .frame.pickme::after { content: "⬇"; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font-size: 28px; line-height: 1; color: #ff2bd6; text-shadow: 0 0 6px #000; animation: asgbob2 .8s ease-in-out infinite; pointer-events: none; }
+  .goarrow { align-self: center; padding: 6px 12px; border-radius: 8px; background: #ff2bd6; color: #fff; font-size: 17px; font-weight: 900; white-space: nowrap; animation: asgnudge .8s ease-in-out infinite; }
+  @keyframes asgbob { 50% { transform: translateY(5px); } }
+  @keyframes asgnudge { 50% { transform: translateX(6px); } }
+  @keyframes asgbob2 { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
   .frame.pickme { border: 2px solid var(--gold) !important; color: var(--gold); background: rgba(255, 210, 63, .12); animation: bp-ready 1s ease-in-out infinite; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { #bar .btn.go.ready, .frame.pickme { animation: none; } }
   @keyframes blinkTag { 0% { border-color: #ff2b45; } 50% { border-color: #4a1219; } }
@@ -485,6 +492,16 @@
   #status.ok { color: var(--ok); } #status.warn { color: var(--gold); } #status.ng { color: #ff7a85; font-weight: 700; }
   #late { margin: 4px 16px; padding: 9px 14px; border-radius: 6px; background: #4a1219; border: 1px solid #ff3b52; color: #ffb3bb; font-weight: 700; font-size: 15px; animation: blink 1s steps(2, start) infinite; }
   #late[hidden] { display: none; }
+  /* 90秒を過ぎたとき：右上の時間を大きく、赤く点滅。本人（入力する人）には、中央に大きなお知らせ（押す操作のじゃまをしない） */
+  header #status { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  header #status.ng, #selstat.ng { color: #ff3b52; animation: blink .6s steps(2, start) infinite; }
+  #selstat { font-size: 20px; font-weight: 800; }
+  #overpop { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(.9); z-index: 8000; pointer-events: none; opacity: 0;
+             padding: 22px 30px; border-radius: 14px; background: rgba(60,6,14,.94); border: 3px solid #ff3b52; color: #fff; text-align: center;
+             font-size: 26px; font-weight: 900; line-height: 1.5; white-space: pre-line; box-shadow: 0 0 40px rgba(255,59,82,.6); transition: opacity .25s, transform .25s; width: max-content; max-width: 92vw; }
+  #overpop.on { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: blinkTag .6s steps(2, start) infinite; pointer-events: auto; }
+  #overpop .opok { display: block; margin: 14px auto 0; font: inherit; font-size: 22px; font-weight: 900; padding: 8px 46px; border-radius: 10px; border: 0; background: #fff; color: #b0001a; cursor: pointer; }
+  @media (max-width: 600px) { #overpop { font-size: 19px; padding: 16px 18px; } header #status { font-size: 18px; } }
   html.rot #late { margin: 2px 12px; padding: 5px 10px; font-size: 14px; }
   #shell { height: 100%; display: flex; flex-direction: column; min-height: 0; }
   /* BAN/PICKが終わったら、画面が、デザインごとの消え方で、シャットダウンする */
@@ -992,6 +1009,7 @@
     });
     if (own) asgSave();
     var wantSlot = mine ? SEL.filter(function (id) { return CH[id] && PSLOT[id] == null; })[0] : null;            // 名札を選んだのに、まだ枠に入れていない：空の枠を、光らせる
+    if (own && wantSlot != null) blk.appendChild(el("div", "asgarrow", "⬇ どの選手が使うか、割り当ててください（光っている枠を押す）"));
     var grid = el("div", "drop pgrid");
     for (var q = 0; q < total; q++) (function (q) {
       var col = el("div", "pcol"), occ = items.filter(function (it) { return it.pos === q; })[0];
@@ -1089,15 +1107,17 @@
     if (LO_T0 == null) LO_T0 = Date.now() / 1000;                                            // BOTが始まりの時刻を、まだ記録していないとき：このページで見え始めた時刻から
     var lim = S.loadout_limit || 90, t0 = S.loadout_since || LO_T0, rem = Math.ceil(t0 + lim - Date.now() / 1000);
     if (rem > 0 && !S.loadout_late) { lt.textContent = "⏱ 残り " + mmss(rem); lt.className = "lotimer" + (rem <= 20 ? " warn" : ""); }
-    else { lt.textContent = "⏰ " + lim + "秒を過ぎました！早く選んでください！（選び終えるまで、部屋に入る案内は出ません）"; lt.className = "lotimer lolate"; }
+    else { if (SIDE === "h") overAlert("lo:" + t0); lt.textContent = "⏰ " + lim + "秒を過ぎました。試合がおくれてしまうので、急いで選んでください🙏（選び終えるまで、部屋に入る案内は出ません）"; lt.className = "lotimer lolate"; }
   }
   function tick() {
     loTimer();
     var ss = document.getElementById("selstat");
     if (ss && S && S.select && S.select.since) {                                          // 選手選び：90秒の目安。過ぎたら、警告
       var el0 = Math.max(0, Math.floor(Date.now() / 1000 - S.select.since)), lim0 = S.select.limit || 90, over0 = el0 >= lim0;
-      ss.textContent = "⏱ " + mmss(el0) + " / " + lim0 + "秒" + (over0 ? "　⏰ 時間をこえています。早く選んでください！" : "");
+      ss.textContent = "⏱ " + mmss(el0) + " / " + lim0 + "秒" + (over0 ? "　⏰ 90秒を過ぎました。試合がおくれてしまうので、急いで選んでください🙏" : "");
       ss.className = over0 ? "ng" : el0 >= lim0 - 20 ? "warn" : "";
+      var sd0 = OPENED.data && OPENED.data.sel, me0 = sd0 && sd0.who ? sd0.who[UID] : null;
+      if (over0 && me0 && (MY === "h" ? !sd0.hp : !sd0.rep)) overAlert("sel:" + S.select.since);
     }
     var ds = document.getElementById("dshot");
     if (ds && S && S.dummy_shot_at) {                                                     // ダミーのサバイバーが、スクショを送るまで（ハンターが部屋に入る時間）
@@ -1115,9 +1135,38 @@
     var e = Math.max(0, Math.floor(Date.now() / 1000 - S.since)), lim = S.limit || 90, over = e >= lim;
     st.textContent = "⏱ このステップ " + e + "/" + lim + "秒" + (over ? "（超えています）" : "");                // 「1:25/90秒」ではなく、秒だけ（85/90秒）
     st.className = over ? "ng" : e >= lim - 20 ? "warn" : "ok";
-    if (over) { lt.textContent = "⏰ " + (S.slow_text || "入力に90秒以上かかっています。") + (S.side ? "（いま：" + SIDE_NAME[S.side] + "側の入力待ち）" : ""); }
+    if (over && myTurn()) overAlert("bp:" + S.sid + ":" + S.cur + ":" + S.since);
+    if (over) { lt.textContent = (S.slow_text || "⏰ 90秒を過ぎました。急いで入力をお願いします🙏") + (S.side ? "（いま：" + SIDE_NAME[S.side] + "側の入力待ち）" : ""); }
     lt.hidden = !over;
   }
+  // 90秒を過ぎたとき：入力する本人に、アラーム（ぴーぴー）と、中央の大きなお知らせ（同じ手順で1回だけ。お知らせは、数秒で消える）
+  var OVER_SEEN = {}, OVER_TM = null, ACTX = null;
+  function beep() {
+    try {
+      ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
+      if (ACTX.state === "suspended") ACTX.resume();
+      [0, 0.32].forEach(function (t0) {
+        var o = ACTX.createOscillator(), g = ACTX.createGain(), t = ACTX.currentTime + t0;
+        o.type = "square"; o.frequency.value = 1760; o.connect(g); g.connect(ACTX.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.setValueAtTime(0.18, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        o.start(t); o.stop(t + 0.26);
+      });
+    } catch (e) { /* 音が出せなくても、表示は出す */ }
+  }
+  function overAlert(key) {
+    if (!key || OVER_SEEN[key]) return;
+    OVER_SEEN[key] = true;
+    beep();
+    var p = document.getElementById("overpop");
+    if (!p) {
+      p = document.createElement("div"); p.id = "overpop";
+      p.appendChild(el("div", "optx", "⏰ 制限時間を過ぎました。\n相手チームが待っています。すぐに選んでください。"));
+      var ok = el("button", "opok", "OK"); ok.type = "button"; ok.addEventListener("click", function () { p.classList.remove("on"); }); p.appendChild(ok);
+    }
+    $("stage").appendChild(p);                                                             // 画面（#stage）の中：スマホで画面を回しているときも、いっしょに回る
+    p.classList.add("on");                                                                 // 「OK」を押すまで、出したまま
+  }
+  document.addEventListener("pointerdown", function () { try { ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state === "suspended") ACTX.resume(); } catch (e) { /* そのまま */ } }, { once: true });   // 音を出せるように、最初の操作で準備
   setInterval(function () { tick(); cdTick(); }, 250);
   // BAN/PICKが全部終わったとき：演出と、次にやることの案内（出すのは、1回だけ。閉じたら、出さない）
   // ───── 側ごとの秘密：ハンターのPICK・人格のマークは、その側の鍵でだけ読める（相手の側には、バレない） ─────
@@ -1277,7 +1326,7 @@
       card.appendChild(chips);
       var both = S.ended.survivor && S.ended.hunter;
       if (!both) {
-        card.appendChild(el("div", "cdtxt", "ゲームを始めてください。試合が終わったら、サバイバー側・ハンター側の**両方**の代表者が「試合が終了した」を押してください。".replace(/\*\*/g, "")));
+        card.appendChild(el("div", "cdtxt", "ゲームを始めてください。試合が終わったら、サバイバー側・ハンター側の**両方**のBANPICK担当者が「試合が終了した」を押してください。".replace(/\*\*/g, "")));
         var ei = el("div", "sub2", ""); ei.id = "endin"; card.appendChild(ei);
         if (rep && !S.ended[mySide]) {
           var eb = el("button", "btn go", "🏁 試合が終了した"); eb.type = "button"; eb.id = "endbtn"; eb.disabled = true;
@@ -1287,8 +1336,8 @@
               .catch(function (e) { SP_NOTE = { cls: "ng", text: "⚠ " + (e.message || "つながりませんでした。") }; buildPanel(); });
           });
           var r0 = el("div", "row"); r0.appendChild(eb); card.appendChild(r0);
-        } else if (rep) card.appendChild(el("div", "sub2", "✅ 押しました。相手側の代表者が押すのを、待っています。"));
-        else card.appendChild(el("div", "sub2", "サバイバー側・ハンター側の代表者が、試合終了を押します。"));
+        } else if (rep) card.appendChild(el("div", "sub2", "✅ 押しました。相手側のBANPICK担当者が押すのを、待っています。"));
+        else card.appendChild(el("div", "sub2", "サバイバー側・ハンター側のBANPICK担当者が、試合終了を押します。"));
       } else {
         var form = el("div", "resform");
         card.appendChild(el("div", "cdtxt", "結果を入力してください。サバイバー側・ハンター側の**両方**が入力して、内容が一致したら、登録されます。".replace(/\*\*/g, "")));
@@ -1323,7 +1372,7 @@
           });
           var r1 = el("div", "row"); r1.appendChild(sb); form.appendChild(r1);
         } else if (rep) form.appendChild(el("div", "sub2", "✅ 入力しました。相手側の入力を、待っています。"));
-        else form.appendChild(el("div", "sub2", "サバイバー側・ハンター側の代表者が、結果を入力しています。"));
+        else form.appendChild(el("div", "sub2", "サバイバー側・ハンター側のBANPICK担当者が、結果を入力しています。"));
         card.appendChild(form);
       }
     }
@@ -1646,7 +1695,7 @@
     if (pm.phase === "choose") {
       hunterRoomNote(card);
       if (SIDE === "s" && UID) {
-        card.appendChild(el("div", "sub2", "試合を省略しますか？（サバイバー代表が、選んで、確定します）"));
+        card.appendChild(el("div", "sub2", "試合を省略しますか？（サバイバー側のBANPICK担当者が、選んで、確定します）"));
         var row = el("div", "row");
         [[true, "試合を省略する"], [false, "試合をする"]].forEach(function (o) {
           var b = el("button", "btn" + (PM_PEND === o[0] ? " go" : ""), o[1]); b.type = "button"; b.disabled = PM_BUSY;
@@ -1657,7 +1706,7 @@
         var ok = el("button", "btn go", PM_BUSY ? "データ送信中…" : "確定"); ok.type = "button"; ok.disabled = PM_PEND === null || PM_BUSY;
         ok.addEventListener("click", function () { pmSend("pm_choose", { skip: !!PM_PEND }, function () { PM_PEND = null; }); });
         var rowb = el("div", "row"); rowb.appendChild(ok); card.appendChild(rowb);
-      } else card.appendChild(el("div", "sub2", "サバイバー代表が、試合を省略するかを選んでいます…"));
+      } else card.appendChild(el("div", "sub2", "サバイバー側のBANPICK担当者が、試合を省略するかを選んでいます…"));
     } else if (pm.phase === "game") {
       hunterRoomNote(card);
       card.appendChild(el("div", "sub2", SIDE === "h" ? "試合が終了したら、Discordの「試合が終了した」ボタンを押してください。" : "試合中です。試合が終了すると、ハンター選手が、Discordのボタンを押します。"));
@@ -1689,10 +1738,10 @@
         snd.disabled = PM_BUSY || PM_FORM.h === null || !(PM_FORM.img || (S.expo && PM_FORM.noimg)) || (pm.need_time && !/^\s*\d{1,2}\s*[:：]\s*\d{2}\s*$/.test(PM_FORM.t || ""));
         snd.addEventListener("click", function () { pmSend("pm_submit", { hangs: PM_FORM.h, escapes: 4 - PM_FORM.h, img: PM_FORM.img || null, time: PM_FORM.t || null }, function () { PM_FORM = { h: null, img: "", noimg: false, t: "" }; }); });
         var rs = el("div", "row"); rs.appendChild(snd); card.appendChild(rs);
-      } else card.appendChild(el("div", "sub2", "結果の入力を待っています…（" + (pm.entry === "hunter" ? "ハンター選手" : "サバイバー代表") + "が、入力します）"));
+      } else card.appendChild(el("div", "sub2", "結果の入力を待っています…（" + (pm.entry === "hunter" ? "ハンター選手" : "サバイバー側のBANPICK担当者") + "が、入力します）"));
     } else {
       card.appendChild(el("div", "sub2", pm.phase === "hold" ? "結果を預かりました。延長戦の前半戦の結果が登録されたら、自動で登録します。"
-        : S.expo ? "サバイバー代表が、Discordで、結果を確認しています…" : "相手チーム（サバイバー側）が、Discordで、結果を確認しています…"));
+        : S.expo ? "サバイバー側のBANPICK担当者が、Discordで、結果を確認しています…" : "相手チーム（サバイバー側）が、Discordで、結果を確認しています…"));
     }
     if (SP_NOTE.text) card.appendChild(el("div", "note " + SP_NOTE.cls, SP_NOTE.text));
     ov.appendChild(card); $("stage").appendChild(ov); card.scrollTop = SP_TOP;                  // 描き直されても、読んでいる位置（スクロール）を、上に戻さない
@@ -1899,7 +1948,7 @@
     MusicPlayer.set(S.music || null, { fade: 600 });
     placeMusicBar();
   }
-  // ───── ブラウザでの選手選び（サバイバー：出場する人が各自で押す→その中から全員で代表を押す／ハンター：プレイする選手を押す） ─────
+  // ───── ブラウザでの選手選び（サバイバー：だれか1人が出場する選手をまとめて押す→その中からBANPICK担当者を1人押して確定／ハンター：プレイする選手を押す） ─────
   function fitName(e, name) {                                                             // 長い名前は、横幅を変えずに、文字を小さくする
     var n = (name || "").length;
     e.style.fontSize = n > 16 ? "8.5px" : n > 12 ? "9.5px" : n > 9 ? "10.5px" : "";
@@ -1916,15 +1965,16 @@
     if (o.click) tl.addEventListener("click", o.click);
     return tl;
   }
-  function subOrder(list) { return list.filter(function (p) { return !p.sub; }).concat(list.filter(function (p) { return p.sub; })); }   // 本来の選手 → 緊急時の代打選手の順
-  function addTiles(box, list, make) {                                                    // 並べる：本来の選手のあとに、見出し「🆘 緊急時の代打選手」と代打の選手
-    var subHead = false;
+  function subOrder(list) { var f = function (p) { return p.bench ? 2 : p.sub ? 1 : 0; }; return [0, 1, 2].reduce(function (a, n) { return a.concat(list.filter(function (p) { return f(p) === n; })); }, []); }   // 本来の選手 → 緊急時の代打選手 → 補欠選手の順
+  function addTiles(box, list, make) {                                                    // 並べる：本来の選手のあとに、見出し「🆘 緊急時の代打選手」と代打の選手。体験会は、最後に「補欠選手」
+    var subHead = false, benchHead = false;
     subOrder(list).forEach(function (p) {
       if (p.sub && !subHead) { box.appendChild(el("div", "selsubh", "🆘 緊急時の代打選手（本来の選手が出場できないときだけ）")); subHead = true; }
+      if (p.bench && !benchHead) { box.appendChild(el("div", "selsubh", "🪑 補欠選手（体験会に参加していないチームのメンバー。選べません）")); benchHead = true; }
       box.appendChild(make(p));
     });
   }
-  var SELP = {};                                                                           // 選びかけの内容（「確定」を押すまで、送らない）：att＝出場する／しない、vote＝代表にしたい人、hunter＝ハンターの選手
+  var SELP = {};                                                                           // 選びかけの内容（「確定」を押すまで、送らない）：picks＝出場する選手、rep＝BANPICK担当者、hunter＝ハンターの選手
   function selAct(act, k, isDone, extra) {
     if (BUSY) return;
     BUSY = true; msg("", "データ送信中…（BOTが確認します。数秒かかります。そのままお待ちください）"); render();
@@ -1955,7 +2005,7 @@
       col.appendChild(el("h3", "", "🔵 サバイバー側"));
       col.appendChild(el("div", "selhint selbig", "共感覚モード（脱落後の幽霊モード）をオフにしてください。"));
       col.appendChild(el("div", "selhint selbig syncq", "本当にオフにしましたか？"));
-      col.appendChild(el("div", "selhint selmid", wait3 > 0 ? "（もう一度、確かめてください）" : isRep ? "オフにしたことを確かめたら、「OK」ボタンを押してください。" : "サバイバー代表が「OK」を押すのを待っています。"));
+      col.appendChild(el("div", "selhint selmid", wait3 > 0 ? "（もう一度、確かめてください）" : isRep ? "オフにしたことを確かめたら、「OK」ボタンを押してください。" : "サバイバー側のBANPICK担当者が「OK」を押すのを待っています。"));
       col.appendChild(el("div", "selcount", "確認するメンバー（この枠に出場するサバイバー）"));
       var tiles = el("div", "seltiles");
       players.forEach(function (p) { tiles.appendChild(selTile(p, { me: p.k === me })); });
@@ -1988,7 +2038,7 @@
     col.appendChild(el("h3", "", MY === "h" ? "🔴 ハンター側" : "🔵 サバイバー側"));
     col.appendChild(el("div", "selhint selbig", "必ずゲーム内で試合の録画を保存してください。"));
     col.appendChild(el("div", "selhint selbig syncq", "手動で保存ボタンを押すのを忘れないようにしてください。"));
-    col.appendChild(el("div", "selhint selmid", wait3 > 0 ? "（もう一度、読んでください）" : done ? "確認しました。相手側の確認を待っています。" : mine ? "忘れないと決めたら、「OK」ボタンを押してください。" : MY === "h" ? "ハンターの選手が「OK」を押すのを待っています。" : "サバイバー代表が「OK」を押すのを待っています。"));
+    col.appendChild(el("div", "selhint selmid", wait3 > 0 ? "（もう一度、読んでください）" : done ? "確認しました。相手側の確認を待っています。" : mine ? "忘れないと決めたら、「OK」ボタンを押してください。" : MY === "h" ? "ハンターの選手が「OK」を押すのを待っています。" : "サバイバー側のBANPICK担当者が「OK」を押すのを待っています。"));
     col.appendChild(el("div", "selcount", "サバイバー側：" + (rc.s ? "✅ 確認済み" : "⬜ 待っています") + "　ハンター側：" + (rc.h ? "✅ 確認済み" : "⬜ 待っています")));
     wrap.appendChild(col); work.appendChild(wrap);
     if (mine && !done && wait3 <= 0) {
@@ -2006,35 +2056,41 @@
     var nt = $("notice"); nt.textContent = "";
     var st = el("div"); st.id = "selstat"; nt.appendChild(st);
     var work = $("work"); work.textContent = ""; $("pal").textContent = ""; $("bar").textContent = "";
-    var wrap = el("div", "selwrap"), confirmBtn = null;
+    var wrap = el("div", "selwrap"), confirmBtn = null, extraBtn = null;
     // サバイバー側
     var cs = el("div", "selcol s"); cs.appendChild(el("h3", "", "🔵 サバイバー側"));
     var tiles = el("div", "seltiles");
     if (side === "s" && sd) {
-      var roster = sd.roster || [], att = sd.att || [], votes = sd.votes || {}, need = (sel.s && sel.s.need) || 1;
+      var roster = sd.roster || [], need = (sel.s && sel.s.need) || 1;
       var inRoster = !!me && roster.indexOf(me) >= 0;
+      var canPick = !!me && !BUSY;                                                          // サバイバー側のだれが押してもよい（ほかの人のアイコンも押せる）
       if (!sd.locked) {
-        var srvAtt = att.indexOf(me) >= 0, pendAtt = SELP.att == null ? srvAtt : SELP.att;
-        if (pendAtt === srvAtt) SELP.att = null;
-        cs.appendChild(el("div", "selhint selmid", "この試合に出場する選手のアイコンを押してください。"));
-        cs.appendChild(el("div", "selhint selmid", "押したら、「出場を確定」を押してください。出場する選手が" + need + "人そろうまで、次には進みません。"));
-        cs.appendChild(el("div", "selcount", "出場が確定した人：" + att.length + "/" + need + "人" + (srvAtt ? "（あなたは、確定済みです。あと" + Math.max(0, need - att.length) + "人を、待っています）" : "")));
+        var picks = (SELP.picks || []).filter(function (k) { return SPL.some(function (p) { return p.k === k && !p.bench; }); });
+        SELP.picks = picks;
+        cs.appendChild(el("div", "selhint selbig", "出場する選手を" + need + "人、アイコンを押して選んでください。"));
+        cs.appendChild(el("div", "selhint selmid", "だれが押してもかまいません。選んだら、「出場を確定」を押してください。"));
+        cs.appendChild(el("div", "selcount", "選んだ人：" + picks.length + "/" + need + "人"));
         addTiles(tiles, SPL, function (p) {
-          var isMe = p.k === me, on = isMe ? pendAtt : att.indexOf(p.k) >= 0;
-          return selTile(p, { on: on, badge: on ? "✔" : "", me: isMe, click: isMe && !BUSY ? function () { SELP.att = !pendAtt; render(); } : null, dim: !isMe && !on });
+          if (p.bench) return selTile(p, { dim: true });                                      // 補欠選手（体験会に参加していない人）：見せるだけ
+          var on = picks.indexOf(p.k) >= 0;
+          return selTile(p, { on: on, badge: on ? "✔" : "", me: p.k === me, dim: !on && !canPick,
+            click: canPick ? function () { var i = picks.indexOf(p.k); if (i >= 0) picks.splice(i, 1); else if (picks.length < need) picks.push(p.k); else { picks.shift(); picks.push(p.k); } SELP.picks = picks; render(); } : null });
         });
-        if (pendAtt !== srvAtt) confirmBtn = [pendAtt ? "出場を確定" : "出場を取り消す", function () { selAct("sel_attend", null, null, { on: !!pendAtt }); }];
+        if (me) { var ks0 = picks.slice(); confirmBtn = ["出場を確定", function () { selAct("sel_roster", null, function () { var s2 = OPENED.data && OPENED.data.sel; return !!(s2 && s2.locked); }, { ks: ks0.join(",") }); }, ks0.length === need, ks0.length !== need]; }
       } else {
-        cs.appendChild(el("div", sd.rep ? "selhint" : "selhint selbig", sd.rep ? "代表が決まりました。ハンター側の選択を待っています。" : "代表にしたい人のアイコンを押して、チェックを付けてください。"));
-        if (!sd.rep) cs.appendChild(el("div", "selhint selmid", "出場する全員が同じ人を選ぶと、「代表を確定」が光ります。光ったら、誰か1人が押せば決まります。"));
-        var counts = {}; Object.keys(votes).forEach(function (v) { counts[votes[v]] = (counts[votes[v]] || 0) + 1; });
-        var myVote = me ? votes[me] : null;
-        var agreed = roster.length > 0 && roster.every(function (r) { return votes[r] && votes[r] === votes[roster[0]]; });
+        var pendRep = sd.rep || SELP.rep;
+        if (pendRep && roster.indexOf(pendRep) < 0) pendRep = SELP.rep = null;
+        cs.appendChild(el("div", sd.rep ? "selhint" : "selhint selbig", sd.rep ? "BANPICK担当者が決まりました。ハンター側の選択を待っています。" : "BANPICK担当者を1人、アイコンを押して選んでください。"));
+        if (!sd.rep) cs.appendChild(el("div", "selhint selmid", "BAN/PICKを入力する人です。だれが押してもかまいません。選んだら、「BANPICK担当者を確定」を押してください。"));
         SPL.filter(function (p) { return roster.indexOf(p.k) >= 0; }).forEach(function (p) {
-          tiles.appendChild(selTile(p, { on: sd.rep === p.k || myVote === p.k, badge: sd.rep === p.k ? "代表" : (counts[p.k] ? "✔" + counts[p.k] : ""), me: p.k === me,
-            click: inRoster && !sd.rep && !BUSY ? function () { if (myVote !== p.k) selAct("sel_vote", p.k, function () { var v2 = OPENED.data && OPENED.data.sel && OPENED.data.sel.votes; return !!(v2 && v2[me] === p.k); }); } : null }));
+          tiles.appendChild(selTile(p, { on: pendRep === p.k, badge: pendRep === p.k ? (sd.rep ? "BANPICK担当者" : "✔") : "", me: p.k === me,
+            click: canPick && !sd.rep ? function () { SELP.rep = p.k; render(); } : null }));
         });
-        if (inRoster && !sd.rep) confirmBtn = ["代表を確定", function () { selAct("sel_rep_confirm", null, function () { var s2 = OPENED.data && OPENED.data.sel; return !!(s2 && s2.rep); }); }, agreed, !agreed];
+        if (me && !sd.rep) {
+          var rk = SELP.rep;
+          confirmBtn = ["BANPICK担当者を確定", function () { selAct("sel_rep", rk, function () { var s2 = OPENED.data && OPENED.data.sel; return !!(s2 && s2.rep); }); }, !!rk, !rk];
+          extraBtn = ["↩ 出場する選手を選び直す", function () { SELP.picks = roster.slice(); SELP.rep = null; selAct("sel_reset", null, function () { var s2 = OPENED.data && OPENED.data.sel; return !!(s2 && !s2.locked); }); }];
+        }
         if (!inRoster) cs.appendChild(el("div", "selspec", "👀 観戦モード（出場しない人は、見るだけです）"));
       }
     } else {
@@ -2050,7 +2106,7 @@
       var hp = sd.hp;
       ch.appendChild(el("div", "selhint selmid", hp ? "ハンターをプレイする選手が決まりました。サバイバー側の選択を待っています。" : "ハンターをプレイする選手のアイコンを押して、「確定」を押してください。"));
       var pendH = hp || SELP.hunter;
-      addTiles(t2, HPL.filter(function (p) { return !hp || p.k === hp; }), function (p) { return selTile(p, { on: pendH === p.k, badge: pendH === p.k ? "✔" : "", me: p.k === me, click: !hp && !BUSY ? function () { SELP.hunter = p.k; render(); } : null }); });
+      addTiles(t2, HPL.filter(function (p) { return !hp || p.k === hp; }), function (p) { if (p.bench) return selTile(p, { dim: true }); return selTile(p, { on: pendH === p.k, badge: pendH === p.k ? "✔" : "", me: p.k === me, click: !hp && !BUSY ? function () { SELP.hunter = p.k; render(); } : null }); });
       if (!hp && SELP.hunter) { var hk = SELP.hunter; confirmBtn = ["確定", function () { ask("この選手で確定します。確定すると、取り消せません。よろしいですか？", function () { selAct("sel_hunter", hk); }); }]; }
       if (hp && me !== hp) ch.appendChild(el("div", "selspec", "👀 観戦モード（選ばれなかった人は、見るだけです）"));
     } else {
@@ -2062,6 +2118,10 @@
     if (confirmBtn) {
       var go = el("button", "btn go" + (confirmBtn[2] ? " ready" : ""), BUSY ? "データ送信中…" : confirmBtn[0]); go.type = "button"; go.disabled = BUSY || !!confirmBtn[3];
       go.addEventListener("click", confirmBtn[1]); $("bar").appendChild(go);
+    }
+    if (extraBtn) {                                                                       // 選び直す（BANPICK担当者が決まる前だけ）
+      var bk = el("button", "btn", extraBtn[0]); bk.type = "button"; bk.disabled = BUSY;
+      bk.addEventListener("click", extraBtn[1]); $("bar").appendChild(bk);
     }
     var m = el("div"); m.id = "msg"; m.className = LAST.cls; m.textContent = LAST.text; $("bar").appendChild(m);
     tick(); refreshSealed();
@@ -2115,14 +2175,13 @@
     var nt = $("notice"); nt.textContent = "";
     var b1 = el("div", "bar info");
     b1.appendChild(document.createTextNode("🔵 サバイバー：")); b1.appendChild(el("b", "s", S.survivor)); b1.appendChild(document.createTextNode("　🔴 ハンター：")); b1.appendChild(el("b", "h", S.hunter));
-    var me = SIDE ? "　あなたは、" + SIDE_NAME[SIDE] + "側の代表です。"
-           : VIEW ? "　あなたは、" + SIDE_NAME[VIEW] + "側の参加メンバーです。BAN/PICKは代表者が入力します（この画面は、見るだけです）。"
+    var me = SIDE ? "　あなたは、" + SIDE_NAME[SIDE] + "側のBANPICK担当者です。"
+           : VIEW ? "　あなたは、" + SIDE_NAME[VIEW] + "側の参加メンバーです。BAN/PICKはBANPICK担当者が入力します（この画面は、見るだけです）。"
            : "　このURLは、閲覧だけです（ボードの「🌐 ブラウザで入力する」から、個人用のURLを開いてください）。";
     b1.appendChild(document.createTextNode(me)); nt.appendChild(b1);
     var st = S.status !== "active" ? null                                                  // BAN/PICKのあと：案内のバーは出さない（次の案内は、この画面に出る）
-           : S.wait ? "⏳ " + S.wait
-           : myTurn() ? "👉 あなたの番です：名札をタップして選び、「確定」を押してください。" : "";
-    if (st) nt.appendChild(el("div", "bar " + (myTurn() ? "my" : "info"), st));
+           : S.wait ? "⏳ " + S.wait : "";                                                  // 「あなたの番です」は、出さない（言われなくても分かる）
+    if (st) nt.appendChild(el("div", "bar info", st));
     else if (S.status === "active") {                                                                                  // 相手の側の操作中：止まっていると思われないように、動くお知らせ（体験会でも、動かす）
       var wb = el("div", "bar info waiting");
       wb.appendChild(el("span", "wspin", "⏳"));
@@ -2167,6 +2226,7 @@
     if (myTurn() && c) {
       var go = el("button", "btn go", "確定（" + SEL.length + "/" + c.n + "）"); go.type = "button"; go.disabled = BUSY || SEL.length !== c.n || needSlot();
       if (!go.disabled) go.classList.add("ready");                                       // 数がそろって、押せる：光らせる
+      if (!go.disabled && c.a === "p" && c.t === "s") bar.appendChild(el("span", "goarrow", "割り当てが終わったら ➡"));   // サバイバーのPICK：全部の選手に割り当て終わったら、確定ボタンに矢印
       go.addEventListener("click", send); bar.appendChild(go);
       var clr = el("button", "btn", "選び直す"); clr.type = "button"; clr.disabled = BUSY || !SEL.length; clr.addEventListener("click", function () { SEL = []; render(); }); bar.appendChild(clr);
     }
@@ -2224,9 +2284,9 @@
       (function tick(n) {
         getJson(DATA_URL + "?t=" + Date.now()).then(function (d) {
           if (d && d.result && d.result.nonce === nonce) { resolve(d.result); }
-          else if (n <= 0) resolve(null); else setTimeout(function () { tick(n - 1); }, 1200);
+          else if (n <= 0) resolve(null); else setTimeout(function () { tick(n - 1); }, 600);
         });
-      })(tries || 20);
+      })((tries || 20) * 2);                                                            // 見に行く間隔を半分にしたので、回数は2倍（待つ時間の長さは、これまでどおり）
     });
   }
   // 押している最中に、画面が描き直されて、ボタンが作り直されると、クリックが消える（連打しないと進まない）。押している間は、描き直しを待つ
