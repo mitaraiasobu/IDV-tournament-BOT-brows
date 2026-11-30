@@ -657,7 +657,8 @@
     else if (rd.concurrent === true) parts.push("全チーム同時に開始（実況・解説なし）");
     else if (rd.concurrent === false) parts.push("上から順に1試合ずつ");
     if (rd.start) parts.push(fmtDT(rd.start_base || rd.start) + " 開始予定" + (rd.start_base ? shiftTag(rd.start_base, rd.start, rd.shift) : ""));
-    if (rd.mins) parts.push(rd.mins);                                                // 1試合にかかる時間（準備＋試合＋小休憩）
+    if (rd.mins) parts.push(rd.mins);
+    if (rd.until) parts.push(rd.until + "（" + (rd.until_note || "") + "）");           // 必要な時刻（本来の予定＋3時間。遅延を見込んだ時刻）                                                // 1試合にかかる時間（準備＋試合＋小休憩）
     return parts.join("・");
   }
   function roundCol(cls, title, fmt, body, note) {

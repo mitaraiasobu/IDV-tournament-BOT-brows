@@ -98,7 +98,8 @@
   .tag.gray { filter: grayscale(1) brightness(.8); opacity: .7; }
   .gbwrap { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; } .gbwrap h4 { margin: 0 0 6px; }
   .gbline { margin: 6px 0; } .gbwho { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
-  .gbfaces { display: flex; flex-wrap: wrap; gap: 6px; } .gbfaces .tag { cursor: default; }                                    /* 組み合わせ禁止で、選べない／選べなくなったキャラ */
+  .gbcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gbfaces { display: flex; flex-wrap: wrap; gap: 4px; } .gbfaces .tag { cursor: default; zoom: .5; } .gbnone { opacity: .6; font-size: 13px; }                                    /* 組み合わせ禁止で、選べない／選べなくなったキャラ */
   .pn.s { color: #6fb0ff; } .pn.h { color: #ff7d8d; } .pn.sh { color: #c79bff; }                    /* 選手名：サバイバー応募＝青／ハンター応募＝赤／両方＝紫 */
   html[data-tone="light"] .pn.s { color: #1f5fb4; } html[data-tone="light"] .pn.h { color: #c3213a; } html[data-tone="light"] .pn.sh { color: #7b3fc4; }
   #pcNote { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 100001; background: var(--panel); color: var(--text); border: 2px solid var(--ac); border-radius: 10px; padding: 10px 14px; font-size: 3.4vw; line-height: 1.6; box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
@@ -2282,12 +2283,15 @@
     var gb = S.gban || {};
     if ((gb.s || []).length || (gb.h || []).length) {                                           // 操作する枠の下に、グローバルBAN（前のセットで使ったキャラ）を白黒で
       var gbw = el("div", "gbwrap"); gbw.appendChild(el("h4", "", "🚫 グローバルBAN（前のセットで使ったキャラ）"));
+      var gcols = el("div", "gbcols");                                                         // 左＝サバイバー側・右＝ハンター側（上の枠と同じ並び）
       [["s", "🔵 サバイバー側（" + (S.survivor || "") + "）"], ["h", "🔴 ハンター側（" + (S.hunter || "") + "）"]].forEach(function (x) {
-        var ids = gb[x[0]] || []; if (!ids.length) return;
-        var row = el("div", "gbline"); row.appendChild(el("div", "gbwho", x[1]));
+        var ids = gb[x[0]] || [];
+        var col = el("div", "gbline " + x[0]); col.appendChild(el("div", "gbwho", x[1]));
         var faces = el("div", "gbfaces"); ids.forEach(function (id) { if (CH[id]) faces.appendChild(makeTag(CH[id], "gray gbtag")); });
-        row.appendChild(faces); gbw.appendChild(row);
+        if (!ids.length) faces.appendChild(el("span", "gbnone", "なし"));
+        col.appendChild(faces); gcols.appendChild(col);
       });
+      gbw.appendChild(gcols);
       corner.appendChild(gbw);
     }
     work.appendChild(corner);
