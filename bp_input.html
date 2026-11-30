@@ -2053,9 +2053,7 @@
     } else {
       col.appendChild(el("h3", "", "🔵 サバイバー側"));
       col.appendChild(el("div", "selhint selbig", "共感覚モード（脱落後の幽霊モード）をオフにしてください。"));
-      col.appendChild(el("div", "selhint selbig syncq", "本当にオフにしましたか？"));
-      col.appendChild(el("div", "selhint selmid", wait3 > 0 ? "（もう一度、確かめてください）" : isRep ? "オフにしたことを確かめたら、「OK」ボタンを押してください。" : "サバイバー側のBANPICK担当者が「OK」を押すのを待っています。"));
-      col.appendChild(el("div", "selcount", "確認するメンバー（この枠に出場するサバイバー）"));
+      col.appendChild(el("div", "selhint selmid", isRep ? "全員確かめたら、「OK」ボタンを押してください。" : "サバイバー側のBANPICK担当者が「OK」を押すのを待っています。"));
       var tiles = el("div", "seltiles");
       players.forEach(function (p) { tiles.appendChild(selTile(p, { me: p.k === me })); });
       col.appendChild(tiles);
@@ -2116,8 +2114,7 @@
       var nameOf = function (k) { var p0 = SPL.filter(function (p) { return p.k === k; })[0]; return p0 ? p0.n : ""; };
       if (!sd.rep) {                                                                          // ① まず、BANPICK担当者を1人（だれが押してもよい。同時に押したら、先に届いた方）
         var pk = SELP.rep && SPL.some(function (p) { return p.k === SELP.rep && !p.bench; }) ? SELP.rep : null;
-        cs.appendChild(el("div", "selhint selbig", "まず、BANPICK担当者を1人、アイコンを押して選んでください。"));
-        cs.appendChild(el("div", "selhint selmid", "BAN/PICKを入力する人です。だれが押してもかまいません。担当者が、次に出場する選手を選びます。"));
+        cs.appendChild(el("div", "selhint selbig", "BANPICK担当者を選んでください。"));
         addTiles(tiles, SPL, function (p) {
           if (p.bench) return selTile(p, { dim: true });                                      // 補欠選手（体験会に参加していない人）：見せるだけ
           return selTile(p, { on: pk === p.k, badge: pk === p.k ? "✔" : "", me: p.k === me, click: canPick ? function () { SELP.rep = p.k; render(); } : null });
