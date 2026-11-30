@@ -697,10 +697,10 @@
   .sp ol { margin: 8px 0 12px; padding: 0; list-style: none; counter-reset: s; font-size: 19px; line-height: 1.55; }
   .sp li { counter-increment: s; margin: 6px 0; padding: 8px 12px 8px 48px; position: relative; border: 1px solid var(--line); border-radius: 8px; }
   .syncq { color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
-  .sp .bptip strong, .sp li strong { font-weight: 900; color: #ffd23f; }                  /* 強調：文字の色で（下線は、文字と色が近くて見づらい） */
-  .pkwho { font-size: 12px; font-weight: 800; text-align: center; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .hostbig { font-size: 24px; font-weight: 900; line-height: 1.5; margin: 6px 0 12px; color: #ffd23f; }
-  .rechl { color: #ff9f43; font-size: 1.2em; font-weight: 900; }
+  .sp .bptip strong, .sp li strong { font-weight: 900; color: var(--ac); }                  /* 強調：文字の色で（下線は、文字と色が近くて見づらい） */
+  .pkwho { font-size: 12px; font-weight: 800; text-align: center; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; height: 18px; line-height: 18px; }   /* 高さを決めておく（名前の絵文字の有無で、段差を作らない） */
+  .hostbig { font-size: 24px; font-weight: 900; line-height: 1.5; margin: 6px 0 12px; color: var(--ac); white-space: pre-line; }
+  .rechl { color: var(--ac); font-size: 1.2em; font-weight: 900; }
   .sp li::before { content: counter(s); position: absolute; left: 10px; top: 9px; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--ac); color: var(--ac-on); font-weight: 800; font-size: 16px; }
   .sp .warn { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--gold); border-radius: 8px; background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--gold); font-size: 17px; }
   .sp .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
@@ -1511,7 +1511,7 @@
   function gameBpTip() {                                                                     // ゲーム内のBANPICKの注意（「自チーム選手を試合モードに呼んでください」の次）
     return MY === "h"
       ? { pre: "ゲーム内のBANPICKでは", em: "キャラを選んだら必ず確定ボタンを押してください。", post: "確定ボタンが押されないと幸運児や弁護士がBANされ、復讐者がPICKされてしまいます。" }
-      : { pre: "ゲーム内でサバイバーの一番上に並んでいる人がBANPICKを行います。BANPICK時間がかなり短いため、操作が得意な人が担当してください。", em: "キャラを選んだら必ず確定ボタンを押してください。", post: "時間が過ぎたり確定ボタンが押せないと幸運児や弁護士が自動で選ばれてしまい場合によっては不戦敗となります。" };
+      : { pre: "ゲーム内でサバイバーの一番上にBANPICK担当者がいるようにしてください（一番上の人がゲーム内のBANPICKを行います。時間がかなり短いため、操作が得意な人が担当してください）。", em: "キャラを選んだら必ず確定ボタンを押してください。", post: "時間が過ぎたり確定ボタンが押せないと幸運児や弁護士が自動で選ばれてしまい場合によっては不戦敗となります。" };
   }
   function tipInto(node, x) { node.appendChild(document.createTextNode(x.pre)); node.appendChild(el("strong", "", x.em)); node.appendChild(document.createTextNode(x.post)); }
   function hunterWaitNote(card) {                                                           // ハンター側：人格・特質（と衣装）を選び終えるまで、部屋に入る案内は出さない（混乱しないように）
@@ -1844,23 +1844,24 @@
       var mapName = ""; S.steps.forEach(function (s0) { if (s0.t === "m" && s0.a === "p" && s0.set && s0.ids && s0.ids[0] != null && CH[s0.ids[0]]) mapName = CH[s0.ids[0]].n; });
       var hinfo = OPENED.data && OPENED.data.hinfo;                                           // 敵ハンターの名前とID（正しい相手か、確かめるため。サバイバー側にだけ見える）
       card.appendChild(el("div", "hostbig", S.hunter_dummy                                  // 部屋の名前：「試合モードを開いてください」のすぐ下に、大きく
-        ? "敵ハンターを招待するために「" + (S.room_name || "") + "」という名前で公開募集を行ってください。（今回はハンターが不在（ダミー）なので、募集せずそのまま進んでください）"
+        ? "敵ハンターを招待するために「" + (S.room_name || "") + "」という名前で公開募集を行ってください。\n（今回はハンター不在なので、募集せず進んでください。）"
         : "敵ハンターを招待するために" + (S.room_name ? "「" + S.room_name + "」という名前で" : "") + "公開募集を行ってください。"));
-      var ol = el("ol", "shotsteps");
-      ["カスタム戦【試合モード】でサバイバーBANを0個、ハンターBANを0個にし、スポーン選択オンに設定してください。※必ず試合モードにしてください！",
-       "マップを" + (mapName || "（選ばれたマップ）") + "に設定してください。",
-       "自チーム選手を試合モードに呼んでください。",
-       gameBpTip(),                                                                          // サバイバー側の全員（見るだけの人も）・ハンター側の全員に、それぞれの注意を出す
-       hinfo && !S.hunter_dummy ? "招待するハンター：" + (hinfo.name || "") + "　ID：" + (hinfo.id || "") + "　※正しい相手か必ず確認してください。" : null,
-       "全員揃ったらゲームの準備画面をスクショします。それをモデレーターが確認し、必要な場合はキャスターが観戦に入ります。",
-       S.record_text || null].forEach(function (x) {
-        if (x == null) return;
+      if (hinfo && !S.hunter_dummy) card.appendChild(el("div", "plain", "招待するハンター：" + (hinfo.name || "") + "　ID：" + (hinfo.id || "") + "　※正しい相手か必ず確認してください。"));
+      var ol = el("ol", "shotsteps");                                                       // 手順の番号は、お手本の画像（1〜7）と同じ
+      ["カスタム戦で【試合モード】にしてください。自チームの選手を、試合モードに呼んでください。",
+       gameBpTip(),                                                                          // 2. 一番上にBANPICK担当者がいる
+       "観戦がいない状態にしてください（必要な場合は、あとでキャスターが観戦に入ります）。",
+       "サバイバーBANを0個、ハンターBANを0個にしてください。",
+       "マップ選択をオンにしてください。",
+       "マップを" + (mapName || "（選ばれたマップ）") + "にしてください。",
+       "全員揃ったら、ゲームの準備画面をスクショして送ってください。カウントダウンが0になった瞬間に試合を始めます（前に始めたら失格）。"].forEach(function (x) {
         var li = el("li", "", "");
-        if (typeof x !== "string") tipInto(li, x); else if (x === S.record_text) recInto(li, x); else li.textContent = x;
+        if (typeof x !== "string") tipInto(li, x); else li.textContent = x;
         ol.appendChild(li);
       });
       card.appendChild(shotExample());                                                      // スクショのお手本（タップで大きく）
       card.appendChild(ol);                                                                 // お手本の下に、手順（少し小さい字）
+      recordNote(card);                                                                     // 録画の保存のお願い（大会設定でオンのときだけ）
       card.appendChild(el("div", "big", "スクショを送るとモデレーターが確認します。\nその後カウントダウンが始まります。"));
       if (!S.opener_team) card.appendChild(el("div", "plain", "※やり方が分からない場合は別のサバイバーが代わりにやっても良いです。"));         // 普通の文字の大きさ
       card.appendChild(el("div", "big rainbowtx", "カウントダウンが0になるまでは\n試合を始めないでください！"));                    // 大きな文字
