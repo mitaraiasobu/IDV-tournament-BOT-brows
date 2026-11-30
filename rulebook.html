@@ -796,7 +796,7 @@
     document.getElementById("now").textContent = nm(t);
     badge();
     main.appendChild(allBar());
-    if (t.builtin !== "home") navButtons(main);                                           // ◀ 戻る・次へ ▶ は、上にも（ホームは、いちばん下に「次へ」）
+    if (t.builtin !== "home") navButtons(main, true);                                           // ◀ 戻る・次へ ▶ は、上にも（ホームは、いちばん下に「次へ」）
     if (t.builtin === "bp" || t.builtin === "bracket") {                             // BAN/PICK（このページの中に描く）・トーナメント表（大きいまま、枠なしで中に）
       var lastId = 0; RBF.kindChanges(D, t.builtin).forEach(function (c) { if (c.id > lastId) lastId = c.id; }); if (lastId) RBF.setSeen(key, t.builtin, lastId);          // 見たので、次からは！をつけない（この表示では、まだ目立つ）
       if (t.builtin === "bp") { var bw = el("div", "bpw"); main.appendChild(bw); drawBp(bw); }
@@ -857,9 +857,9 @@
     });
     navButtons(main);
   }
-  function navButtons(main) {                                                         // 前のタブ・次のタブ
+  function navButtons(main, top) {                                                         // 前のタブ・次のタブ
     var ts = tabs(), nv = el("div", "nav");
-    if (TAB === lastTab() && allRead() && !RBF.quizDone(key, D)) {                  // 最後のページ：全部読んだら、確認テスト（合格で、エントリーできる状態に）
+    if (!top && TAB === lastTab() && allRead() && !RBF.quizDone(key, D)) {            // 確認テストは、いちばん下（ページの内容のあと）だけに                  // 最後のページ：全部読んだら、確認テスト（合格で、エントリーできる状態に）
       main.appendChild(RBF.quizBox(key, D, function () { setTimeout(function () { render(); showReady(); }, 600); }));
     }
     if (TAB > 0) { var p = el("button", "", "◀ 戻る"); p.title = nm(ts[TAB - 1]); p.type = "button"; p.addEventListener("click", function () { goTab(TAB - 1); }); nv.appendChild(p); } else nv.appendChild(el("span"));
