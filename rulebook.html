@@ -195,10 +195,10 @@
   .dtg { position: relative; margin-bottom: 16px; } .dtg::before { content: ""; position: absolute; left: -27px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #7aa2ff); }
   .dtg .dd { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
   .dtg .chip { display: inline-block; background: color-mix(in srgb, var(--accent, #7aa2ff) 10%, transparent); border-radius: 8px; padding: 5px 11px; font-size: 14px; margin: 0 6px 6px 0; } .dtg .chip b { color: var(--accent, #7aa2ff); font-weight: 900; }
-  .dtnote { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #3a4a7a); font-size: 13px; line-height: 1.7; background: color-mix(in srgb, var(--accent, #7aa2ff) 8%, transparent); }
+  .dtnote { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #3a4a7a); font-size: 14px; line-height: 1.7; background: color-mix(in srgb, var(--accent, #7aa2ff) 8%, transparent); }
   .dtbox { border: 1px solid var(--line, #3a4a7a); border-radius: 12px; padding: 10px 12px; }
-  .dtuntil { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #3a4a7a); font-size: 13px; font-weight: 800; line-height: 1.6; }
-  .dtg .dn { font-size: 12px; opacity: .75; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 4px; white-space: pre-line; }
+  .dtuntil { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #3a4a7a); font-size: 15px; font-weight: 800; line-height: 1.7; white-space: pre-line; }
+  .dtg .dn { font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; margin: 2px 0 10px; white-space: pre-line; }
   .dts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .dt { text-align: center; padding: 16px 12px; border: 1px solid var(--line, #3a4a7a); border-radius: 14px; background: color-mix(in srgb, var(--accent, #7aa2ff) 8%, transparent); min-width: 0; }
   .dt .l { font-size: 13px; font-weight: 800; opacity: .85; line-height: 1.5; overflow-wrap: anywhere; }
@@ -839,8 +839,8 @@
     }
     if (t.builtin === "home") { drawHome(main, t.home); return; }
     if (t.builtin === "dates") {                                                       // 📅 大会日時（自動で入る。ホームのボタンの移動先）：ホームと同じ形（日ごとの枠）
-      var dw0 = el("div", "hm"), pn = el("div", "hm-panel"); pn.appendChild(el("h3", "", "📅 大会日時"));
-      pn.appendChild(datesBox(arr0(t.dates), t.dates_note)); dw0.appendChild(pn); main.appendChild(dw0); navButtons(main); return;
+      var dw0 = el("div", "hm");
+      dw0.appendChild(hmSec("📅 大会日時", datesBox(arr0(t.dates), t.dates_note))); main.appendChild(dw0); navButtons(main); return;
     }
     if (t.builtin === "flow") { var fw = el("div", "flw"); main.appendChild(fw); drawFlow(fw, t.flow || {}); navButtons(main); return; }
     var secs = t.sections || [], c = counts(t);
