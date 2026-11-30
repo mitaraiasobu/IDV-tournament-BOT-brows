@@ -1173,8 +1173,8 @@
       if (ACTX.state === "suspended") ACTX.resume();
       [0, 0.32].forEach(function (t0) {
         var o = ACTX.createOscillator(), g = ACTX.createGain(), t = ACTX.currentTime + t0;
-        o.type = "square"; o.frequency.value = 1760; o.connect(g); g.connect(ACTX.destination);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.setValueAtTime(0.18, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        o.type = "sine"; o.frequency.value = 1175; o.connect(g); g.connect(ACTX.destination);          // やわらかい音（正弦波・小さめの音量。カウントダウンの音と同じ作り）
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.02); g.gain.setValueAtTime(0.09, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
         o.start(t); o.stop(t + 0.26);
       });
     } catch (e) { /* 音が出せなくても、表示は出す */ }
