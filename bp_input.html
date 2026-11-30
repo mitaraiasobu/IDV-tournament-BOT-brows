@@ -847,8 +847,7 @@
   var ROT = false, ROT_SCALE = 1;
   function fit() {
     var st = $("stage"), W = window.innerWidth, H = window.innerHeight;
-    var mq = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;      // スマホの自動回転：画面の大きさが、回したあとすぐには変わらないことがある。向きは、ブラウザの「縦向きか」で確かめる
-    ROT = W / Math.max(1, H) < 1.25 && W < 900 && (!mq || mq.matches);                     // 横向きにしたスマホでは、回さない（回すと、さらに90°傾く）
+    ROT = W / Math.max(1, H) < 1.25 && W < 900;
     document.documentElement.classList.toggle("rot", ROT);
     if (ROT) {
       var LW = 900, LH = Math.round(LW * W / H);
@@ -868,11 +867,7 @@
     else if (!ROT && bar.parentNode === st) document.body.appendChild(bar);
   }
   window.addEventListener("resize", fit);
-  function refit() { [60, 200, 500, 1000, 1800].forEach(function (ms) { setTimeout(fit, ms); }); }   // 自動回転のあと：画面の大きさが決まるまで、何回か合わせ直す
-  window.addEventListener("orientationchange", refit);
-  try { window.matchMedia("(orientation: portrait)").addEventListener("change", refit); } catch (e) { /* 古いブラウザ：resize で合わせる */ }
-  try { if (window.screen && screen.orientation) screen.orientation.addEventListener("change", refit); } catch (e) { /* そのまま */ }
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { setTimeout(fit, 60); });
+  window.addEventListener("orientationchange", function () { setTimeout(fit, 150); });
   fit();
   // 指でのスクロール（回した画面では、指の左右が、画面の縦になる。名札の上でも、空いている所でも、スライドするとスクロール。動かしたあとは、タップにしない）
   var PS = null;
