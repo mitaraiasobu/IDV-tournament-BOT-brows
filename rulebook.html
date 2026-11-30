@@ -86,6 +86,7 @@
   #ready .big { font-size: 20px; font-weight: 900; line-height: 1.5; margin-bottom: 8px; } #ready .sm { color: var(--sub); margin-bottom: 16px; }
   #ready .btns { display: flex; flex-direction: column; gap: 8px; } #ready .btns button { padding: 12px; font-size: 16px; }
   .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+  .steplim { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 90, 107, .14); border: 1px solid #ff5a6b; font-weight: 800; }
   /* 🎯 BAN/PICK（ページの中に、キャラの顔つきで） */
   .bpw .rnds { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
   .bpw .rnds button { border-radius: 999px; padding: 8px 16px; font-weight: 800; }
@@ -329,7 +330,10 @@
   }
   function allRead() { var p = allProg(); return p.total > 0 && p.read >= p.total; }
   function entryOk() { return allRead() && RBF.quizDone(key, D); }                     // エントリーできる：全部読んで、確認テストにも合格
-  function lastTab() { return Math.max(0, tabs().length - 1); }
+  function lastTab() {                                                                // 確認テストを出すタブ：「🛡 大会の番人BOT」のタブ（そのあとに出す）。無ければ、最後のタブ
+    var ab = tabs().findIndex(function (t) { return t.builtin === "about"; });
+    return ab >= 0 ? ab : Math.max(0, tabs().length - 1);
+  }
   function readAllNow() {                                                             // 「✅ 全て読んだ」：別の端末・公開のページで読んだ人も、すぐテストに進める
     if (!confirm("大会ルールを、すべて読みましたか？\n「OK」で、全部を「既読」にして、最後の確認テストに進みます。")) return;
     RBF.markAll(key, D);
@@ -353,7 +357,7 @@
     var none = document.createDocumentFragment();                                     // 出すものが無いときは、枠ごと出さない（中身の無い棒を残さない）
     if (!p.total) return none;
     if (p.read >= p.total && !RBF.quizDone(key, D)) {                                // 全部読んだ：あとは、最後の確認テスト
-      box.appendChild(el("div", "t", "📝 最後に、ルールの確認テストに答えてください（最後のページにあります）。"));
+      box.appendChild(el("div", "t", "📝 最後に、ルールの確認テストに答えてください（「大会の番人BOT」のページの下にあります）。"));
       if (TAB !== lastTab()) { var tq = el("button", "go", "テストへ"); tq.type = "button"; tq.addEventListener("click", function () { goTab(lastTab()); }); box.appendChild(tq); }
       return box;
     }
@@ -672,6 +676,7 @@
     var r = BP.rules || {}, rounds = r.rounds || [], chg = BP.chg || {};
     if (!rounds.length && !(r.global_rows || []).length) { box.appendChild(el("div", "msg", "BAN/PICKのルールは、まだありません。")); return; }
     var hasG = (r.global_rows || []).length > 0;
+    if (BP_ROUND == null && hasG) BP_ROUND = "global";                                 // 最初は「全試合共通」（ラウンドのルールより先に読む）
     if (BP_ROUND !== "global" && (BP_ROUND == null || !rounds.some(function (x) { return x.no === BP_ROUND; }))) BP_ROUND = r.round_no || (rounds[0] && rounds[0].no);
     if (BP_ROUND === "global" && !hasG) BP_ROUND = r.round_no || (rounds[0] && rounds[0].no);
     var cur = rounds.filter(function (x) { return x.no === BP_ROUND; })[0] || r;
@@ -681,7 +686,16 @@
       rounds.forEach(function (x) { var b = el("button", x.no === BP_ROUND ? "on" : "", x.name); b.type = "button"; b.addEventListener("click", function () { BP_ROUND = x.no; render(); }); rb.appendChild(b); });
       box.appendChild(rb);
     }
-    if (BP_ROUND === "global") { box.appendChild(rowsCard("全試合に共通のルール", "🌐", r.global_rows, chg.global)); return; }
+    var order = (hasG ? ["global"] : []).concat(rounds.map(function (x) { return x.no; }));      // 「全試合共通」→ ラウンド1 → ラウンド2 …（次へ・戻るで、ページ送り）
+    function bpNav() {
+      var i = order.indexOf(BP_ROUND); if (order.length < 2 || i < 0) return;
+      var nv = el("div", "nav");
+      var nameOf = function (k) { if (k === "global") return "全試合共通"; var x = rounds.filter(function (y) { return y.no === k; })[0]; return x ? x.name : ""; };
+      if (i > 0) { var p = el("button", "", "◀ " + nameOf(order[i - 1])); p.type = "button"; p.addEventListener("click", function () { BP_ROUND = order[i - 1]; render(); window.scrollTo(0, 0); }); nv.appendChild(p); } else nv.appendChild(el("span"));
+      if (i < order.length - 1) { var n = el("button", "go", nameOf(order[i + 1]) + " ▶"); n.type = "button"; n.addEventListener("click", function () { BP_ROUND = order[i + 1]; render(); window.scrollTo(0, 0); }); nv.appendChild(n); }
+      box.appendChild(nv);
+    }
+    if (BP_ROUND === "global") { box.appendChild(rowsCard("全試合に共通のルール", "🌐", r.global_rows, chg.global)); bpNav(); return; }
     var hero = el("div", "hero"), hl = el("div", "hl");                               // 🎯 ラウンド名・形式・進め方・試合数・生配信（同じ大きさで横並び）
     [["🎯 " + (cur.name || r.round || "BAN/PICK"), "nm"], [cur.format, ""], [cur.mode ? (cur.mode === "sequential" ? "順番進行" : "同時進行") : "", ""],
      [cur.matches ? cur.matches + "試合" : "", ""], [cur.stream == null ? "" : (cur.stream ? "📺 生配信あり" : "生配信なし"), cur.stream ? "live" : ""]].forEach(function (x) { if (x[0]) hl.appendChild(el("span", "hi " + x[1], x[0])); });
@@ -690,8 +704,10 @@
     var steps = cur.steps || [];
     if (steps.length) {
       var sc = el("div", "card"), h = el("h3"); h.appendChild(el("span", "", "🔁")); h.appendChild(el("span", "", "BAN/PICKの手順")); sc.appendChild(h);
+      sc.appendChild(el("div", "steplim", "⏱ 1つの項目につき90秒の制限時間があります。"));        // 制限時間（BOTの決まり：core/input_nudge.py）
       var ol = el("ol", "steps"); steps.forEach(function (t) { ol.appendChild(el("li", /^ハンター/.test(t) ? "h" : /^サバイバー/.test(t) ? "s" : "", t)); }); sc.appendChild(ol); box.appendChild(sc);
     }
+    bpNav();
   }
   window.addEventListener("message", function (e) {                               // トーナメント表：中のページの高さに合わせる（中でスクロールさせない）
     if (e.origin !== location.origin || !e.data || e.data.type !== "rb_height") return;
@@ -843,7 +859,7 @@
   }
   function navButtons(main) {                                                         // 前のタブ・次のタブ
     var ts = tabs(), nv = el("div", "nav");
-    if (TAB === ts.length - 1 && allRead() && !RBF.quizDone(key, D)) {                  // 最後のページ：全部読んだら、確認テスト（合格で、エントリーできる状態に）
+    if (TAB === lastTab() && allRead() && !RBF.quizDone(key, D)) {                  // 最後のページ：全部読んだら、確認テスト（合格で、エントリーできる状態に）
       main.appendChild(RBF.quizBox(key, D, function () { setTimeout(function () { render(); showReady(); }, 600); }));
     }
     if (TAB > 0) { var p = el("button", "", "◀ 戻る"); p.title = nm(ts[TAB - 1]); p.type = "button"; p.addEventListener("click", function () { goTab(TAB - 1); }); nv.appendChild(p); } else nv.appendChild(el("span"));
