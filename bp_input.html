@@ -668,6 +668,7 @@
   /* ハンターが人格・特質を選ぶ間は、画面全体に出す（ほかの案内は出さない） */
   #lofull { position: fixed; inset: 0; z-index: 9000; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 20px 12px; background: rgba(4, 6, 16, .96); }
   #lofull .lobox { width: min(720px, 100%); margin: auto 0; padding: 20px 20px 22px; }
+  #lofull .lopicks { margin: 10px 0 4px; } #lofull .lopicks .picks .tag { zoom: .7; } #lofull .lopicks .picks .hint { display: none; }
   #lofull .lotitle { font-size: 24px; text-align: center; } #lofull .lonote { font-size: 15px; }
   #lofull .lolab { font-size: 16px; margin-top: 14px; }
   #lofull .lopers { justify-content: center; gap: 14px; } #lofull .lopers button { width: 96px; height: auto; padding: 6px 4px; }
@@ -1388,6 +1389,7 @@
           })(n);
           form.appendChild(br);
           form.appendChild(el("h5", "", "戦績の画像（ゲームの戦績画面のスクショ）"));
+          form.appendChild(shotExample("assets/result_example.jpg", "📊 戦績の画像のお手本"));
           var rin = el("input"); rin.type = "file"; rin.accept = "image/*"; rin.style.display = "none";
           var rpick = el("button", "btn", RES.img ? "📷 選び直す" : "📷 戦績の画像を選ぶ"); rpick.type = "button";
           rpick.addEventListener("click", function () { rin.click(); });
@@ -1665,6 +1667,7 @@
     }
     var d = loDraft(), box = el("div", "lobox lochoose");                                   // 選ぶ間は、画面全体に出す（ensurePickCol が #lofull に入れる）
     box.appendChild(el("div", "lotitle", "🎭 人格（2つまで）と特質（1つ）を選んでください！"));
+    var lpk = el("div", "lopicks"); lpk.appendChild(picksBlock(false, true)); box.appendChild(lpk);     // マップと、両陣営のPICK（人格・特質を決める参考に）
     var lt = el("div", "lotimer"); lt.id = "lotimer"; box.appendChild(lt); loTimer();          // 90秒の残り（過ぎたら、警告だけ。終わりにはしない）
     box.appendChild(el("div", "lonote", "生配信でキャスターが紹介します。ただし試合の前に変えても大丈夫です！ここで決定したものが絶対ではないため、最善の人格・特質で試合開始してください！"));
     box.appendChild(el("div", "lolab", "人格（2つまで・選ばなくてもOK）　" + d.p.length + "/2"));
@@ -1766,6 +1769,7 @@
           card.appendChild(tin);
         }
         card.appendChild(el("div", "sub2", "戦績の画像（ゲームの戦績画面のスクショ）を送ってください。"));
+        card.appendChild(shotExample("assets/result_example.jpg", "📊 戦績の画像のお手本"));     // お手本（タップで大きく）
         var pin = el("input"); pin.type = "file"; pin.accept = "image/*"; pin.style.display = "none";
         var ppick = el("button", "btn", PM_FORM.img ? "📷 選び直す" : "📷 戦績の画像を選ぶ"); ppick.type = "button";
         ppick.addEventListener("click", function () { pin.click(); });
@@ -1910,9 +1914,9 @@
     ov.appendChild(card); $("stage").appendChild(ov); card.scrollTop = SP_TOP;                  // 描き直されても、読んでいる位置（スクロール）を、上に戻さない
     CD_LAST = ""; GO_SHOWN = false; cdTick();
   }
-  function shotExample() {                                                                // スクショのお手本：試合モード・BANPICK担当者が一番上・観戦なし・BAN0・マップ選択オン・PICKマップ
-    var box = el("div", "shotex"); box.appendChild(el("div", "shotexh", "📷 スクショのお手本（タップで大きく）"));
-    var im = el("img"); im.src = "assets/shot_example.jpg"; im.alt = "スクショのお手本"; im.loading = "lazy";
+  function shotExample(src, title) {                                                                // スクショのお手本：試合モード・BANPICK担当者が一番上・観戦なし・BAN0・マップ選択オン・PICKマップ
+    var box = el("div", "shotex"); box.appendChild(el("div", "shotexh", (title || "📷 スクショのお手本") + "（タップで大きく）"));
+    var im = el("img"); im.src = src || "assets/shot_example.jpg"; im.alt = title || "スクショのお手本"; im.loading = "lazy";
     im.addEventListener("click", function () {
       var ov = el("div", "shotexbig"), big = el("img"); big.src = im.src; big.alt = im.alt; ov.appendChild(big);
       ov.appendChild(el("div", "shotexclose", "タップで閉じる"));
