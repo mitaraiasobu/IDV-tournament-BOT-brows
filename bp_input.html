@@ -23,7 +23,9 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif; }
   #stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; transform-origin: 0 0; }
-  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 10px 16px 6px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: nowrap; padding: 10px 16px 6px; }   /* 1行に収める（空いた行を作らない） */
+  header h1, header .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+  header #status { flex: none; white-space: nowrap; }
   header h1 { margin: 0; font-size: 20px; }
   header .sub { color: var(--sub); font-size: 13px; }
   #status { margin-left: auto; font-size: 12px; color: var(--sub); }
@@ -1149,7 +1151,7 @@
     lt.hidden = true;                                                                      // 赤い帯は出さない（「◯◯の操作中です」の下に書く）
     if (!S || S.status !== "active" || !S.since) { st.textContent = ""; st.className = ""; if (wl0) wl0.textContent = ""; return; }
     var e = Math.max(0, Math.floor(Date.now() / 1000 - S.since)), lim = S.limit || 90, over = e >= lim;
-    st.textContent = "⏱ このステップ " + e + "/" + lim + "秒" + (over ? "（超えています）" : "");                // 「1:25/90秒」ではなく、秒だけ（85/90秒）
+    st.textContent = "⏱ " + e + "/" + lim + "秒";                                                     // 短く（右上の1行に収める。過ぎたら、赤く点滅）                // 「1:25/90秒」ではなく、秒だけ（85/90秒）
     st.className = over ? "ng" : e >= lim - 20 ? "warn" : "ok";
     if (over && myTurn()) overAlert("bp:" + S.sid + ":" + S.cur + ":" + S.since);
     if (wl0) wl0.textContent = !over ? "" : myTurn() ? OVER_TEXT                          // 入力する本人：ポップアップと同じ文
