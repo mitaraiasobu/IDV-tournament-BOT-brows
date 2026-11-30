@@ -435,6 +435,7 @@
   #notice .bar.waiting { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #notice .bar.waiting .wlate { flex-basis: 100%; font-size: .72em; color: #ff6b7d; white-space: pre-line; animation: blink .8s steps(2, start) infinite; }
   #notice .bar.waiting .wlate:empty { display: none; }
+  #notice .bar.waiting .wtime { margin-left: 10px; font-variant-numeric: tabular-nums; } #notice .bar.waiting .wtime.warn { color: var(--gold); } #notice .bar.waiting .wtime.ng { color: #ff6b7d; }
   .wspin { display: inline-block; animation: wspin 1.6s ease-in-out infinite; }
   .wdots i { font-style: normal; font-size: 9px; margin-left: 4px; display: inline-block; animation: wdot 1.2s ease-in-out infinite; } .wdots i:nth-child(2) { animation-delay: .2s; } .wdots i:nth-child(3) { animation-delay: .4s; }
   .wshine { position: absolute; left: 0; bottom: 0; height: 3px; width: 35%; background: linear-gradient(90deg, transparent, var(--ac), transparent); animation: wshine 1.8s linear infinite; }
@@ -695,7 +696,10 @@
   .sp ol { margin: 8px 0 12px; padding: 0; list-style: none; counter-reset: s; font-size: 19px; line-height: 1.55; }
   .sp li { counter-increment: s; margin: 6px 0; padding: 8px 12px 8px 48px; position: relative; border: 1px solid var(--line); border-radius: 8px; }
   .syncq { color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
-  .sp .bptip strong, .sp li strong { font-weight: 900; background: linear-gradient(transparent 58%, rgba(255, 210, 63, .5) 58%); }
+  .sp .bptip strong, .sp li strong { font-weight: 900; color: #ffd23f; }                  /* 強調：文字の色で（下線は、文字と色が近くて見づらい） */
+  .pkwho { font-size: 12px; font-weight: 800; text-align: center; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .hostbig { font-size: 24px; font-weight: 900; line-height: 1.5; margin: 6px 0 12px; color: #ffd23f; }
+  .rechl { color: #ff9f43; font-size: 1.2em; font-weight: 900; }
   .sp li::before { content: counter(s); position: absolute; left: 10px; top: 9px; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--ac); color: var(--ac-on); font-weight: 800; font-size: 16px; }
   .sp .warn { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--gold); border-radius: 8px; background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--gold); font-size: 17px; }
   .sp .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
@@ -933,7 +937,7 @@
     var full = !!(turn && SEL.length >= c.n);                                                // 上限まで選んだ（2/2など）：ほかの名札を暗くする
     var box = $("palBox"); box.className = "palbox " + (turn ? c.t : "") + (full ? " full" : "");
     var fn = $("palFull"); if (fn) fn.remove();
-    if (full) { fn = el("div", "fullnote", "✅ " + SEL.length + "/" + c.n + " 選びました。これ以上は選べません（替えるときは、選んだ名札をもう一度タップして外します）。"); fn.id = "palFull"; box.parentNode.insertBefore(fn, box); }
+    // （「✅ 1/1 選びました。これ以上は選べません…」の文は、出さない。上限まで選ぶと、ほかの名札が暗くなるので分かる）
     $("palTitle").textContent = turn ? TGT[c.t] + "（選べるもの）" : "名札";
     $("palHint").style.display = turn ? "" : "none";
     if (!turn) { grid.appendChild(el("div", "hint", S.status === "active" ? "いまは、あなたの番ではありません。相手の入力が終わると、ここに、選べる名札が出ます。" : "BAN/PICKは、完了しました。")); return; }
@@ -1034,7 +1038,7 @@
     });
     if (own) asgSave();
     var wantSlot = mine ? SEL.filter(function (id) { return CH[id] && PSLOT[id] == null; })[0] : null;            // 名札を選んだのに、まだ枠に入れていない：空の枠を、光らせる
-    if (own && wantSlot != null) blk.appendChild(el("div", "asgarrow", "⬇ どの選手が使うか、割り当ててください"));
+    if (own && mine) { var aa = el("div", "asgarrow", "⬇ どの選手が使うか、割り当ててください"); if (wantSlot == null) aa.style.visibility = "hidden"; blk.appendChild(aa); }   // 自分のPICKの番は、いつも場所をとっておく（出たり消えたりで、画面がずれないように）
     var grid = el("div", "drop pgrid");
     for (var q = 0; q < total; q++) (function (q) {
       var col = el("div", "pcol"), occ = items.filter(function (it) { return it.pos === q; })[0];
@@ -1156,13 +1160,14 @@
       if (eb && left <= 0 && !eb.dataset.sent) eb.disabled = false;
     }
     var st = $("status"), lt = $("late");
-    var wl0 = document.getElementById("wlate");
+    var wl0 = document.getElementById("wlate"), wt0 = document.getElementById("wtime");
     lt.hidden = true;                                                                      // 赤い帯は出さない（「◯◯の操作中です」の下に書く）
     if (!S || S.status !== "active" || !S.since) { st.textContent = ""; st.className = ""; if (wl0) wl0.textContent = ""; return; }
     var e = Math.max(0, Math.floor(Date.now() / 1000 - S.since)), lim = S.limit || 90, over = e >= lim;
     st.textContent = "⏱ " + e + "/" + lim + "秒";                                                     // 短く（右上の1行に収める。過ぎたら、赤く点滅）                // 「1:25/90秒」ではなく、秒だけ（85/90秒）
     st.className = over ? "ng" : e >= lim - 20 ? "warn" : "ok";
     if (over && myTurn()) overAlert("bp:" + S.sid + ":" + S.cur + ":" + S.since);
+    if (wt0) { wt0.textContent = over ? "⏱ 0秒" : "⏱ 残り" + (lim - e) + "秒"; wt0.className = "wtime" + (over ? " ng" : lim - e <= 20 ? " warn" : ""); }
     if (wl0) wl0.textContent = !over ? "" : myTurn() ? OVER_TEXT                          // 入力する本人：ポップアップと同じ文
       : "⏰ 制限時間を過ぎました。" + (S.side ? SIDE_NAME[S.side] + "側の入力を、" : "") + "もう少しお待ちください。";
   }
@@ -1280,6 +1285,10 @@
         var ch = CH[id]; if (!ch) return;
         var cell = el("div", "pk"), tg = makeTag(ch, "locked"), marks = el("div", "marks");
         cell.appendChild(tg);
+        if (side === "s" && MY === "s") {                                                   // だれが使うか（BAN/PICKで割り当てた選手。自分の側だけ）
+          var q0 = (asgLoad().s || {})[id], lu0 = lineupOf();
+          if (q0 != null && lu0[q0]) cell.appendChild(el("div", "pkwho", "@" + lu0[q0].n));
+        }
         if (MY === side && side === "s") (pers[id] || []).forEach(function (m) { var im = el("img"); im.src = personaUrl(side, m); im.alt = PERSONA[side][m][1]; im.title = PERSONA[side][m][1]; marks.appendChild(im); });
         cell.appendChild(marks);
         if (canEdit && MY === side) { tg.classList.add("edit"); tg.title = "タップして、人格をつける（相手には見えません）"; tg.addEventListener("click", function () { personaMenu(side, id); }); }
@@ -1506,8 +1515,13 @@
     card.appendChild(box);
     return true;
   }
+  function recInto(node, text) {                                                         // 「ゲーム内で録画を保存してください。」を、色を変えて大きめに
+    var key = "ゲーム内で録画を保存してください。", i = text.indexOf(key);
+    if (i < 0) { node.appendChild(document.createTextNode(text)); return; }
+    node.appendChild(document.createTextNode(text.slice(0, i))); node.appendChild(el("span", "rechl", key)); node.appendChild(document.createTextNode(text.slice(i + key.length)));
+  }
   function recordNote(card) {                                                               // 録画の保存のお願い（大会設定でオンのときだけ。両陣営に）
-    if (S && S.record_text) card.appendChild(el("div", "recnote", "🎥 " + String(S.record_text).replace(/。(?=.)/g, "。\n")));       // 「。」で改行
+    if (S && S.record_text) { var rn = el("div", "recnote"); rn.appendChild(document.createTextNode("🎥 ")); recInto(rn, String(S.record_text).replace(/。(?=.)/g, "。\n")); card.appendChild(rn); }       // 「。」で改行
   }
   function holdNote(card) {                                                                 // ハンター側：部屋に入っても、合図があるまで始めない（強調）
     if (MY !== "h" || S.hunter_room_ready === false) return;
@@ -1820,26 +1834,27 @@
     } else if (stg === "shot") {
       var mapName = ""; S.steps.forEach(function (s0) { if (s0.t === "m" && s0.a === "p" && s0.set && s0.ids && s0.ids[0] != null && CH[s0.ids[0]]) mapName = CH[s0.ids[0]].n; });
       var hinfo = OPENED.data && OPENED.data.hinfo;                                           // 敵ハンターの名前とID（正しい相手か、確かめるため。サバイバー側にだけ見える）
+      card.appendChild(el("div", "hostbig", S.hunter_dummy                                  // 部屋の名前：「試合モードを開いてください」のすぐ下に、大きく
+        ? "敵ハンターを招待するために「" + (S.room_name || "") + "」という名前で公開募集を行ってください。（今回はハンターが不在（ダミー）なので、募集せずそのまま進んでください）"
+        : "敵ハンターを招待するために" + (S.room_name ? "「" + S.room_name + "」という名前で" : "") + "公開募集を行ってください。"));
       var ol = el("ol", "shotsteps");
       ["カスタム戦【試合モード】でサバイバーBANを0個、ハンターBANを0個にし、スポーン選択オンに設定してください。※必ず試合モードにしてください！",
        "マップを" + (mapName || "（選ばれたマップ）") + "に設定してください。",
        "自チーム選手を試合モードに呼んでください。",
        gameBpTip(),                                                                          // サバイバー側の全員（見るだけの人も）・ハンター側の全員に、それぞれの注意を出す
-       S.hunter_dummy ? "敵ハンターを招待するために「" + (S.room_name || "") + "」という名前で公開募集を行ってください。（今回はハンターが不在（ダミー）なので、募集せずそのまま進んでください）"
-                      : "敵ハンターを招待するために" + (S.room_name ? "「" + S.room_name + "」という名前で" : "") + "公開募集を行ってください。"
-                        + (hinfo ? "ハンター名：" + (hinfo.name || "") + "　ID：" + (hinfo.id || "") + "　※正しい相手か必ず確認してください。" : ""),
+       hinfo && !S.hunter_dummy ? "招待するハンター：" + (hinfo.name || "") + "　ID：" + (hinfo.id || "") + "　※正しい相手か必ず確認してください。" : null,
        "全員揃ったらゲームの準備画面をスクショします。それをモデレーターが確認し、必要な場合はキャスターが観戦に入ります。",
        S.record_text || null].forEach(function (x) {
         if (x == null) return;
-        var li = el("li", "", typeof x === "string" ? x : "");
-        if (typeof x !== "string") tipInto(li, x);
+        var li = el("li", "", "");
+        if (typeof x !== "string") tipInto(li, x); else if (x === S.record_text) recInto(li, x); else li.textContent = x;
         ol.appendChild(li);
       });
       card.appendChild(shotExample());                                                      // スクショのお手本（タップで大きく）
       card.appendChild(ol);                                                                 // お手本の下に、手順（少し小さい字）
-      card.appendChild(el("div", "big", (S.opener_team ? "サバイバー側のだれかが、" + "\n" : S.opener ? S.opener + "さん、" : "") + "準備をして" + "\n" + "スクショを送ってください"));   // だれか1人を名指ししない（サバイバー側の全員）
+      card.appendChild(el("div", "big", "スクショを送るとモデレーターが確認します。\nその後カウントダウンが始まります。"));
       if (!S.opener_team) card.appendChild(el("div", "plain", "※やり方が分からない場合は別のサバイバーが代わりにやっても良いです。"));         // 普通の文字の大きさ
-      card.appendChild(el("div", "big rainbowtx", "カウントダウンが始まるまでは" + "\n" + "試合を始めないでください"));                    // 大きな文字
+      card.appendChild(el("div", "big rainbowtx", "カウントダウンが0になるまでは\n試合を始めないでください！"));                    // 大きな文字
       holdNote(card);
       if (S.expo) card.appendChild(el("div", "sub2", "※今回は体験会なので、試合を省く場合は何も送らずに進めます。"));
       if (S.loadout_pending) card.appendChild(el("div", "warn", "🎭 ハンターの人格と特質が、まだ選ばれていません。ハンターの選手が、左の枠で選んでください。"));
@@ -2124,7 +2139,7 @@
       var nameOf = function (k) { var p0 = SPL.filter(function (p) { return p.k === k; })[0]; return p0 ? p0.n : ""; };
       if (!sd.rep) {                                                                          // ① まず、BANPICK担当者を1人（だれが押してもよい。同時に押したら、先に届いた方）
         var pk = SELP.rep && SPL.some(function (p) { return p.k === SELP.rep && !p.bench; }) ? SELP.rep : null;
-        cs.appendChild(el("div", "selhint selbig", "BANPICK担当者を選んでください。"));
+        var bh = el("div", "selhint selbig", "BANPICK担当者を\n選んでください。"); bh.style.whiteSpace = "pre-line"; cs.appendChild(bh);
         addTiles(tiles, SPL, function (p) {
           if (p.bench) return selTile(p, { dim: true });                                      // 補欠選手（体験会に参加していない人）：見せるだけ
           return selTile(p, { on: pk === p.k, badge: pk === p.k ? "✔" : "", me: p.k === me, click: canPick ? function () { SELP.rep = p.k; render(); } : null });
@@ -2256,6 +2271,7 @@
       wb.appendChild(el("span", "wspin", "⏳"));
       wb.appendChild(el("span", "", "現在は" + SIDE_NAME[S.side] + "の操作中です"));
       var dots = el("span", "wdots"); for (var di = 0; di < 3; di++) dots.appendChild(el("i", "", "●")); wb.appendChild(dots);
+      var wt = el("span", "wtime"); wt.id = "wtime"; wb.appendChild(wt);                  // 残りの秒数（tick で書く）
       wb.appendChild(el("span", "wshine"));
       var wl = el("div", "wlate"); wl.id = "wlate"; wb.appendChild(wl);                   // 90秒を過ぎたら、ここに（tick で書く）
       nt.appendChild(wb);
