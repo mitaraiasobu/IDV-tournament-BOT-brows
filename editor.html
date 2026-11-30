@@ -1232,6 +1232,12 @@
     bar.appendChild(el("span", "muted", "登録 " + B.registered + "/" + B.team_count + "チーム・" + (B.drawn ? "組み合わせ決定済み" : "組み合わせ未定") + (B.publish_pending ? "・保存の処理中" : "")));
     v.appendChild(bar);
     var dlg = el("div", "card brdialog"); dlg.id = "brdialog"; dlg.hidden = true; v.appendChild(dlg);
+    if ((B.time_wishes || []).length) {                                                // チームの時間の希望（チーム作成のときに、チームが選んだもの）
+      var twc = el("div", "card"); twc.appendChild(el("h3", "", "⏰ チームの時間の希望"));
+      twc.appendChild(el("div", "muted", "抽選・段位の計算で組み合わせを決めるときは、だれとだれが当たるかは変えずに、ブロックの上下だけを、できるだけ希望に合わせて並べます。"));
+      (B.time_wishes || []).forEach(function (w) { var r = el("div", ""); r.appendChild(el("b", "", w.name + "：")); r.appendChild(document.createTextNode((w.lines || []).join("　／　"))); twc.appendChild(r); });
+      v.appendChild(twc);
+    }
     // 組み合わせの決め方
     var dc = el("div", "brrow");
     var rb = el("button", st.draw && st.draw.mode === "random" ? "on" : "", "🎲 ランダムに抽選"); rb.type = "button"; rb.disabled = !B.can_draw || B.locked;

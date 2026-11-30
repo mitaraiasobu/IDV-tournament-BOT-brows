@@ -651,14 +651,14 @@
   function group(nodes) { var g = el("div", "group"); nodes.forEach(function (n) { g.appendChild(slot(n)); }); return g; }
   function fmtDT(iso) { var d = String(iso).replace("T", " "); return d.slice(5, 16).replace("-", "/"); }
   // ラウンドの進行方法と開始予定：「同時進行（実況・解説なし）・10/24 16:00 開始予定」
-  function roundNote(rd) {
+  function roundNote(rd) {                                                          // 見出しの下は、短く（細かい説明は、表の下と「大会日時」に）
     var parts = [];
     if (rd.how) parts.push(rd.how + (rd.concurrent === true ? "（実況・解説なし）" : ""));   // 「全チーム同時に開始」「上から順に1試合ずつ」
     else if (rd.concurrent === true) parts.push("全チーム同時に開始（実況・解説なし）");
     else if (rd.concurrent === false) parts.push("上から順に1試合ずつ");
     if (rd.start) parts.push(fmtDT(rd.start_base || rd.start) + " 開始予定" + (rd.start_base ? shiftTag(rd.start_base, rd.start, rd.shift) : ""));
-    if (rd.mins) parts.push(rd.mins);
-    if (rd.until) parts.push(rd.until + "（" + (rd.until_note || "") + "）");           // この日の必要な時刻           // 必要な時刻（本来の予定＋3時間。遅延を見込んだ時刻）                                                // 1試合にかかる時間（準備＋試合＋小休憩）
+    if (rd.mins) parts.push(String(rd.mins).replace(/（.*$/, ""));                     // 「所要時間 約175分」（内わけは、大会日時に）
+    if (rd.until) parts.push(String(rd.until).replace("この日の必要な時刻", "必要な時刻"));   // 「必要な時刻：〜23:30」
     return parts.join("・");
   }
   function roundCol(cls, title, fmt, body, note) {
@@ -886,7 +886,10 @@
     if (data.phase === "registration" && tab !== "plan") renderRegistration(data, bracket);
     else renderBracket(data, bracket);                       // 抽選前でも、「予定のトーナメント表」タブなら、対戦カード未定のまま、予定の表を見せる
     renderNow(data);
-    document.getElementById("timenote").hidden = !((data.matches || []).some(function (m) { return m.time; }) || (data.rounds || []).some(function (r) { return r.start; }));    // 時刻が出ているときだけ
+    document.getElementById("timenote").hidden = !((data.matches || []).some(function (m) { return m.time; }) || (data.rounds || []).some(function (r) { return r.start; }));
+    var un = (data.rounds || []).filter(function (r) { return r.until_note; })[0], tn = document.getElementById("timenote");
+    if (un && !tn.getAttribute("data-base")) tn.setAttribute("data-base", tn.textContent);
+    if (tn.getAttribute("data-base")) tn.textContent = tn.getAttribute("data-base") + (un ? "　必要な時刻は、" + un.until_note : "");   // 必要な時刻の説明は、表の下に1回だけ    // 時刻が出ているときだけ
     if (data.phase === "registration" && tab === "plan") {
       var nb = document.getElementById("nowbar");
       nb.className = "nowbar idle"; nb.textContent = "📋 予定の表です（対戦カードは、抽選のあとに決まります）";

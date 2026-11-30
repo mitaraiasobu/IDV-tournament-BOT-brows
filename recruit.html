@@ -1645,6 +1645,31 @@
     if (D.abbr) { txt("略称", "abbr", 6, "英数字"); txt("略称の読み方", "abbr_reading", 30, "ひらがな"); }
     T.custom = T.custom || {}; T.pcustom = T.pcustom || {}; T.agree = T.agree || {}; T.pagree = T.pagree || {};
     var r1 = customInputs(f, D.team_fields, T.custom, T.agree);                         // 大会ごとの追加項目（チーム）
+    T.tw = T.tw || {};
+    if (D.tw && arr(D.tw.rounds).length) {                                              // チームの時間の希望（トーナメント表の上か下か。チームごと）
+      var twh = el("div", "lead"); twh.style.gridColumn = "1 / -1";
+      twh.textContent = "⏰ 試合の時間の希望（チームごと）：上から順番に1試合ずつ進めるラウンドは、トーナメント表の位置で試合の時間が変わります。希望があれば選んでください（必ずかなうわけではありません）。";
+      f.appendChild(twh);
+      arr(D.tw.rounds).forEach(function (o) {
+        var w = T.tw[o.round] = T.tw[o.round] || { t: "", lv: 0 };
+        f.appendChild(el("label", "", o.name));
+        var box = el("div", ""), ts = el("select"), lv = el("select");
+        [["", "希望なし"]].concat(arr(o.times).map(function (t) { return [t, t + " の試合"]; })).forEach(function (x) { var op = el("option", "", x[1]); op.value = x[0]; ts.appendChild(op); });
+        ts.value = w.t;
+        function fillLv() {
+          lv.textContent = ""; var o0 = el("option", "", "希望のレベルを選ぶ"); o0.value = "0"; lv.appendChild(o0);
+          [1, 2, 3, 4].forEach(function (k) { var op = el("option", "", String(D.tw.levels[k] || "").replace("{t}", w.t || "その時間")); op.value = String(k); lv.appendChild(op); });
+          lv.value = String(w.lv || 0); lv.disabled = !w.t;
+        }
+        ts.addEventListener("change", function () { w.t = ts.value; if (!w.t) w.lv = 0; fillLv(); });
+        lv.addEventListener("change", function () {
+          var k = parseInt(lv.value, 10) || 0;
+          if (k === 4 && !confirm(D.tw.must_warn)) { lv.value = String(w.lv || 0); return; }       // 「じゃないと出られない」：必ず通るわけではないことを、確かめる
+          w.lv = k;
+        });
+        fillLv(); box.appendChild(ts); box.appendChild(lv); f.appendChild(box);
+      });
+    }
     var r2 = false;                                                                     // リーダー自身の選手の項目（一言メッセージなど）は、選手情報の「この大会の登録内容」から
     c.appendChild(f);
     decorateRules(c);
@@ -1658,8 +1683,10 @@
       var miss = missingCustom(D.team_fields, T.custom);
       if (miss.length) { setMsg("ng", "⚠ 入れていない項目があります：" + miss.join("、")); return; }
       if ((r1 && !T.agree.ok) || (r2 && !T.pagree.ok)) { setMsg("ng", "⚠ ルールを読んで、同意してください。"); return; }
+      var twMiss = Object.keys(T.tw || {}).filter(function (k) { return T.tw[k].t && !T.tw[k].lv; });
+      if (twMiss.length) { setMsg("ng", "⚠ 時間の希望を選んだラウンドは、希望のレベルも選んでください。"); return; }
       PEND = { kind: "created" };
-      send({ act: "create_team", agree: rulesOk(), form: { name: T.name, reading: T.reading, abbr: T.abbr, abbr_reading: T.abbr_reading, custom: T.custom, pcustom: pc, entry: pe } }, "チームを作っています…");
+      send({ act: "create_team", agree: rulesOk(), form: { name: T.name, reading: T.reading, abbr: T.abbr, abbr_reading: T.abbr_reading, custom: T.custom, pcustom: pc, entry: pe, tw: T.tw || {} } }, "チームを作っています…");
     });
     row.appendChild(b); c.appendChild(row); c.appendChild(liveMsg());
     box.appendChild(c);
@@ -2012,7 +2039,8 @@
       c.appendChild(el("div", "title", t.title));
       c.appendChild(needBox(t, false));
       if (t.summary) c.appendChild(el("div", "sum", t.summary));
-      if (t.lvl) c.appendChild(el("div", "lim", t.lvl));                                  // 段位は、「求めている人材」の陣営ごとの行に出る
+      if (t.lvl) c.appendChild(el("div", "lim", t.lvl));
+      arr(t.tw).forEach(function (x) { c.appendChild(el("div", "lim", "⏰ " + x)); });          // チームの時間の希望                                  // 段位は、「求めている人材」の陣営ごとの行に出る
       if (t.stopped) c.appendChild(el("div", "tag ng", "⏸ 運営が募集を停止中"));
       else if (t.state === "closed") c.appendChild(el("div", "tag ng", "⏸ 募集締め切り"));
       else if (t.state === "full") c.appendChild(el("div", "tag ng", "満員"));
@@ -2158,6 +2186,7 @@
     if ((t.wants || {}).beg) d.appendChild(el("div", "tag ok", "🔰 初心者歓迎"));
     var mt2 = matches(t); if (mt2.length) d.appendChild(el("div", "tag warn", "⭐ 条件一致：" + mt2.join("・")));
     if (!t.friends) d.appendChild(el("div", "full", t.summary || "（概要はありません）"));
+    if (arr(t.tw).length) { var twb = el("div", "lim"); twb.appendChild(el("b", "", "⏰ 試合の時間の希望")); arr(t.tw).forEach(function (x) { twb.appendChild(el("div", "", x)); }); d.appendChild(twb); }
     if (arr(t.board).length) {                                                         // 掲示板：このチームの募集用チャンネルの会話（どんな人が集まっているか）
       var bd = el("div", "board"); bd.appendChild(el("b", "", "💬 募集チャンネルの会話"));
       arr(t.board).forEach(function (m) { var r = el("div", "bmsg"); r.appendChild(el("span", "bn", "@" + m.n)); r.appendChild(el("span", "bt", m.t)); bd.appendChild(r); });
