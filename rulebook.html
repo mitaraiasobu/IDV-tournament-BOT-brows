@@ -212,7 +212,7 @@
   .bkw.tap { position: relative; cursor: pointer; } .bkw.tap::after { content: ""; position: absolute; inset: 0; }          /* 上に透明な板：中の表ではなく、こちらがタップを受ける */
   .bkhint { text-align: center; font-size: 12px; opacity: .7; margin-top: 6px; }
   .lytbar { display: none; margin: 0 0 10px; } .lytbar button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--panel2); color: var(--text); }
-  @media (max-width: 699px) { .lytbar { display: block; } }
+  @media (max-width: 1579px) { .lytbar { display: block; } }                 /* 表が縮んで字が小さくなる幅では、「横向きの表で見る／縦に並べて見る」を出す（最初は縦） */
   .hm-panel .go.big { display: block; text-align: center; font-size: 1.15em; padding: 14px 18px; margin-top: 14px; }
   .hm-end { margin: 40px 0 8px; text-align: center; }
   .hm-end .nxt { display: block; width: min(420px, 100%); margin: 0 auto; padding: 18px 14px; font-size: 1.15em; font-weight: 900; letter-spacing: .1em; border-radius: 14px; }

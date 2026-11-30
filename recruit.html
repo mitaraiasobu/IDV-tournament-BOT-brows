@@ -1887,6 +1887,7 @@
     if (focusTag && ((active.tagName === "INPUT" && (active.type === "text" || active.type === "number" || active.type === "password" || active.type === "color")) || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;      // 文字を書いている途中だけ、描き直さない
     grid.textContent = ""; mine.textContent = "";
     document.getElementById("ttl").textContent = "エントリー｜" + (D.title || "");
+    if (D.not_started) mine.appendChild(el("div", "msg ng", "⏳ " + D.not_started));          // エントリー開始の前
     var u = U();
     document.getElementById("menubtn").hidden = false;                             // ☰ メニュー：公開用のURLでも出す（大会ルールを読めるように）
     document.getElementById("themebtn").hidden = !!(RBDOC && RBF.theme(RBDOC.theme));

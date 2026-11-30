@@ -40,13 +40,18 @@
 
   .tabs { flex: none; display: flex; gap: 12px; margin: 0 0 10px; }
   .tabs.hidden { display: none; }
-  .timenote { flex: none; font-size: 16px; line-height: 1.4; color: var(--sub); padding: 6px 4px 0; }
+  .timenote { flex: none; font-size: 22px; line-height: 1.5; color: var(--text); font-weight: 600; padding: 8px 4px 0; white-space: pre-line; }   /* 表の下の説明：大きく、白で */
   .timenote[hidden] { display: none; }
-  html.flow .timenote { font-size: .8em; padding: 8px 4px 0; }
+  html.flow .timenote { font-size: 1.05em; padding: 10px 4px 0; }
   .tabs button { font: inherit; font-size: 22px; padding: 6px 22px; border-radius: 999px; border: 2px solid var(--line);
                  background: transparent; color: var(--sub); cursor: pointer; }
   .tabs button.on { color: var(--text); border-color: var(--accent); background: var(--panel); }
-  .round .rnote { font-size: 15px; color: var(--sub); margin: -2px 0 6px; line-height: 1.35; min-height: 20px; }
+  .round .rnote { flex: none; font-size: 19px; color: var(--text); font-weight: 600; margin: 2px 0 8px; line-height: 1.35; min-height: 2.7em; }   /* 見出しの下：白で、大きく（横長の表は「・」でつなぐ。列の高さをそろえるため、2行ぶんの高さ） */
+  .round .rnote:empty { min-height: 0; }
+  .round .rnote span + span::before { content: "・"; }
+  html.flow .round .rnote { font-size: 1.1em; min-height: 0; margin: 0 0 .6em; line-height: 1.5; }
+  html.flow .round .rnote span { display: block; }                                          /* 縦に並べる表示：1行に1つずつ */
+  html.flow .round .rnote span + span::before { content: none; }
   /* 試合カードの上の段：開始予定の時間を、大きく書く（ラウンド名・試合形式は、列の見出しにあるので、カードごとには書かない） */
   .mtimebig { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: .04em; line-height: 1.2; }
   .round.dense .mtimebig { font-size: 17px; }
@@ -57,7 +62,7 @@
   .bracket.wide .round.champ { width: 260px; }
   .round h2 { margin: 0; height: 44px; font-size: 24px; color: var(--sub); font-weight: 600; letter-spacing: .1em;
               display: flex; gap: 12px; align-items: center; }
-  .round h2 small { font-size: 22px; font-weight: 800; padding: 1px 12px; border: 2px solid var(--accent); color: var(--accent); border-radius: 999px; }   /* 試合形式（Bo1／Bo3）：大きく */
+  .round h2 small { font-size: 26px; font-weight: 900; padding: 2px 16px; border: 2px solid #fff; background: #fff; color: #111; border-radius: 999px; letter-spacing: .06em; }   /* 試合形式（Bo1／Bo3）：大きく、白地に黒で、はっきり */
   .col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .group { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
   .group::after { content: ""; position: absolute; right: -20px; width: 20px; top: 25%; bottom: 25%;
@@ -220,7 +225,7 @@
   html.flow .bracket { display: flex; flex-direction: column; gap: 1.2em; }
   html.flow .round, html.flow .round.champ, html.flow .bracket.wide .round.champ { width: 100%; }
   html.flow .round h2 { height: auto; font-size: 1.1em; margin-bottom: .4em; }
-  html.flow .round h2 small { font-size: .9em; }
+  html.flow .round h2 small { font-size: 1em; }
   html.flow .col, html.flow .group { display: block; flex: none; }
   html.flow .group::after, html.flow .round .match::before, html.flow .round .match::after, html.flow .round .slot::before, html.flow .round .slot::after,
   html.flow .round.champ .box::before { display: none !important; }
@@ -423,7 +428,7 @@
     var st = document.getElementById("stage");
     var W = window.innerWidth, H = window.innerHeight;
     if (INBOOK) {                                                // 大会ルールのページの中：高さは、こちらから決める（外のページが、それに合わせる）
-      if (W >= 700 || HOME) {
+      if (W >= 1500 || (W >= 700 && getLayout() !== "flow")) {   // 広いときだけ、横長の表（狭いと、表を縮めるので字が小さくなる。最初は縦に並べる表示。外のページのボタンで切りかえ）
         document.documentElement.className = "stage"; layoutButton(false, false);
         var sw = W / 1920; st.style.transform = "scale(" + sw + ")"; st.style.left = "0px"; st.style.top = "0px"; sendH(1080 * sw);
       } else if (getLayout() === "flow") {                     // スマホで「縦に並べて見る」を選んだとき
@@ -657,16 +662,20 @@
     else if (rd.concurrent === true) parts.push("全チーム同時に開始（実況・解説なし）");
     else if (rd.concurrent === false) parts.push("上から順に1試合ずつ");
     if (rd.start) parts.push(fmtDT(rd.start_base || rd.start) + " 開始予定" + (rd.start_base ? shiftTag(rd.start_base, rd.start, rd.shift) : ""));
-    if (rd.mins) parts.push(String(rd.mins).replace(/（.*$/, ""));                     // 「所要時間 約175分」（内わけは、大会日時に）
-    if (rd.until) parts.push(String(rd.until).replace("この日の必要な時刻", "必要な時刻"));   // 「必要な時刻：〜23:30」
-    return parts.join("・");
+    if (rd.mins) parts.push(String(rd.mins).replace(/（.*$/, ""));                     // 「1試合 約175分」（内わけは、大会日時に）
+    if (rd.until) parts.push(String(rd.until));                                       // 「確保が必要な時間：〜23:30」
+    return parts;                                                                     // 1つずつ（表示は CSS で：縦に並べる表示は1行に1つ）
   }
   function roundCol(cls, title, fmt, body, note) {
     var c = el("section", "round " + cls);
     var h = el("h2", null, title);
     if (fmt) h.appendChild(el("small", null, fmt));
     c.appendChild(h);
-    if (note !== undefined) c.appendChild(el("div", "rnote", note));
+    if (note !== undefined) {
+      var rn = el("div", "rnote");
+      (Array.isArray(note) ? note : [note]).forEach(function (t) { if (t) rn.appendChild(el("span", null, t)); });
+      c.appendChild(rn);
+    }
     var col = el("div", "col");
     body.forEach(function (b) { col.appendChild(b); });
     c.appendChild(col);
@@ -889,7 +898,7 @@
     document.getElementById("timenote").hidden = !((data.matches || []).some(function (m) { return m.time; }) || (data.rounds || []).some(function (r) { return r.start; }));
     var un = (data.rounds || []).filter(function (r) { return r.until_note; })[0], tn = document.getElementById("timenote");
     if (un && !tn.getAttribute("data-base")) tn.setAttribute("data-base", tn.textContent);
-    if (tn.getAttribute("data-base")) tn.textContent = tn.getAttribute("data-base") + (un ? "　必要な時刻は、" + un.until_note : "");   // 必要な時刻の説明は、表の下に1回だけ    // 時刻が出ているときだけ
+    if (tn.getAttribute("data-base")) tn.textContent = tn.getAttribute("data-base") + (un ? "\n確保が必要な時間は、" + un.until_note : "");   // 必要な時刻の説明は、表の下に1回だけ    // 時刻が出ているときだけ
     if (data.phase === "registration" && tab === "plan") {
       var nb = document.getElementById("nowbar");
       nb.className = "nowbar idle"; nb.textContent = "📋 予定の表です（対戦カードは、抽選のあとに決まります）";

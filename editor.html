@@ -35,6 +35,27 @@
   h2 { font-size: 16px; margin: 26px 0 10px; border-left: 4px solid var(--ac); padding-left: 10px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   .warn { background: rgba(255, 93, 93, .12); border: 1px solid var(--bad); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  /* 日程変更の警告・お知らせの下書き・減らすラウンドの候補 */
+  .sgov { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .72); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 10px; }
+  .sgbox { background: var(--panel); border: 2px solid var(--bad); border-radius: 14px; padding: 16px 18px; width: 100%; max-width: 760px; }
+  .sgbox.ok { border-color: var(--ac); }
+  .sgbox h3 { margin: 0 0 8px; color: var(--bad); font-size: 20px; text-align: center; white-space: pre-line; }
+  .sgbox .sgp { white-space: pre-line; margin: 8px 0; }
+  .sgday { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 12px 0; }
+  .sgday .sgl { font-weight: 700; } .sgday .sgsum { font-weight: 700; color: var(--ac); margin-top: 6px; }
+  .sgday.bad .sgsum { color: var(--bad); }
+  .sgch { position: relative; margin: 8px 0 22px 64px; height: 62px; }
+  .sgch .sgband { position: absolute; top: 0; height: 60px; background: rgba(62, 207, 142, .18); border: 1px dashed rgba(62, 207, 142, .7); }
+  .sgch .sgrow { position: absolute; left: -64px; width: 60px; font-size: 12px; color: var(--sub); text-align: right; }
+  .sgch .sgbar { position: absolute; height: 26px; border-radius: 4px; font-size: 11px; line-height: 26px; padding: 0 4px; overflow: hidden; white-space: nowrap; color: #fff; border: 1px solid var(--panel); }
+  .sgch .sgbar.b { top: 2px; background: #6b7080; } .sgch .sgbar.a { top: 32px; background: #3c82e6; }
+  .sgch .sgover { position: absolute; top: 0; bottom: 0; background: rgba(230, 60, 60, .9); }
+  .sgch .sgt { position: relative; z-index: 1; }
+  .sgch .sgtick { position: absolute; top: 0; height: 60px; border-left: 1px solid rgba(255, 255, 255, .08); }
+  .sgch .sgtick span { position: absolute; top: 62px; left: -8px; font-size: 11px; color: var(--sub); }
+  .sgbtns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .sgbtns button { min-width: 130px; font-weight: 700; }
+  .sgbox textarea { width: 100%; min-height: 220px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; }
   .gate { max-width: 460px; margin: 60px auto; } .gate h1 { font-size: 20px; margin-top: 0; } .gate label { display: block; margin: 12px 0 4px; color: var(--sub); }
   .gate .msg { min-height: 1.5em; color: var(--bad); margin-top: 8px; } .gate button { margin-top: 14px; width: 100%; }
   .cols { display: grid; grid-template-columns: 250px 1fr; gap: 14px; } @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
@@ -1232,6 +1253,27 @@
     bar.appendChild(el("span", "muted", "登録 " + B.registered + "/" + B.team_count + "チーム・" + (B.drawn ? "組み合わせ決定済み" : "組み合わせ未定") + (B.publish_pending ? "・保存の処理中" : "")));
     v.appendChild(bar);
     var dlg = el("div", "card brdialog"); dlg.id = "brdialog"; dlg.hidden = true; v.appendChild(dlg);
+    if (data.round_cut && (data.round_cut.cands || []).length) {                         // エントリー締切のあと、ラウンドが減る：どのラウンドの枠を消すか（選ぶまで、抽選できない）
+      var RC = data.round_cut, rcc = el("div", "warn");
+      rcc.appendChild(el("h3", "", "✂ ラウンドが減ります：どのラウンドを減らすか選んでください"));
+      rcc.appendChild(el("div", "", RC.note || ""));
+      RC.cands.forEach(function (c) {
+        var bx = el("div", "sgday" + (c.recommended ? "" : ""));
+        bx.appendChild(el("div", "sgl", (c.recommended ? "⭐ おすすめ（影響がいちばん少ないもの）：" : "") + c.label));
+        var w = c.warning || {};
+        (w.days || []).forEach(function (d) {
+          bx.appendChild(el("div", "sgl", (d.lines || [])[0] || d.label || ""));
+          bx.appendChild(sgChart(d.chart));
+          bx.appendChild(el("div", "sgp", (d.lines || []).slice(1).concat(d.texts || []).join("\n")));
+          bx.appendChild(el("div", "sgsum", d.summary || ""));
+        });
+        bx.appendChild(el("div", "sgp", (w.summary || []).join("\n")));
+        var go = el("button", c.recommended ? "primary" : "", "✂ これにする"); go.type = "button";
+        go.addEventListener("click", function () { if (confirm(c.label + "。\nよろしいですか？（このあと、日程変更のお知らせの下書きが出ます）")) brSend([{ op: "round_cut_choose", drop: c.drop }], "ラウンドを減らしています…"); });
+        bx.appendChild(go); rcc.appendChild(bx);
+      });
+      v.appendChild(rcc);
+    }
     if ((B.time_wishes || []).length) {                                                // チームの時間の希望（チーム作成のときに、チームが選んだもの）
       var twc = el("div", "card"); twc.appendChild(el("h3", "", "⏰ チームの時間の希望"));
       twc.appendChild(el("div", "muted", "抽選・段位の計算で組み合わせを決めるときは、だれとだれが当たるかは変えずに、ブロックの上下だけを、できるだけ希望に合わせて並べます。"));
@@ -1567,6 +1609,10 @@
           inp.addEventListener("change", function () { put(it.type === "int" && inp.value !== "" ? Number(inp.value) : inp.value); });
           right.appendChild(inp);
           if (it.warn3 && v != null && String(v).length >= 3) right.appendChild(el("div", "swarn", "⚠ " + it.warn3));        // 3桁以上
+          if (it.warn_early) {                                                          // エントリー開始：0時〜8時なら「朝8時以降がおすすめ」（保存はできる）
+            var we = el("div", "swarn", "⚠ " + it.warn_early), early = function () { var m = /T(\d\d):/.exec(inp.value || ""); we.hidden = !(m && Number(m[1]) < 8); };
+            early(); inp.addEventListener("input", early); inp.addEventListener("change", early); right.appendChild(we);
+          }
         }
         var on = it.type === "bool" ? !!v : it.type === "tri" ? (v == null || v === "") : it.type === "choice" ? String(v) === "live" : false;     // 警告：オン（非推奨）のとき・未設定を選ばせる設定・非推奨の選択肢
         if (it.warn && on) right.appendChild(el("div", "swarn", "⚠ " + it.warn.replace(/^⚠\s*/, "")));
@@ -1669,7 +1715,7 @@
   }
   function init() {
     $("gate").hidden = true; $("app").hidden = false;
-    adopt(data); render();
+    adopt(data); render(); sgDraft();                                                   // 公開するか決めていない、日程変更のお知らせ
     var wantTab = new URLSearchParams(location.search).get("tab");                         // エントリーパネルの「🛠 募集の管理」から開いたとき：「📣 チームとメンバー募集」タブ
     if (wantTab && ({ set: 1, bp: 1, time: 1, br: 1, rc: 1, rl: 1, rb: 1 }[wantTab] || XTAB[wantTab])) showTab(wantTab);
     else viewBar("set");
@@ -1746,6 +1792,90 @@
     if (!ops.length) { setResult("ok", "変更はありません。"); return; }
     runOps(ops, share === true ? "保存して、共有しています…" : "保存しています…");
   }
+  // ───── 日程変更の警告（日程が変わる保存は、BOTが警告を返す。「はい」で、印を付けて送り直す） ─────
+  function sgChart(ch) {                                                             // 横向きの棒グラフ：上の段＝変更前・下の段＝変更後・薄い緑＝確保していた時間・赤＝はみ出し
+    ch = ch || {};
+    var bb = ch.before || [], aa = ch.after || [], band = ch.band || null;
+    var vals = []; bb.concat(aa).forEach(function (b) { vals.push(b.s, b.e); }); if (band) vals.push(band[0], band[1]);
+    var lo = vals.length ? Math.floor(Math.min.apply(null, vals) / 60) * 60 : 0, hi = vals.length ? Math.ceil(Math.max.apply(null, vals) / 60) * 60 : 60;
+    if (hi <= lo) hi = lo + 60;
+    function pc(m) { return ((m - lo) / (hi - lo) * 100) + "%"; }
+    function wd(a, b) { return ((b - a) / (hi - lo) * 100) + "%"; }
+    var c = el("div", "sgch");
+    if (band) { var bd = el("div", "sgband"); bd.style.left = pc(band[0]); bd.style.width = wd(band[0], band[1]); bd.title = "確保していた時間"; c.appendChild(bd); }
+    for (var h = lo; h <= hi; h += 60) { var tk = el("div", "sgtick"); tk.style.left = pc(h); tk.appendChild(el("span", "", String((h / 60) % 24))); c.appendChild(tk); }
+    var r1 = el("div", "sgrow", "変更前"); r1.style.top = "6px"; c.appendChild(r1);
+    var r2 = el("div", "sgrow", "変更後"); r2.style.top = "36px"; c.appendChild(r2);
+    [[bb, "b"], [aa, "a"]].forEach(function (x) {
+      x[0].forEach(function (b) {
+        var d = el("div", "sgbar " + x[1]); d.style.left = pc(b.s); d.style.width = wd(b.s, b.e); d.title = b.t || ""; c.appendChild(d);
+        var len = Math.max(1, b.e - b.s);
+        function over(a, z) { var o = el("div", "sgover"); o.style.left = ((a - b.s) / len * 100) + "%"; o.style.width = ((z - a) / len * 100) + "%"; d.appendChild(o); }   // はみ出した部分（棒の中に、文字の下に）
+        if (x[1] === "a" && band) {
+          if (b.e > band[1]) over(Math.max(b.s, band[1]), b.e);
+          if (b.s < band[0]) over(b.s, Math.min(b.e, band[0]));
+        }
+        d.appendChild(el("span", "sgt", b.t || ""));
+      });
+    });
+    return c;
+  }
+  function sgWarnInto(box, w) {                                                       // 警告の中身（見出し・影響のある人・日ごと・全体のまとめ）
+    box.appendChild(el("h3", "", w.head || "⚠注意⚠"));
+    box.appendChild(el("div", "sgp", w.people || ""));
+    if (w.zero_note) box.appendChild(el("div", "sgp", w.zero_note));
+    if (w.rounds_line) box.appendChild(el("div", "sgp", "⚠ " + w.rounds_line));
+    (w.days || []).forEach(function (d) {
+      var dv = el("div", "sgday" + (["over", "early", "removed"].indexOf(d.kind) >= 0 || (d.kind === "new" && w.has_base) ? " bad" : ""));
+      var ls = d.lines || [];
+      dv.appendChild(el("div", "sgl", ls[0] || d.label || ""));
+      dv.appendChild(sgChart(d.chart));
+      dv.appendChild(el("div", "sgp", ls.slice(1).concat(d.texts || []).join("\n")));
+      dv.appendChild(el("div", "sgsum", d.summary || ""));
+      box.appendChild(dv);
+    });
+    if (w.wish_text) box.appendChild(el("div", "sgp warn", w.wish_text));
+    var sm = el("div", "sgday bad"); sm.appendChild(el("div", "sgl", "【全体のまとめ】")); sm.appendChild(el("div", "sgp", (w.summary || []).join("\n"))); box.appendChild(sm);
+  }
+  function sgOverlay(cls) { var ov = el("div", "sgov"), box = el("div", "sgbox " + (cls || "")); ov.appendChild(box); document.body.appendChild(ov); return { ov: ov, box: box, close: function () { if (ov.parentNode) ov.parentNode.removeChild(ov); } }; }
+  function sgConfirm(w, ops, busy, asked) {
+    if (w.ask_public && !asked) {                                                     // エントリー済みのチームが0：先に、公開しているかを聞く（非公開なら、そのまま保存）
+      var q = sgOverlay("ok");
+      q.box.appendChild(el("h3", "", w.ask_public_text || "大会の情報を一般向けに公開していますか？"));
+      var qb = el("div", "sgbtns");
+      var pub = el("button", "danger", "公開している"); pub.type = "button";
+      var prv = el("button", "primary", "非公開"); prv.type = "button";
+      pub.addEventListener("click", function () { q.close(); sgConfirm(w, ops, busy, true); });
+      prv.addEventListener("click", function () { q.close(); runOps([{ op: "schedule_ok", private: true }].concat(ops), busy); });
+      qb.appendChild(pub); qb.appendChild(prv); q.box.appendChild(qb);
+      window.scrollTo(0, 0);
+      return;
+    }
+    var o = sgOverlay(); sgWarnInto(o.box, w);
+    o.box.appendChild(el("h3", "", w.question || "本当に変更しますか？"));
+    var bt = el("div", "sgbtns");
+    var yes = el("button", "danger", "はい"); yes.type = "button";
+    var no = el("button", "primary", "いいえ"); no.type = "button";
+    yes.addEventListener("click", function () { o.close(); runOps([{ op: "schedule_ok" }].concat(ops), busy); });
+    no.addEventListener("click", function () { o.close(); setResult("", "保存をやめました（変更は残っています）。"); refreshDirty(); });
+    bt.appendChild(no); bt.appendChild(yes); o.box.appendChild(bt);
+    window.scrollTo(0, 0);
+  }
+  var SG_DRAFT_SHOWN = "";
+  function sgDraft() {                                                                // 日程変更のお知らせの下書き：公開する（おすすめ）／公開しない
+    var t = data && data.sched_draft; if (!t || SG_DRAFT_SHOWN === t || document.querySelector(".sgov")) return;
+    SG_DRAFT_SHOWN = t;
+    var o = sgOverlay("ok");
+    o.box.appendChild(el("h3", "", "📢 日程変更のお知らせ"));
+    o.box.appendChild(el("div", "sgp", "お知らせチャンネルに、@everyone で投稿する文の下書きです（直せます）。\n選手が予定を立て直せるように、公開をおすすめします。"));
+    var ta = el("textarea"); ta.value = t; ta.maxLength = 3500; o.box.appendChild(ta);
+    var bt = el("div", "sgbtns");
+    var pub = el("button", "primary", "公開する（おすすめ）"); pub.type = "button";
+    var skip = el("button", "", "公開しない"); skip.type = "button";
+    pub.addEventListener("click", function () { if (!ta.value.trim()) { alert("文が空です。"); return; } o.close(); runOps([{ op: "schedule_notice_post", text: ta.value }], "お知らせを投稿しています…"); });
+    skip.addEventListener("click", function () { if (!confirm("日程変更のお知らせを、公開しません。よろしいですか？")) return; o.close(); runOps([{ op: "schedule_notice_skip" }], "保存しています…"); });
+    bt.appendChild(pub); bt.appendChild(skip); o.box.appendChild(bt);
+  }
   function runOps(ops, busy) {                                                       // 署名をつけて、BOTへ送る（結果を待って、最新を読み込む）
     var n = (data.n || 0) + 1;
     SAVING = true; SAVE_MSG = null;
@@ -1755,7 +1885,8 @@
     }).then(waitResult).then(function (r) {
       $("share").disabled = false; SAVING = false;
       if (!r) { SAVE_MSG = { ok: false, text: "BOTからの返事がありません（保存できたか分かりません）。しばらくして「最新を読み込む」で確かめてください" }; setResult("ng", "BOTからの返事がありません。しばらくして「最新を読み込む」を押して、確かめてください。"); refreshDirty(); return; }
-      if (r.ok) { try { localStorage.removeItem(backupKey()); } catch (e2) { /* そのまま */ } setResult("ok", "✅ 保存しました。" + (r.msg ? "（" + r.msg + "）" : "")); SAVE_MSG = { ok: true, text: "✅ 保存しました" }; return load().then(function (d) { adopt(d); render(); }); }
+      if (r.ok) { try { localStorage.removeItem(backupKey()); } catch (e2) { /* そのまま */ } setResult("ok", "✅ 保存しました。" + (r.msg ? "（" + r.msg + "）" : "")); SAVE_MSG = { ok: true, text: "✅ 保存しました" }; return load().then(function (d) { adopt(d); render(); sgDraft(); }); }
+      if (r.confirm_schedule) { SAVE_MSG = null; setResult("ng", "⚠ 日程が変わる変更です。内容を確かめてください。"); refreshDirty(); sgConfirm(r.confirm_schedule, ops.filter(function (o) { return o.op !== "schedule_ok"; }), busy); return; }   // 日程変更の警告
       SAVE_MSG = { ok: false, text: "保存できませんでした：" + (r.error || "（理由は分かりません）") + "（変更は残っています）" }; setResult("ng", "⚠ " + (r.error || "保存できませんでした。")); refreshDirty();
     }).catch(function (e) { $("share").disabled = false; SAVING = false; SAVE_MSG = { ok: false, text: "保存できませんでした：" + (e.message || "つながりませんでした") + "（変更は残っています）" }; setResult("ng", "⚠ " + (e.message || "つながりませんでした。")); refreshDirty(); });
   }
