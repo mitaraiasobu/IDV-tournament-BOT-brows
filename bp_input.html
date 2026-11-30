@@ -91,7 +91,8 @@
   .tag.fav.s { background: linear-gradient(180deg, #1c3f73, #2b62b0); border-color: #5ca2ff; }
   .tag .fstar { position: absolute; top: 1px; left: 3px; font-size: 13px; line-height: 1; color: var(--gold); text-shadow: 0 0 3px #000, 0 1px 0 #000; z-index: 2; pointer-events: none; }
   .tag { -webkit-touch-callout: none; }
-  html.rot .tag { touch-action: pan-x; }                                             /* 回して表示しているとき：画面の縦（実際の横方向）に指を動かすと、名札の上でもスクロールできる */
+  html.rot .tag { touch-action: pan-x; } html.land .tag { touch-action: pan-y; }     /* 横向き（回さない）：指を縦に動かすと、スクロール */
+  html.rot.land .tag { touch-action: pan-y; }                                             /* 回して表示しているとき：画面の縦（実際の横方向）に指を動かすと、名札の上でもスクロールできる */
   .tag.gray { filter: grayscale(1) brightness(.8); opacity: .7; }                                    /* 組み合わせ禁止で、選べない／選べなくなったキャラ */
   .pn.s { color: #6fb0ff; } .pn.h { color: #ff7d8d; } .pn.sh { color: #c79bff; }                    /* 選手名：サバイバー応募＝青／ハンター応募＝赤／両方＝紫 */
   html[data-tone="light"] .pn.s { color: #1f5fb4; } html[data-tone="light"] .pn.h { color: #c3213a; } html[data-tone="light"] .pn.sh { color: #7b3fc4; }
@@ -844,16 +845,23 @@
   }
   var LAST = { cls: "", text: "" };                                                      // 画面を描き直しても、直前のメッセージは、消さない
   // スマホを縦に持っているときは、PCと同じ見た目の画面（幅1200）を90度回して、横向きに使う画面にする（IDV TEAM LABと同じ）
-  var ROT = false, ROT_SCALE = 1;
+  var ROT = false, LAND = false, ROT_SCALE = 1;
   function fit() {
     var st = $("stage"), W = window.innerWidth, H = window.innerHeight;
     ROT = W / Math.max(1, H) < 1.25 && W < 900;
-    document.documentElement.classList.toggle("rot", ROT);
+    LAND = !ROT && H < 600 && W < 1200;                                                   // スマホを横向きにしたとき：縦向き（回した画面）と同じ、小さい画面用の配置を、回さずに出す（パソコン用の配置は、高さが足りず、操作できない）
+    document.documentElement.classList.toggle("rot", ROT || LAND);                       // 小さい画面用の配置（文字・枠の大きさ）は、縦向きと同じ
+    document.documentElement.classList.toggle("land", LAND);
     if (ROT) {
       var LW = 900, LH = Math.round(LW * W / H);
       ROT_SCALE = H / LW;
       st.style.width = LW + "px"; st.style.height = LH + "px";
       st.style.transform = "translate(" + W + "px,0) rotate(90deg) scale(" + ROT_SCALE + ")";
+    } else if (LAND) {
+      var LW2 = 900, LH2 = Math.round(LW2 * H / W);                                       // 縦向きのときと同じ大きさの画面（横900）を、回さずに、画面の幅に合わせて縮める
+      ROT_SCALE = W / LW2;
+      st.style.width = LW2 + "px"; st.style.height = LH2 + "px";
+      st.style.transform = "scale(" + ROT_SCALE + ")";
     } else {
       ROT_SCALE = 1;
       st.style.width = ""; st.style.height = ""; st.style.transform = "";
@@ -867,7 +875,8 @@
     else if (!ROT && bar.parentNode === st) document.body.appendChild(bar);
   }
   window.addEventListener("resize", fit);
-  window.addEventListener("orientationchange", function () { setTimeout(fit, 150); });
+  window.addEventListener("orientationchange", function () { [150, 400, 800, 1500].forEach(function (ms) { setTimeout(fit, ms); }); });   // 自動回転のあと：画面の大きさが決まるまで、何回か合わせ直す（さらに90°傾いたままにしない）
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { setTimeout(fit, 60); });
   fit();
   // 指でのスクロール（回した画面では、指の左右が、画面の縦になる。名札の上でも、空いている所でも、スライドするとスクロール。動かしたあとは、タップにしない）
   var PS = null;
@@ -881,7 +890,7 @@
     var raw = ROT ? e.clientX - PS.x : PS.y - e.clientY;
     if (!PS.moved && Math.abs(raw) < 8) return;
     PS.moved = true;
-    var now = Date.now(), nt = PS.top + (ROT ? raw / ROT_SCALE : raw);
+    var now = Date.now(), nt = PS.top + ((ROT || LAND) ? raw / ROT_SCALE : raw);
     PS.v = (nt - PS.box.scrollTop) / Math.max(1, now - PS.t); PS.t = now;
     PS.box.scrollTop = nt;
   }, true);
