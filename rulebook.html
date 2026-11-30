@@ -195,7 +195,10 @@
   .dtg { position: relative; margin-bottom: 16px; } .dtg::before { content: ""; position: absolute; left: -27px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #7aa2ff); }
   .dtg .dd { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
   .dtg .chip { display: inline-block; background: color-mix(in srgb, var(--accent, #7aa2ff) 10%, transparent); border-radius: 8px; padding: 5px 11px; font-size: 14px; margin: 0 6px 6px 0; } .dtg .chip b { color: var(--accent, #7aa2ff); font-weight: 900; }
-  .dtg .dn { font-size: 12px; opacity: .75; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 4px; }
+  .dtnote { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #3a4a7a); font-size: 13px; line-height: 1.7; background: color-mix(in srgb, var(--accent, #7aa2ff) 8%, transparent); }
+  .dtbox { border: 1px solid var(--line, #3a4a7a); border-radius: 12px; padding: 10px 12px; }
+  .dtuntil { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #3a4a7a); font-size: 13px; font-weight: 800; line-height: 1.6; }
+  .dtg .dn { font-size: 12px; opacity: .75; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 4px; white-space: pre-line; }
   .dts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .dt { text-align: center; padding: 16px 12px; border: 1px solid var(--line, #3a4a7a); border-radius: 14px; background: color-mix(in srgb, var(--accent, #7aa2ff) 8%, transparent); min-width: 0; }
   .dt .l { font-size: 13px; font-weight: 800; opacity: .85; line-height: 1.5; overflow-wrap: anywhere; }
@@ -473,6 +476,33 @@
     return c;
   }
   function hmSec(title, body) { var sc = el("section", "hm-sec rv"); sc.appendChild(el("h2", "", title)); sc.appendChild(body); return sc; }
+  function datesBox(dts, note) {                                                       // 大会日時：いちばん上にお願い → 受付（締め切り）→ 日ごとの枠（ラウンド・説明・その日の必要な時刻）
+    var gd = el("div", "dtw"), ddl = dts.filter(function (x) { return x.kind === "deadline"; }), rds = dts.filter(function (x) { return x.kind !== "deadline"; });
+    if (note) gd.appendChild(el("div", "dtnote", note));
+    ddl.forEach(function (x) {
+      var p = dateParts(x.at), u = el("div", "dtu"); u.appendChild(el("i", "", "受付")); u.appendChild(el("span", "", x.label));
+      if (p) u.appendChild(el("b", "", p.md + "(" + p.w + ") " + p.hm));
+      gd.appendChild(u);
+    });
+    var days = [], byDay = {};
+    rds.forEach(function (x) { var p = dateParts(x.at); if (!p) return; var k = p.y + "/" + p.md; if (!byDay[k]) { byDay[k] = { p: p, items: [] }; days.push(byDay[k]); } byDay[k].items.push({ x: x, p: p }); });
+    if (days.length) {
+      var tl = el("div", "dtl");
+      days.forEach(function (g) {
+        var gr = el("div", "dtg dtbox"); gr.appendChild(el("div", "dd", g.p.md + "(" + g.p.w + ")"));       // 1日ぶんを、枠で囲む
+        var until = "";
+        g.items.forEach(function (it) {
+          var c = el("span", "chip"); c.appendChild(el("b", "", it.p.hm)); c.appendChild(document.createTextNode(" " + it.x.label)); gr.appendChild(c);
+          if (it.x.note) gr.appendChild(el("div", "dn", it.x.note));
+          if (it.x.until && !until) until = it.x.until;
+        });
+        if (until) gr.appendChild(el("div", "dtuntil", until));                                // この日の必要な時刻（同じ日のラウンドは、まとめて＋3時間）
+        tl.appendChild(gr);
+      });
+      gd.appendChild(tl);
+    }
+    return gd;
+  }
   function drawHome(box, h) {
     h = h || {};
     var w = el("div", "hm"), hero = el("div", "hm-hero"), tt = el("div", "hm-title");
@@ -488,26 +518,7 @@
     // ① 大会日時：「受付」（エントリー・キャスター/モデレーターの締め切り）と、「ラウンド」（日付ごとに、縦の線でつなぐ。同じ日は同じところに並べる）
     var dts = arr0(h.dates);
     if (dts.length) {
-      var gd = el("div", "dtw"), ddl = dts.filter(function (x) { return x.kind === "deadline"; }), rds = dts.filter(function (x) { return x.kind !== "deadline"; });
-      ddl.forEach(function (x) {
-        var p = dateParts(x.at), u = el("div", "dtu"); u.appendChild(el("i", "", "受付")); u.appendChild(el("span", "", x.label));
-        if (p) u.appendChild(el("b", "", p.md + "(" + p.w + ") " + p.hm));
-        gd.appendChild(u);
-      });
-      var days = [], byDay = {};
-      rds.forEach(function (x) { var p = dateParts(x.at); if (!p) return; var k = p.y + "/" + p.md; if (!byDay[k]) { byDay[k] = { p: p, items: [] }; days.push(byDay[k]); } byDay[k].items.push({ x: x, p: p }); });
-      if (days.length) {
-        var tl = el("div", "dtl");
-        days.forEach(function (g) {
-          var gr = el("div", "dtg"); gr.appendChild(el("div", "dd", g.p.md + "(" + g.p.w + ")"));
-          g.items.forEach(function (it) {
-            var c = el("span", "chip"); c.appendChild(el("b", "", it.p.hm)); c.appendChild(document.createTextNode(" " + it.x.label)); gr.appendChild(c);
-            if (it.x.note) gr.appendChild(el("div", "dn", it.x.note));
-          });
-          tl.appendChild(gr);
-        });
-        gd.appendChild(tl);
-      }
+      var gd = datesBox(dts, h.dates_note);
       w.appendChild(hmSec("大会日時", gd));
     }
     // ② 賞品（注意事項は、これまでどおり「ルール」のタブに置く）
@@ -827,10 +838,9 @@
       navButtons(main); return;
     }
     if (t.builtin === "home") { drawHome(main, t.home); return; }
-    if (t.builtin === "dates") {                                                       // 📅 大会日時（自動で入る。ホームのボタンの移動先）
+    if (t.builtin === "dates") {                                                       // 📅 大会日時（自動で入る。ホームのボタンの移動先）：ホームと同じ形（日ごとの枠）
       var dw0 = el("div", "hm"), pn = el("div", "hm-panel"); pn.appendChild(el("h3", "", "📅 大会日時"));
-      var dd0 = el("dl"); arr0(t.dates).forEach(function (x) { dd0.appendChild(el("dt", "", x.label)); var de = el("dd", "", homeFmt(x.at)); if (x.note) de.appendChild(el("div", "muted", x.note)); dd0.appendChild(de); });
-      pn.appendChild(dd0); dw0.appendChild(pn); main.appendChild(dw0); navButtons(main); return;
+      pn.appendChild(datesBox(arr0(t.dates), t.dates_note)); dw0.appendChild(pn); main.appendChild(dw0); navButtons(main); return;
     }
     if (t.builtin === "flow") { var fw = el("div", "flw"); main.appendChild(fw); drawFlow(fw, t.flow || {}); navButtons(main); return; }
     var secs = t.sections || [], c = counts(t);
