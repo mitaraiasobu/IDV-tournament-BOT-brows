@@ -423,7 +423,8 @@
   #notice .bar.waiting { font-size: clamp(20px, 2.6vw, 26px); font-weight: 800; padding: 10px 16px; gap: 10px; }
   #notice .bar.my { font-weight: 800; }
   .wdots i { font-size: 9px; }
-  .shotex { margin: 10px 0; } .shotexh { font-weight: 800; margin-bottom: 4px; }
+  .shotex { margin: 10px 0; } .shotexh { font-weight: 900; font-size: 20px; margin-bottom: 6px; }
+  .sp ol.shotsteps { font-size: 15px; line-height: 1.55; margin-top: 4px; }   /* お手本の下の手順：少し小さい字 */
   .shotex img { display: block; width: 100%; max-width: 720px; border-radius: 8px; border: 2px solid var(--line); cursor: zoom-in; }
   .shotexbig { position: absolute; inset: 0; z-index: 9500; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: zoom-out; }
   .shotexbig img { max-width: 98%; max-height: 90%; object-fit: contain; } .shotexclose { color: #fff; font-weight: 800; }
@@ -1819,7 +1820,7 @@
     } else if (stg === "shot") {
       var mapName = ""; S.steps.forEach(function (s0) { if (s0.t === "m" && s0.a === "p" && s0.set && s0.ids && s0.ids[0] != null && CH[s0.ids[0]]) mapName = CH[s0.ids[0]].n; });
       var hinfo = OPENED.data && OPENED.data.hinfo;                                           // 敵ハンターの名前とID（正しい相手か、確かめるため。サバイバー側にだけ見える）
-      var ol = el("ol");
+      var ol = el("ol", "shotsteps");
       ["カスタム戦【試合モード】でサバイバーBANを0個、ハンターBANを0個にし、スポーン選択オンに設定してください。※必ず試合モードにしてください！",
        "マップを" + (mapName || "（選ばれたマップ）") + "に設定してください。",
        "自チーム選手を試合モードに呼んでください。",
@@ -1834,8 +1835,8 @@
         if (typeof x !== "string") tipInto(li, x);
         ol.appendChild(li);
       });
-      card.appendChild(ol);
       card.appendChild(shotExample());                                                      // スクショのお手本（タップで大きく）
+      card.appendChild(ol);                                                                 // お手本の下に、手順（少し小さい字）
       card.appendChild(el("div", "big", (S.opener_team ? "サバイバー側のだれかが、" + "\n" : S.opener ? S.opener + "さん、" : "") + "準備をして" + "\n" + "スクショを送ってください"));   // だれか1人を名指ししない（サバイバー側の全員）
       if (!S.opener_team) card.appendChild(el("div", "plain", "※やり方が分からない場合は別のサバイバーが代わりにやっても良いです。"));         // 普通の文字の大きさ
       card.appendChild(el("div", "big rainbowtx", "カウントダウンが始まるまでは" + "\n" + "試合を始めないでください"));                    // 大きな文字
