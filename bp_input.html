@@ -417,6 +417,10 @@
   #notice .bar.waiting { font-size: clamp(20px, 2.6vw, 26px); font-weight: 800; padding: 10px 16px; gap: 10px; }
   #notice .bar.my { font-weight: 800; }
   .wdots i { font-size: 9px; }
+  .shotex { margin: 10px 0; } .shotexh { font-weight: 800; margin-bottom: 4px; }
+  .shotex img { display: block; width: 100%; max-width: 720px; border-radius: 8px; border: 2px solid var(--line); cursor: zoom-in; }
+  .shotexbig { position: absolute; inset: 0; z-index: 9500; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: zoom-out; }
+  .shotexbig img { max-width: 98%; max-height: 90%; object-fit: contain; } .shotexclose { color: #fff; font-weight: 800; }
   .recnote { white-space: pre-line; } .hrn .sub2 { font-size: 22px; font-weight: 800; } #sp .card > .big:empty { display: none; }
   .recnote { margin: 10px 0; padding: 8px 12px; border: 2px solid #f0b43c; border-radius: 10px; background: rgba(240, 180, 60, .14); color: #ffe3a8; font-size: 16px; font-weight: 800; line-height: 1.5; text-align: center; }
   .hrnwarn { margin: 12px 0; padding: 10px 14px; border: 3px solid #ff5a6b; border-radius: 12px; background: rgba(255, 60, 80, .16); color: #ffd0d6; font-size: 22px; font-weight: 900; line-height: 1.5; text-align: center; }
@@ -1820,6 +1824,7 @@
         ol.appendChild(li);
       });
       card.appendChild(ol);
+      card.appendChild(shotExample());                                                      // スクショのお手本（タップで大きく）
       card.appendChild(el("div", "big", (S.opener_team ? "サバイバー側のだれかが、" + "\n" : S.opener ? S.opener + "さん、" : "") + "準備をして" + "\n" + "スクショを送ってください"));   // だれか1人を名指ししない（サバイバー側の全員）
       if (!S.opener_team) card.appendChild(el("div", "plain", "※やり方が分からない場合は別のサバイバーが代わりにやっても良いです。"));         // 普通の文字の大きさ
       card.appendChild(el("div", "big rainbowtx", "カウントダウンが始まるまでは" + "\n" + "試合を始めないでください"));                    // 大きな文字
@@ -1877,6 +1882,18 @@
     var n = el("div", "note " + SP_NOTE.cls, SP_NOTE.text); n.id = "spnote"; card.appendChild(n);
     ov.appendChild(card); $("stage").appendChild(ov); card.scrollTop = SP_TOP;                  // 描き直されても、読んでいる位置（スクロール）を、上に戻さない
     CD_LAST = ""; GO_SHOWN = false; cdTick();
+  }
+  function shotExample() {                                                                // スクショのお手本：試合モード・BANPICK担当者が一番上・観戦なし・BAN0・マップ選択オン・PICKマップ
+    var box = el("div", "shotex"); box.appendChild(el("div", "shotexh", "📷 スクショのお手本（タップで大きく）"));
+    var im = el("img"); im.src = "assets/shot_example.jpg"; im.alt = "スクショのお手本"; im.loading = "lazy";
+    im.addEventListener("click", function () {
+      var ov = el("div", "shotexbig"), big = el("img"); big.src = im.src; big.alt = im.alt; ov.appendChild(big);
+      ov.appendChild(el("div", "shotexclose", "タップで閉じる"));
+      ov.addEventListener("click", function () { ov.remove(); });
+      $("stage").appendChild(ov);                                                         // 画面（#stage）の中：スマホで回しているときも、いっしょに回る
+    });
+    box.appendChild(im);
+    return box;
   }
   function hhmm(sec) { var d = new Date(sec * 1000); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
   // カウントダウン：試合開始まで。00:00になった瞬間に、ゲーム内でチェックボタンを押して始める（デザインごとの演出つき。体験会では、演出なし）
