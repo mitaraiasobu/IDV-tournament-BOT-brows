@@ -48,8 +48,19 @@
           r.addEventListener("change", function () { ans[i] = j; it.classList.remove("ng"); });
           lb.appendChild(r); lb.appendChild(el("span", "", o)); it.appendChild(lb);
         });
+      } else if (q.k === "t") {                                                          // 時刻：「：」は自動で入る（時と分を、数字だけで入れる）
+        var tw = el("div", "qtime"), hh = el("input", "qin qhm"), mm = el("input", "qin qhm");
+        [hh, mm].forEach(function (x, j) { x.type = "text"; x.inputMode = "numeric"; x.maxLength = 2; x.placeholder = j ? "00" : "16"; x.setAttribute("aria-label", j ? "分" : "時"); });
+        var upd = function () {
+          hh.value = hh.value.replace(/[^0-9０-９]/g, ""); mm.value = mm.value.replace(/[^0-9０-９]/g, "");
+          ans[i] = hh.value ? hh.value + ":" + (mm.value || "00") : ""; it.classList.remove("ng");
+        };
+        hh.addEventListener("input", function () { upd(); if (hh.value.length >= 2) mm.focus(); });    // 2けた入れたら、分へ
+        mm.addEventListener("input", upd);
+        tw.appendChild(hh); tw.appendChild(el("span", "qcolon", ":")); tw.appendChild(mm); tw.appendChild(el("span", "qunit", "（時：分）"));
+        it.appendChild(tw);
       } else {
-        var inp = el("input", "qin"); inp.type = "text"; inp.inputMode = q.k === "n" ? "numeric" : "text"; inp.placeholder = q.k === "t" ? "例：16:00" : "数字";
+        var inp = el("input", "qin"); inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "数字";
         inp.addEventListener("input", function () { ans[i] = inp.value; it.classList.remove("ng"); }); it.appendChild(inp);
       }
       items.push(it); box.appendChild(it);
@@ -302,6 +313,7 @@
       ".rbquiz .qi{padding:10px 12px;margin:8px 0;border-radius:10px;border:1px solid var(--line,#3a4157)}.rbquiz .qi.ng{border:2px solid #ff3b52;background:rgba(255,59,82,.1)}" +
       ".rbquiz .qq{font-weight:800;margin-bottom:6px}.rbquiz .qo{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer}" +
       ".rbquiz .qin{font:inherit;font-size:18px;padding:6px 10px;width:10em;border-radius:8px}" +
+      ".rbquiz .qtime{display:flex;align-items:center;gap:6px}.rbquiz .qhm{width:3.2em;text-align:center}.rbquiz .qcolon{font-size:22px;font-weight:900}.rbquiz .qunit{opacity:.7;font-size:14px}" +
       ".rbquiz .go{margin-top:8px;font-size:17px;padding:10px 26px}.rbquiz .qres{margin-top:8px;font-weight:800}.rbquiz .qres.ng{color:#ff6b7d}.rbquiz .qres.ok{color:#3ad38a}";
     document.head.appendChild(s);
   }
