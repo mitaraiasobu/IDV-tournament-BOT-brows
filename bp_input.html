@@ -95,7 +95,10 @@
   .tag { -webkit-touch-callout: none; }
   html.rot .tag { touch-action: pan-x; } html.land .tag { touch-action: pan-y; }     /* 横向き（回さない）：指を縦に動かすと、スクロール */
   html.rot.land .tag { touch-action: pan-y; }                                             /* 回して表示しているとき：画面の縦（実際の横方向）に指を動かすと、名札の上でもスクロールできる */
-  .tag.gray { filter: grayscale(1) brightness(.8); opacity: .7; }                                    /* 組み合わせ禁止で、選べない／選べなくなったキャラ */
+  .tag.gray { filter: grayscale(1) brightness(.8); opacity: .7; }
+  .gbwrap { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; } .gbwrap h4 { margin: 0 0 6px; }
+  .gbline { margin: 6px 0; } .gbwho { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+  .gbfaces { display: flex; flex-wrap: wrap; gap: 6px; } .gbfaces .tag { cursor: default; }                                    /* 組み合わせ禁止で、選べない／選べなくなったキャラ */
   .pn.s { color: #6fb0ff; } .pn.h { color: #ff7d8d; } .pn.sh { color: #c79bff; }                    /* 選手名：サバイバー応募＝青／ハンター応募＝赤／両方＝紫 */
   html[data-tone="light"] .pn.s { color: #1f5fb4; } html[data-tone="light"] .pn.h { color: #c3213a; } html[data-tone="light"] .pn.sh { color: #7b3fc4; }
   #pcNote { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 100001; background: var(--panel); color: var(--text); border: 2px solid var(--ac); border-radius: 10px; padding: 10px 14px; font-size: 3.4vw; line-height: 1.6; box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
@@ -921,6 +924,7 @@
     pal.appendChild(el("div", "hint", "名札をタップして選び、下の「確定」を押します（もう一度タップすると外れます）。")); pal.lastChild.id = "palHint";
     var box = el("div", "palbox"), grid = el("div", "grid"); grid.id = "palGrid"; box.id = "palBox"; box.appendChild(grid); pal.appendChild(box);
   }
+  var GBAN_IDS = {};
   function fillPal() {                                                                     // 名札は、いまの手順で選ぶものだけ（選べるものだけ）を並べる
     if (!SIDE) return;
     var c = cur(), turn = myTurn() && c, grid = $("palGrid"); grid.textContent = "";
@@ -932,16 +936,19 @@
     $("palHint").style.display = turn ? "" : "none";
     if (!turn) { grid.appendChild(el("div", "hint", S.status === "active" ? "いまは、あなたの番ではありません。相手の入力が終わると、ここに、選べる名札が出ます。" : "BAN/PICKは、完了しました。")); return; }
     var avail = {}; (S.avail || []).forEach(function (id) { avail[id] = true; });
+    GBAN_IDS = {}; ["s", "h"].forEach(function (k) { ((S.gban || {})[k] || []).forEach(function (id) { GBAN_IDS[id] = true; }); });
     var list = c.t === "h" ? (S.chars.h || []) : c.t === "s" ? (S.chars.s || []) : (S.maps || []);
     var fv = ownPickTurn(c) ? favMap() : {}, hlp = ownPickTurn(c) && HL != null ? lineupOf()[HL] : null, hl = {};
     if (hlp) favOf(hlp).forEach(function (id) { hl[id] = true; });
-    list = list.filter(function (x) { return CH[x.id] && avail[x.id]; });
+    list = list.filter(function (x) { return CH[x.id]; });                                          // 並びは、そのまま（選べないキャラも、白黒で、同じ場所に出す）
     if (hlp) list = list.filter(function (x) { return hl[x.id]; }).concat(list.filter(function (x) { return !hl[x.id]; }));          // 選んだ選手の常用キャラは、先頭へ
     list.forEach(function (x) {
       var ch = CH[x.id];
-      var t = makeTag(ch, (SEL.indexOf(ch.id) >= 0 ? "picked " : "") + (fv[ch.id] ? "fav " : "") + (hl[ch.id] ? "hl" : ""));
+      var ok = !!avail[ch.id];
+      var t = makeTag(ch, (ok ? "" : "gray ") + (SEL.indexOf(ch.id) >= 0 ? "picked " : "") + (fv[ch.id] ? "fav " : "") + (hl[ch.id] ? "hl" : ""));
+      if (!ok) t.title = (GBAN_IDS[ch.id] ? "グローバルBAN（前のセットで使ったキャラ）" : "いまは選べません") + "：" + ch.n;
       if (fv[ch.id]) { var fs = el("span", "fstar", "★"); t.appendChild(fs); t.title = "★ " + fv[ch.id].join("・") + "さんの常用キャラです"; }
-      t.addEventListener("click", function () { pick(ch.id, true); });
+      t.addEventListener("click", function () { pick(ch.id, ok); });                         // 選べないキャラ：「いま選べません」と出すだけ
       grid.appendChild(t);
     });
   }
@@ -2271,7 +2278,19 @@
         pair.appendChild(cell);
       });
     });
-    corner.appendChild(pair); work.appendChild(corner);
+    corner.appendChild(pair);
+    var gb = S.gban || {};
+    if ((gb.s || []).length || (gb.h || []).length) {                                           // 操作する枠の下に、グローバルBAN（前のセットで使ったキャラ）を白黒で
+      var gbw = el("div", "gbwrap"); gbw.appendChild(el("h4", "", "🚫 グローバルBAN（前のセットで使ったキャラ）"));
+      [["s", "🔵 サバイバー側（" + (S.survivor || "") + "）"], ["h", "🔴 ハンター側（" + (S.hunter || "") + "）"]].forEach(function (x) {
+        var ids = gb[x[0]] || []; if (!ids.length) return;
+        var row = el("div", "gbline"); row.appendChild(el("div", "gbwho", x[1]));
+        var faces = el("div", "gbfaces"); ids.forEach(function (id) { if (CH[id]) faces.appendChild(makeTag(CH[id], "gray gbtag")); });
+        row.appendChild(faces); gbw.appendChild(row);
+      });
+      corner.appendChild(gbw);
+    }
+    work.appendChild(corner);
     work.scrollTop = top;
     if (NEWSTEP) {                                                                       // 次のステップへ：いまの手順の見出し（何をどうするか）が、ちゃんと見えるように、上に余裕をとって、スクロールする
       NEWSTEP = false;
