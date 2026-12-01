@@ -1762,6 +1762,26 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .logo img, .fin-logo img { object-fit: contain !important; border-radius: 0 !important; }
   .chg { text-decoration: underline; text-decoration-color: #ff3b3b; text-decoration-thickness: 3px; text-underline-offset: 4px; text-shadow: 0 0 8px rgba(255, 59, 59, .75); }       /* 最近（3日以内）変わったところ：文字の色はそのまま、赤い下線 */
   html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; transition: none !important; }   /* 一時停止：演出の動きも止める */
+
+  /* ── 開始前の画面（配信開始の前）：真っ黒ではなく、デザインの背景と、軽い動き。右下に「開始まで」、最後の10秒は「大会開始まで」 ── */
+  html.pre #bg { filter: brightness(.78); }
+  html.pre #bgmedia, html.pre #media, html.pre #msg { display: none; }
+  .preglow { position: absolute; inset: -10%; z-index: 0; pointer-events: none;
+        background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--accent, #7ab8ff) 24%, transparent), transparent 45%),
+                    radial-gradient(circle at 72% 66%, color-mix(in srgb, var(--accent, #7ab8ff) 18%, transparent), transparent 50%);
+        animation: preGlow 14s ease-in-out infinite alternate; }
+  @keyframes preGlow { from { transform: translate(-3%, -2%) scale(1); } to { transform: translate(3%, 2%) scale(1.08); } }
+  #precount { position: absolute; right: 48px; bottom: 40px; z-index: 20; padding: 14px 28px; border-radius: 16px; background: rgba(0,0,0,.45); color: #fff;
+        font-weight: 700; font-size: 30px; letter-spacing: .06em; box-shadow: 0 6px 24px rgba(0,0,0,.35); display: flex; align-items: baseline; gap: 14px; }
+  #precount[hidden] { display: none; }
+  #precount b { font-size: 54px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  #prebig { position: absolute; inset: 0; z-index: 21; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+        text-shadow: 0 4px 30px rgba(0,0,0,.65); background: radial-gradient(ellipse at center, rgba(0,0,0,.35), transparent 70%); }
+  #prebig[hidden] { display: none; }
+  #prebig .t { font-size: 76px; font-weight: 800; letter-spacing: .12em; }
+  #prebig .n { font-size: 320px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  #prebig .n.pop { animation: prePop .9s ease-out; }
+  @keyframes prePop { from { transform: scale(1.35); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); opacity: .96; } }
 </style>
 </head>
 <body>
@@ -1793,6 +1813,72 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var root = document.documentElement;
   var PAUSE = null, PAUSED_MEDIA = [];                                              // 一時停止：演出・進行の時計を、止めた時刻のまま（BOTのデータの pause）
   function NOW() { return PAUSE != null ? PAUSE * 1000 : Date.now(); }
+  // ── 開始前の画面：右下に「開始まで 00:00」。最後の10秒は、大きく「大会開始まで」と10秒のカウントダウン（デザインごとの効果音つき）──
+  var PRE = null;
+  function stopPre() { if (PRE) { clearInterval(PRE.timer); PRE = null; } }
+  var SFX_CTX = null;
+  function sfxCtx() {
+    try { if (!SFX_CTX) SFX_CTX = new (window.AudioContext || window.webkitAudioContext)(); if (SFX_CTX.state === "suspended") SFX_CTX.resume(); } catch (e) { SFX_CTX = null; }
+    return SFX_CTX;
+  }
+  function tone(ctx, t0, freq, dur, type, vol, glideTo) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function playCount(design, n) {                                                 // n＝残りの秒（0＝大会開始）。デザインごとの音
+    var ctx = sfxCtx(); if (!ctx) return;
+    var t = ctx.currentTime + 0.02, last = n === 0;
+    if (design === "winter") {                                                    // きらきらする、雪や氷のような音
+      var base = last ? [1568, 2093, 2637, 3136, 4186] : [2637 + (n % 3) * 220, 3520];
+      base.forEach(function (f, i) { tone(ctx, t + i * (last ? 0.07 : 0.04), f, last ? 1.6 : 0.45, "sine", last ? 0.12 : 0.09); tone(ctx, t + i * 0.04 + 0.02, f * 2.01, last ? 0.9 : 0.25, "sine", 0.03); });
+    } else if (design === "gothic") {                                             // 低い鐘
+      (last ? [196, 294, 392] : [220]).forEach(function (f) { tone(ctx, t, f, last ? 2.4 : 0.9, "sine", 0.2); tone(ctx, t, f * 2.76, last ? 1.6 : 0.6, "sine", 0.05); });
+    } else if (design === "fantasy") {                                            // ハープをはじく音
+      (last ? [523, 659, 784, 1047] : [784]).forEach(function (f, i) { tone(ctx, t + i * 0.09, f, last ? 1.4 : 0.6, "triangle", 0.16); });
+    } else if (design === "rock") {                                               // 太い打音
+      tone(ctx, t, last ? 180 : 150, last ? 0.6 : 0.25, "sine", 0.35, 45);
+      if (last) tone(ctx, t, 110, 1.0, "sawtooth", 0.06);
+    } else {                                                                      // シンプル：やわらかい音
+      tone(ctx, t, last ? 1320 : 880, last ? 0.9 : 0.18, "sine", 0.15);
+    }
+  }
+  function fmtLeft(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0");
+  }
+  function renderPre(d) {
+    stopPre();
+    var glow = document.createElement("div"); glow.className = "preglow";
+    var box = document.createElement("div"); box.id = "precount";
+    var lab = document.createElement("span"); lab.textContent = "開始まで";
+    var num = document.createElement("b"); box.appendChild(lab); box.appendChild(num);
+    var big = document.createElement("div"); big.id = "prebig"; big.hidden = true;
+    var bt = document.createElement("div"); bt.className = "t"; bt.textContent = "大会開始まで";
+    var bn = document.createElement("div"); bn.className = "n";
+    big.appendChild(bt); big.appendChild(bn);
+    screenEl.replaceChildren(glow, box, big);
+    PRE = { go: d.open_go * 1000, design: d.design || "rock", shown: null, timer: null };
+    function tick() {
+      if (!PRE) return;
+      var left = (PRE.go - NOW()) / 1000;
+      num.textContent = fmtLeft(left);
+      if (left <= 10 && left > -2) {
+        var n = Math.max(0, Math.ceil(left));
+        box.hidden = true; big.hidden = false;
+        if (PRE.shown !== n) {
+          PRE.shown = n; bn.textContent = n > 0 ? String(n) : "START";
+          bn.classList.remove("pop"); void bn.offsetWidth; bn.classList.add("pop");
+          playCount(PRE.design, n);
+        }
+      } else { box.hidden = false; big.hidden = true; }
+    }
+    tick();
+    PRE.timer = setInterval(tick, 200);
+  }
   // ── 次のシーンまでの残り時間（例：「優勝発表　01:20」）。キャスターが、そのシーンをどれくらい話せばいいか分かるように。──
   // ※ BAN/PICKの表示・試合中のシーン以外は、すべてに付ける。今後シーンを足すときも、そのシーンで setNext(次のシーンの名前, その時刻(ミリ秒)) を呼ぶこと。
   var NEXTS = null, NEXT_TIMER = null;
@@ -4009,7 +4095,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     kind = wantKind(data);
     root.className = kind;
     document.getElementById("msg").textContent = "";
-    if (data.state === "black") {                              // 配信の開始前・終了のあと：真っ黒
+    if (data.state === "black" && data.open_go) {             // 配信の開始前：真っ黒ではなく、開始前の画面（右下に「開始まで」、最後の10秒は「大会開始まで」）
+      stopReplay(); root.className = "stage pre"; setMedia([]); renderPre(data);
+      return;
+    }
+    stopPre();
+    if (data.state === "black") {                              // 終了のあと（と、配信開始の時刻が決まっていないとき）：真っ黒
       stopReplay(); root.className = "stage black"; screenEl.replaceChildren(); setMedia([]);
       return;
     }
