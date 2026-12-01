@@ -955,6 +955,20 @@
         mb.addEventListener("click", function () { if (!MV.id) { K.msg("ng", "⚠ 選んでください。"); return; } if (confirm("この内容で、MVPを確定します。確定すると取り消せません（大会名チャンネルに公開で通知し、DMも送ります）。よろしいですか？")) { var o = { op: "mvp_award", kind: MV.kind, id: MV.id, reason: MV.reason }; MV.id = ""; MV.reason = ""; K.send([o], "MVPを確定しています…"); } });
         mc.appendChild(mb);
       }
+      if (M.enabled) {                                                                         // MVP選出の終了（終了すると、もう選べない）／MVPインタビューだけの終了
+        if (M.closed) mc.appendChild(el("div", "note", "🏁 MVP選出は、終了しました（もうMVPは選べません）。"));
+        else {
+          var mx = el("button", "", "🏁 MVP選出を終了する（もう選べなくなります）"); mx.type = "button";
+          mx.addEventListener("click", function () { if (confirm("MVP選出を終了します。もうMVPを選べなくなります。MVPを選ばずに終えるときも、これを押します。よろしいですか？")) K.send([{ op: "mvp_close" }], "MVP選出を終了しています…"); });
+          mc.appendChild(mx);
+        }
+        if (M.interview && !M.interview_closed) {
+          mc.appendChild(el("div", "note", "選出は後回しにして、MVPインタビューを終了して、生配信だけを進めるときは、「インタビュー終了」を押してください。"));
+          var mi = el("button", "", "🎤 インタビュー終了"); mi.type = "button";
+          mi.addEventListener("click", function () { if (confirm("MVPインタビューを終了します（MVPの選出は、あとからできます）。よろしいですか？")) K.send([{ op: "mvp_interview_close" }], "インタビューを終了しています…"); });
+          mc.appendChild(mi);
+        } else if (M.interview_closed) mc.appendChild(el("div", "note", "🎤 MVPインタビューは、終了しました。"));
+      }
       root.appendChild(mc);
       // インタビュー
       var I = D.interview || {}, ic = box(el, "🎤 インタビュー", I.enabled ? "選んだ選手には、チーム専用チャンネルで「インタビューを受けますか？」（受ける／受けない）を送ります。送ったあとは、運営側から取り消せません。" : "インタビューは「使わない」になっています（⚙ 大会設定で「使う」にできます）。");
