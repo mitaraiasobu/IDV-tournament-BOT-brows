@@ -19,7 +19,7 @@
                font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif; }
   /* 表示は2種類：stage＝横長の画面（OBSの1920x1080など）。1920x1080の固定ステージを、画面に合わせて拡縮する（スクロールなし）
                   flow＝縦長・狭い画面（スマホなど）。画面の幅に合わせて文字の大きさ・並びが変わり、縦に並べて、スクロールできる */
-  html.stage, html.stage body { height: 100%; overflow: hidden; }
+  html.stage { overflow-x: hidden; overflow-y: auto; } html.stage body { overflow: hidden; }   /* 表が1080より高いときは、縦にスクロール（高さは fit で決める） */
   html[data-bg="transparent"], html[data-bg="transparent"] body { background: transparent; }
   /* 設定の「背景のURL」（画像・動画・YouTube）：どのデザインでも、デザインの背景より上に出す。少し暗くして、文字を読みやすくする */
   #bgmedia { display: none; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -30,7 +30,7 @@
   html[data-hasbg]:not([data-bg="transparent"]) body { background: transparent !important; }
 
   /* ════════ 配信用：1920x1080 固定ステージ（ウィンドウに合わせて拡縮） ════════ */
-  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; min-height: 1080px; transform-origin: 0 0;   /* 高さは1080から。試合が多いと高くなる（カードを縮めて重ねない） */
            display: flex; flex-direction: column; padding: 34px 60px 26px; overflow: hidden;
            background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
 
@@ -46,28 +46,26 @@
   .tabs button { font: inherit; font-size: 22px; padding: 6px 22px; border-radius: 999px; border: 2px solid var(--line);
                  background: transparent; color: var(--sub); cursor: pointer; }
   .tabs button.on { color: var(--text); border-color: var(--accent); background: var(--panel); }
-  .round .rnote { flex: none; font-size: 19px; color: var(--text); font-weight: 600; margin: 2px 0 8px; line-height: 1.35; min-height: 2.7em; }   /* 見出しの下：白で、大きく（横長の表は「・」でつなぐ。列の高さをそろえるため、2行ぶんの高さ） */
+  .round .rnote { flex: none; font-size: 20px; color: var(--text); font-weight: 600; margin: 2px 0 10px; line-height: 1.4; min-height: 5.6em; }   /* 見出しの下：白で大きく、1行に1つずつ（列の高さをそろえるため、4行ぶんの高さ） */
   .round .rnote:empty { min-height: 0; }
-  .round .rnote span + span::before { content: "・"; }
+  .round .rnote span { display: block; }
   html.flow .round .rnote { font-size: 1.1em; min-height: 0; margin: 0 0 .6em; line-height: 1.5; }
-  html.flow .round .rnote span { display: block; }                                          /* 縦に並べる表示：1行に1つずつ */
-  html.flow .round .rnote span + span::before { content: none; }
   /* 試合カードの上の段：開始予定の時間を、大きく書く（ラウンド名・試合形式は、列の見出しにあるので、カードごとには書かない） */
   .mtimebig { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: .04em; line-height: 1.2; }
   .round.dense .mtimebig { font-size: 17px; }
   html.flow .mtimebig { font-size: 1.3em; }
-  .bracket { --rw: 460px; flex: 1; min-height: 0; display: flex; gap: 40px; }
+  .bracket { --rw: 460px; flex: 1; display: flex; gap: 40px; }
   .round { display: flex; flex-direction: column; width: var(--rw); flex: none; }
   .round.champ { width: 300px; }
   .bracket.wide .round.champ { width: 260px; }
   .round h2 { margin: 0; height: 44px; font-size: 24px; color: var(--sub); font-weight: 600; letter-spacing: .1em;
               display: flex; gap: 12px; align-items: center; }
   .round h2 small { font-size: 26px; font-weight: 900; padding: 2px 16px; border: 2px solid #fff; background: #fff; color: #111; border-radius: 999px; letter-spacing: .06em; }   /* 試合形式（Bo1／Bo3）：大きく、白地に黒で、はっきり */
-  .col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .group { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
+  .col { flex: 1; display: flex; flex-direction: column; }
+  .group { flex: 1; display: flex; flex-direction: column; position: relative; }
   .group::after { content: ""; position: absolute; right: -20px; width: 20px; top: 25%; bottom: 25%;
                   border: 3px solid var(--line); border-left: 0; pointer-events: none; }
-  .slot { flex: 1; display: flex; align-items: center; padding: 6px 0; min-height: 0; }
+  .slot { flex: 1; display: flex; align-items: center; padding: 6px 0; }
 
   .match { position: relative; width: 100%; background: var(--panel); border: 2px solid var(--line);
            border-radius: 14px; overflow: hidden; }
@@ -423,22 +421,24 @@
     b.hidden = !show;
     b.textContent = flow ? "↻ 横向きの表で見る" : "☰ 縦に並べて見る";
   }
+  function stageH() { var st = document.getElementById("stage"); return Math.max(1080, st ? st.offsetHeight : 1080); }   // 試合が多いと、1080より高くなる（カードを縮めない）
   function fit() {
     if (DETAILS) return;
     var st = document.getElementById("stage");
     var W = window.innerWidth, H = window.innerHeight;
+    document.body.style.height = "";
     if (INBOOK) {                                                // 大会ルールのページの中：高さは、こちらから決める（外のページが、それに合わせる）
       if (W >= 1500 || (W >= 700 && getLayout() !== "flow")) {   // 広いときだけ、横長の表（狭いと、表を縮めるので字が小さくなる。最初は縦に並べる表示。外のページのボタンで切りかえ）
         document.documentElement.className = "stage"; layoutButton(false, false);
-        var sw = W / 1920; st.style.transform = "scale(" + sw + ")"; st.style.left = "0px"; st.style.top = "0px"; sendH(1080 * sw);
+        var sw = W / 1920, HS = stageH(); st.style.transform = "scale(" + sw + ")"; st.style.left = "0px"; st.style.top = "0px"; sendH(HS * sw);
       } else if (getLayout() === "flow") {                     // スマホで「縦に並べて見る」を選んだとき
         document.documentElement.className = "flow"; layoutButton(false, true);
         st.style.transform = ""; st.style.left = ""; st.style.top = ""; setTimeout(function () { sendH(document.documentElement.scrollHeight); }, 50);
-      } else {                                                 // スマホ：これまでのページと同じく、表を90°回して横向きで見る（高さ＝幅×1920/1080）
-        var rr = W / 1080, HH = 1920 * rr;
+      } else {                                                 // スマホ：これまでのページと同じく、表を90°回して横向きで見る（高さ＝幅×1920/表の高さ）
+        var HS2 = stageH(), rr = W / HS2, HH = 1920 * rr;
         document.documentElement.className = "stage rot"; layoutButton(false, false);
         st.style.left = "0px"; st.style.top = "0px";
-        st.style.transform = "translate(" + (1080 * rr) + "px,0px) rotate(90deg) scale(" + rr + ")";
+        st.style.transform = "translate(" + (HS2 * rr) + "px,0px) rotate(90deg) scale(" + rr + ")";
         sendH(HH);
       }
       return;
@@ -451,17 +451,22 @@
       st.style.transform = ""; st.style.left = ""; st.style.top = "";
       return;
     }
-    if (portrait) {                                              // 90°回す：画面の縦（H）が表の横（1920）、画面の横（W）が表の縦（1080）
-      var r = Math.min(H / 1920, W / 1080);
+    var HS3 = stageH();
+    if (portrait) {                                              // 90°回す：画面の縦（H）が表の横（1920）、画面の横（W）が表の縦
+      var r = Math.min(H / 1920, W / HS3);
       st.style.left = "0px"; st.style.top = "0px";
-      st.style.transform = "translate(" + ((W + 1080 * r) / 2) + "px," + ((H - 1920 * r) / 2) + "px) rotate(90deg) scale(" + r + ")";
+      st.style.transform = "translate(" + ((W + HS3 * r) / 2) + "px," + ((H - 1920 * r) / 2) + "px) rotate(90deg) scale(" + r + ")";
       return;
     }
-    var s = Math.min(W / 1920, H / 1080);
+    // 横長の画面：幅に合わせる（表が1080より高ければ、下へスクロールして見る）。配信（OBS）だけは、画面の中に全部おさめる
+    var s = window.obsstudio ? Math.min(W / 1920, H / HS3) : Math.min(W / 1920, H / 1080);
     st.style.transform = "scale(" + s + ")";
     st.style.left = Math.max(0, (W - 1920 * s) / 2) + "px";
-    st.style.top = Math.max(0, (H - 1080 * s) / 2) + "px";
+    var top = Math.max(0, (H - HS3 * s) / 2);
+    st.style.top = top + "px";
+    if (top + HS3 * s > H + 1) document.body.style.height = Math.ceil(top + HS3 * s) + "px";   // スクロールできる高さ
   }
+  try { new ResizeObserver(function () { fit(); }).observe(document.getElementById("stage")); } catch (e) { /* 大きさが変わったら、下の resize と描いたあとで合わせる */ }
   window.addEventListener("resize", fit);
   fit();
 
@@ -825,7 +830,8 @@
         }
       }
       var cls = "r" + rd.round + (rd.round === 1 ? " first" : "") + (isFinal ? " final" : "") +
-                (ms.length > 16 ? " dense xdense xxdense" : ms.length > 8 ? " dense xdense" : ms.length > 4 ? " dense" : "");
+                (window.obsstudio ? (ms.length > 16 ? " dense xdense xxdense" : ms.length > 8 ? " dense xdense" : ms.length > 4 ? " dense" : "")   // 配信（1920x1080に収める）だけ、試合が多いとカードを小さく
+                                  : (ms.length > 16 ? " dense" : ""));                                                                   // ふつうは縮めない（表が縦に長くなる）
       bracket.appendChild(roundCol(cls, isFinal ? "決勝" : rd.name, rd.format, body, roundNote(rd)));
     });
     var box = el("div", "box" + (data.champion ? "" : " empty"));
