@@ -7,6 +7,7 @@
    ブラウザは、人が何も操作していないページで、音を鳴らすのを止めることがある。そのときは、画面を1回タップ（クリック）すると、鳴りはじめる。 */
 (function () {
   var TRIM = Math.pow(10, -7.5 / 20);                                                         // 全体の音量を、7.5dB下げる（大きすぎるため。YouTubeも、音声ファイルも）
+  function userDb(src) { var d = Number(src && src.db); return isFinite(d) && d < 0 ? Math.pow(10, Math.max(-30, d) / 20) : 1; }       // 大会設定の「音量の調整（dB）」：曲ごとに、小さくする（YouTubeは、大きくできない）
   var cfg = { ui: false, volume: 1 };
   var master = 1, cur = null, bar = null, hint = null, gestureBound = false, started = false, rate = 1;
 
@@ -59,7 +60,7 @@
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
-    var vol = master, norm = 1, gnode = null, want = false, ready = false, known = cachedLufs(src.url);
+    var vol = master, norm = 1, gnode = null, want = false, ready = false, known = cachedLufs(src.url), DBF = userDb(src);
     function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
       if (dead || ready) return;
       ready = true;
@@ -75,7 +76,7 @@
       a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
       if (want) play();
     }
-    function apply1() { a.volume = Math.max(0, Math.min(1, vol * TRIM * (gnode ? 1 : norm))); }        // 大きい曲は、音量を下げてそろえる（Web Audio を使うときは、そちらで）
+    function apply1() { a.volume = Math.max(0, Math.min(1, vol * TRIM * DBF * (gnode ? 1 : norm))); }        // 大きい曲は、音量を下げてそろえる（Web Audio を使うときは、そちらで）
     function play() {
       want = true;
       if (!ready) return;
@@ -110,7 +111,7 @@
     return ytLoading;
   }
   function youtubeCtl(src, onBlocked) {
-    var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, dead = false, ready = false, player = null, want = false, check = null;
+    var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, dead = false, ready = false, player = null, want = false, check = null, DBF = userDb(src);
     var box = document.createElement("div");
     box.setAttribute("aria-hidden", "true");
     box.style.cssText = "position:fixed;left:-9999px;top:0;width:220px;height:140px;overflow:hidden;pointer-events:none;opacity:0";
@@ -124,7 +125,7 @@
         videoId: src.id, width: "220", height: "140",
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, start: S, origin: location.origin },
         events: {
-          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * TRIM * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); },
+          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * TRIM * DBF * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); },
           onAutoplayBlocked: function () { if (!dead) onBlocked(true); },
           onStateChange: function (e) {
             if (dead) return;
@@ -135,7 +136,7 @@
       });
     });
     function tryPlay() {
-      try { player.setVolume(Math.round(master * TRIM * 100)); player.playVideo(); } catch (e) { /* 無視 */ }
+      try { player.setVolume(Math.round(master * TRIM * DBF * 100)); player.playVideo(); } catch (e) { /* 無視 */ }
       clearTimeout(check);
       check = setTimeout(function () {                                                               // しばらくたっても、再生中にならない：人の操作を待っている
         try { if (!dead && player.getPlayerState() !== 1 && player.getPlayerState() !== 3) onBlocked(true); } catch (e) { /* 無視 */ }
@@ -143,7 +144,7 @@
     }
     return {
       play: function () { want = true; if (ready) tryPlay(); },
-      setVolume: function (v) { try { if (player && ready) player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * TRIM * 100)); } catch (e) { /* 無視 */ } },
+      setVolume: function (v) { try { if (player && ready) player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * TRIM * DBF * 100)); } catch (e) { /* 無視 */ } },
       setRate: function (r) { try { if (player && ready) player.setPlaybackRate(r); } catch (e) { /* 無視 */ } },
       destroy: function () { dead = true; clearTimeout(check); try { if (player) player.destroy(); } catch (e) { /* 無視 */ } box.remove(); }
     };

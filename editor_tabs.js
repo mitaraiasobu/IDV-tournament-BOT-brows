@@ -285,7 +285,7 @@
   });
 
   // ───── 🎨 デザイン ─────
-  function mediaForm(el, K, c, cur, labelUrl, ph, onSave, onClear, withLoop) {                // URL＋再生を始める位置の入力と、保存・消すボタン
+  function mediaForm(el, K, c, cur, labelUrl, ph, onSave, onClear, withLoop, withDb) {                // URL＋再生を始める位置の入力と、保存・消すボタン
     var ui = inp(el, cur.url, 500, ph), st = inp(el, cur.start, 12, "00:00:00（空なら最初から）"); st.style.maxWidth = "14em";
     c.appendChild(field(el, labelUrl, ui)); c.appendChild(field(el, "再生を始める位置（動画・YouTube・音楽。時:分:秒）", st));
     var lp = null;
@@ -294,9 +294,15 @@
       [["start", "指定した再生開始時間からループする"], ["zero", "00:00からループする"]].forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; lp.appendChild(op); });
       lp.value = cur.loop === "zero" ? "zero" : "start"; c.appendChild(field(el, "ループする時（曲の終わりまで来たら、どこへ戻るか）", lp));
     }
+    var db = null;
+    if (withDb) {                                                                   // 音楽：曲ごとの音量の調整（小さくする向きだけ）。YouTubeは、詳細統計情報の「cont.」を見て、大きい曲だけ
+      db = inp(el, cur.db || "", 8, "例：-6（空なら、そのまま）"); db.style.maxWidth = "9em";
+      c.appendChild(field(el, "音量の調整（dB。0〜-30。小さくするだけです）", db));
+      c.appendChild(el("div", "note", "YouTubeの曲は、音量が自動ではそろいません。大きい曲だけ、ここで小さくしてください（YouTubeの動画を右クリック →「詳細統計情報」の「Volume / Normalized」の cont. が、-14dB より大きい曲）。おすすめは、GitHubの音声ファイルです（自動でそろいます）。"));
+    }
     if (cur.text) c.appendChild(el("div", "note", "いま：" + cur.text));
     var r = el("div", "row"), sv = el("button", "primary", "💾 保存"); sv.type = "button";
-    sv.addEventListener("click", function () { if (!ui.value.trim()) { K.msg("ng", "⚠ URLを入れてください（消すときは、「消す」を押します）。"); return; } onSave(ui.value, st.value, lp ? lp.value : ""); });
+    sv.addEventListener("click", function () { if (!ui.value.trim()) { K.msg("ng", "⚠ URLを入れてください（消すときは、「消す」を押します）。"); return; } onSave(ui.value, st.value, lp ? lp.value : "", db ? db.value : ""); });
     var cl = el("button", "", "消す"); cl.type = "button"; cl.disabled = !cur.url; cl.addEventListener("click", function () { onClear(); });
     r.appendChild(sv); r.appendChild(cl); c.appendChild(r);
   }
@@ -375,7 +381,7 @@
         var d = document.createElement("details"); d.style.cssText = "border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0"; d.open = !!K.open("mz:" + m.key); d.addEventListener("toggle", function () { K.open("mz:" + m.key, d.open); });
         var sm = document.createElement("summary"); sm.style.cursor = "pointer"; sm.textContent = (m.url ? "✅ " : "🎵 ") + m.label; d.appendChild(sm);
         mediaForm(el, K, d, m, "音楽のURL", "https://…（YouTube・音声ファイル）",
-          function (u, s, l) { K.send([{ op: "music_set", scene: m.key, url: u, start: s, loop: l }], "音楽を保存しています…"); }, function () { K.send([{ op: "music_set", scene: m.key, url: "" }], "音楽を消しています…"); }, true);
+          function (u, s, l, g) { K.send([{ op: "music_set", scene: m.key, url: u, start: s, loop: l, db: g }], "音楽を保存しています…"); }, function () { K.send([{ op: "music_set", scene: m.key, url: "" }], "音楽を消しています…"); }, true, true);
         mc.appendChild(d);
       });
       root.appendChild(mc);
