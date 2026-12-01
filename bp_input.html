@@ -525,9 +525,12 @@
   html.hurry .wdots i { animation-duration: .8s; } html.hurry .wshine { animation-duration: 1.2s; }
   @keyframes bp-hurry { 50% { outline-color: transparent; } }
   /* 追加の警告（100秒から）：背景が虹色に光る（押す操作のじゃまはしない） */
-  html.rainbow #stage::after { content: ""; position: absolute; inset: 0; z-index: 7000; pointer-events: none; opacity: .42; mix-blend-mode: screen;
-                               background: linear-gradient(120deg, #ff3b3b, #ffb03b, #fff23b, #3bff6a, #3bd5ff, #5a6bff, #c63bff, #ff3b9a, #ff3b3b); background-size: 300% 300%; animation: bp-rb 2s linear infinite; }
-  @keyframes bp-rb { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+  /* 画面ぜんぶを、むらなく（色だけを回す） */
+  #rbov { display: none; position: absolute; inset: 0; z-index: 7000; pointer-events: none; opacity: .3;   /* #stage::after は、デザインの飾りが使うので、虹色は専用の枠で（画面いっぱい） */
+          background: linear-gradient(120deg, #ff3b3b, #ffb03b, #fff23b, #3bff6a, #3bd5ff, #5a6bff, #c63bff, #ff3b9a);
+          animation: bp-rb 2s linear infinite; will-change: filter; }
+  html.rainbow #rbov { display: block; }
+  @keyframes bp-rb { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
   html.rot #late { margin: 2px 12px; padding: 5px 10px; font-size: 14px; }
   #shell { height: 100%; display: flex; flex-direction: column; min-height: 0; }
   /* BAN/PICKが終わったら、画面が、デザインごとの消え方で、シャットダウンする */
@@ -1203,6 +1206,7 @@
   function hurry(on, rb) {                                                                 // 急がせる（音楽・点滅を1.5倍速・赤い枠）／虹色の背景
     var h = document.documentElement;
     if (on !== HURRY) { HURRY = on; h.classList.toggle("hurry", on); if (window.MusicPlayer && MusicPlayer.setRate) MusicPlayer.setRate(on ? 1.5 : 1); }
+    if (rb && !document.getElementById("rbov")) { var ov = document.createElement("div"); ov.id = "rbov"; (document.getElementById("stage") || document.body).appendChild(ov); }   // 虹色の専用の枠
     if (rb !== RAINBOW) { RAINBOW = rb; h.classList.toggle("rainbow", rb); }
   }
   // 時間切れ（キャラ・マップとも120秒）：入力する本人のページが、自動で選んで、確定する（同じ手順で1回だけ。ページが開いていないときは、BOTが選ぶ）
