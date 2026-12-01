@@ -3110,6 +3110,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       wrap.appendChild(list);
       return;
     }
+    if ((mv.interview || {}).none) {                                                // 受ける人がいない：その選手・チームは、インタビューを行わない
+      var noteW = arr(mv.awards).every(function (a) { return a.kind === "team"; }) ? "チーム" : "選手";
+      wrap.appendChild(el("div", "fin-sub fin-none", "今回この" + noteW + "はインタビューを行わないことになりました。"));
+    }
     var box = el("div", "fin-mvps");
     arr(mv.awards).forEach(function (a) {
       var row = el("div", "fin-mvp");
@@ -3353,7 +3357,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (mode === "enter") { renderEnter(data); return; }
     if (mode === "mvp") { renderMvp(data, mode, wrap); screenEl.replaceChildren(wrap); return; }
     if (mode === "prize" || mode === "mvp_prize") { renderPrize(data, mode, wrap); screenEl.replaceChildren(wrap); return; }
-    wrap.appendChild(el("div", "fin-title", mode === "interview" ? "INTERVIEW" : "CHAMPION"));
+    wrap.appendChild(el("div", "fin-title", mode === "interview" ? "INTERVIEW" : (f.advance ? "決勝戦へ進出" : "CHAMPION")));
     wrap.appendChild(finLogo(c));
     wrap.appendChild(el("div", "fin-name", c.name || ""));
     if (mode === "interview") {
@@ -3361,7 +3365,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       arr((f.interview || {}).players).forEach(function (n) { list.appendChild(el("div", "p", n)); });
       wrap.appendChild(list);
     } else {
-      wrap.appendChild(el("div", "fin-sub", "優勝おめでとうございます"));
+      wrap.appendChild(el("div", "fin-sub", f.advance ? "おめでとうございます" : "優勝おめでとうございます"));
+      if (!f.advance && (f.interview || {}).none) wrap.appendChild(el("div", "fin-sub fin-none", "今回このチームはインタビューを行わないことになりました。"));
     }
     screenEl.replaceChildren(wrap);
   }
@@ -3383,7 +3388,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       if (data.state === "black") scene = (data.open_go && data.open_go * 1000 - NOW() > 10000) ? "wait" : null;              // 真っ黒：音楽は止める（優勝画面などの音楽より、先に決める）。ただし、開始前の画面（開始までのカウントダウン）は、開始前の音楽（無ければ、待機の音楽）
       else if (data.state === "open") scene = "open";                               // 配信開始の音楽：開会の演出が全部終わるまで、途中で切らない（挨拶・ルール紹介・キャスター交代まで）
       else if (data.state === "close") scene = "close";                             // 配信終了の音楽：閉会のごあいさつから「大会終了」の画面まで、同じ音楽（優勝・インタビューの音楽からは、閉会のごあいさつの始まりで切り替わる）
-      else if (fm) scene = fm === "interview" || fm === "mvp_interview" || fm === "enter" ? "interview" : "champion";
+      else if (fm) {
+        var adv = !!(data.finale && data.finale.advance);                             // 優勝ではない（決勝戦へ進出）：ラウンド終了時のBGM（無ければ、試合と試合の間と同じ）
+        if (fm === "interview" || fm === "mvp_interview" || fm === "enter") scene = "interview";
+        else if (fm === "champion" && adv) scene = "round_end";
+        else if (fm === "prize") scene = "interview";                                // 優勝の賞品の贈呈：基本の時間が過ぎているので、インタビューのBGM
+        else if (fm === "champion") {                                                // 優勝発表：基本の表示時間は、優勝BGM。過ぎたら、インタビューのBGMに変える
+          var left0 = CHAMP_SHOW_MS - (NOW() - championSeen.at);
+          if (left0 > 0) { scene = "champion"; musicTimer = setTimeout(function () { if (lastData) updateMusic(lastData, lastFm); }, left0 + 80); }
+          else scene = "interview";
+        } else scene = "champion";
+      }
       else if (data.state === "hold") scene = null;                                 // 試合の途中（結果の確認待ち）：背景が透明なので、音楽は止める
       else if (data.state === "play") scene = root.classList.contains("clear") ? null : bpScene(m);   // 試合開始の時間になって背景が透明になったら、音楽を止める
       else if (data.state === "result") {                                           // 試合終了から30秒は、BAN/PICKの音楽のまま → そのあと、試合の間の音楽にフェードで切り替える
@@ -3396,6 +3411,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       else scene = "wait";
       if (data.state !== "result") resultSeenAt = 0;
       src = scene ? (m.scenes || {})[scene] : null;
+      if (scene === "round_end" && !src) src = (m.scenes || {}).wait;                  // ラウンド終了時のBGMが未設定：戦績発表（試合と試合の間）と同じ
       if ((scene === "banpick" || scene === "final") && !src && data.state === "result") { scene = "wait"; src = (m.scenes || {}).wait; }     // BAN/PICKの音楽が無いときは、すぐ試合の間の音楽
       var fade = (lastScene === "banpick" || lastScene === "final") && scene === "wait" && data.state === "result" ? FADE_MS : 0;
       if (lastScene !== null && scene !== lastScene && scene !== "open" && scene !== "close" && scene !== null) {      // 場面の切り替わりの一瞬だけ別の場面になっても、音楽は変えない：新しい場面が続いて（1.2秒）から変える
