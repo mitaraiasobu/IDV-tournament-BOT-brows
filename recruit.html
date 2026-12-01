@@ -1432,7 +1432,7 @@
         lab("希望"); sel("role", S.roles);
         lab("身体的性別"); sel("sex", S.sexes);
         lab("異性とのペア"); sel("pair", S.pairs);
-        if (arr(S.decos).length) { lab("🎀 アイコンの装飾（配信のキャスター表示で、あなたのアイコンにつきます）"); var ds = el("select"), d0 = el("option", "", "装飾なし"); d0.value = ""; ds.appendChild(d0);
+        if (arr(S.decos).length) { lab("🎀 アイコンの装飾（キャスター演出ブラウザで、あなたのアイコンにつきます）"); var ds = el("select"), d0 = el("option", "", "装飾なし"); d0.value = ""; ds.appendChild(d0);
           arr(S.decos).forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; if (SF.deco === x[0]) o.selected = true; ds.appendChild(o); });
           ds.addEventListener("change", function () { SF.deco = ds.value; }); f.appendChild(ds); }
         // 参加できるラウンド（1つ以上）は、キャスター日程ブラウザができるまで、聞かない（機能は残してある）

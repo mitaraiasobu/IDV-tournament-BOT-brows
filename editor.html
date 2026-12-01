@@ -1364,7 +1364,7 @@
       if (r.no >= 2 && strm && prevStream) {                                                         // 配信を分けるかどうか：自動では決めない（ここで決める）
         st.pbreaks = st.pbreaks || {};
         var pb = st.pbreaks[r.no] != null ? st.pbreaks[r.no] : r.part_break;
-        var pbw = el("div", "muted", "ライブブラウザ：");
+        var pbw = el("div", "muted", "生配信演出ブラウザ：");
         pbw.appendChild(sseg([["0", "前のラウンドと続けて配信"], ["1", "✂ ここから、配信を分ける"]], pb ? "1" : "0", function (x) {
           var want = x === "1"; if (want === !!r.part_break) delete st.pbreaks[r.no]; else st.pbreaks[r.no] = want; renderBracket();
         }));

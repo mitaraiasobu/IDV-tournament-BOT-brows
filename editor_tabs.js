@@ -652,7 +652,7 @@
         root.appendChild(b);
       });
       // キャスターの装飾
-      var DC = (K.data() || {}).deco || {}, dc = box(el, "🎀 キャスターの装飾", "キャスター表示（OBS）で、キャスターのアイコンのまわりに付ける飾りです。キャスターは、応募のときなどに、ここに登録した装飾から選びます。画像は、透明なPNGのURL（GitHubなど、ずっと残る場所）。" + (DC.max || 20) + "個まで。");
+      var DC = (K.data() || {}).deco || {}, dc = box(el, "🎀 キャスターの装飾", "キャスター演出ブラウザで、キャスターのアイコンのまわりに付ける飾りです。キャスターは、応募のときなどに、ここに登録した装飾から選びます。画像は、透明なPNGのURL（GitHubなど、ずっと残る場所）。" + (DC.max || 20) + "個まで。");
       var bl = el("a", "", "📥 基準画像をダウンロード（真ん中の透明な穴に、アイコンが入ります）"); bl.href = DC.base_url || "#"; bl.target = "_blank"; bl.rel = "noopener"; bl.style.cssText = "display:inline-block;margin:4px 0"; dc.appendChild(bl);
       if (!(DC.items || []).length) dc.appendChild(el("div", "note", "（まだ装飾はありません）"));
       var gal = el("div", "decogal"); gal.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0";             // マス目状のギャラリー
@@ -693,7 +693,7 @@
       }
       root.appendChild(dc);
       // OBSの追加のCSS
-      var oc = box(el, "🎬 キャスター表示（OBS）の追加のCSS", "キャスター表示のページのCSSの最後に付けます（文字の大きさ・色などを、細かく変えたいとき）。空にすると、消えます。場面ごとの配置は、キャスター表示の位置調整ページで変えられます。");
+      var oc = box(el, "🎬 キャスター演出ブラウザの追加のCSS", "キャスター演出ブラウザのCSSの最後に付けます（文字の大きさ・色などを、細かく変えたいとき）。空にすると、消えます。場面ごとの配置は、キャスター表示の位置調整ページで変えられます。");
       var OC = K.state("overlay_css", { css: null });
       var ta = document.createElement("textarea"); ta.rows = 8; ta.maxLength = DC.css_max || 3900; ta.style.cssText = "width:100%;font-family:monospace;font-size:14px"; ta.value = OC.css != null ? OC.css : (DC.css || "");
       ta.addEventListener("input", function () { OC.css = ta.value; }); oc.appendChild(ta);
@@ -926,12 +926,12 @@
         root.appendChild(cpc);
       }
       // 配信
-      var S = D.stream || {}, sc = box(el, "📡 配信（ライブブラウザの演出）", "配信開始は、部ごとに1回だけ押せます（最初からやり直すことはできません）。" + ((S.parts || 0) > 1 ? "この大会の配信は、" + S.parts + "回に分かれます（ラウンドの間が大きくあくところで、ライブブラウザを分けます）。いまは第" + S.part + "部です。" : ""));
+      var S = D.stream || {}, sc = box(el, "📡 配信（生配信演出ブラウザの演出）", "配信開始は、部ごとに1回だけ押せます（最初からやり直すことはできません）。" + ((S.parts || 0) > 1 ? "この大会の配信は、" + S.parts + "回に分かれます（ラウンドの間が大きくあくところで、生配信演出ブラウザを分けます）。いまは第" + S.part + "部です。" : ""));
       var sr = el("div", "row");
-      var so = el("button", "primary", "▶ 配信開始"); so.type = "button"; so.disabled = S.awaiting_open == null ? !!S.open_started : !S.awaiting_open; so.addEventListener("click", function () { if (confirm("ライブブラウザで、開会の演出を始めます（1回だけ）。よろしいですか？")) K.send([{ op: "stream_open" }], "配信開始を頼んでいます…"); });
+      var so = el("button", "primary", "▶ 配信開始"); so.type = "button"; so.disabled = S.awaiting_open == null ? !!S.open_started : !S.awaiting_open; so.addEventListener("click", function () { if (confirm("生配信演出ブラウザで、開会の演出を始めます（1回だけ）。よろしいですか？")) K.send([{ op: "stream_open" }], "配信開始を頼んでいます…"); });
       var brk = S.close_kind === "break";
       var sx = el("button", "", brk ? "⏹ 本日の配信を終了" : "⏹ 配信終了"); sx.type = "button"; sx.addEventListener("click", function () { if (confirm(brk ? "ごあいさつ →「本日の全試合が終了しました」の画面 → 暗転、と進めます（大会は終わりません。優勝・賞品・「ありがとうございました」は出しません）。よろしいですか？" : "閉会のごあいさつ →「大会終了」の画面 → 暗転、と進めます。よろしいですか？")) K.send([{ op: "stream_close" }], brk ? "本日の配信終了を頼んでいます…" : "配信終了を頼んでいます…"); });
-      var sz = el("button", "", "↺ 最初（真っ黒）に戻す"); sz.type = "button"; sz.addEventListener("click", function () { if (confirm("ライブブラウザを、真っ黒に戻します。よろしいですか？")) K.send([{ op: "stream_reset" }], "戻しています…"); });
+      var sz = el("button", "", "↺ 最初（真っ黒）に戻す"); sz.type = "button"; sz.addEventListener("click", function () { if (confirm("生配信演出ブラウザを、真っ黒に戻します。よろしいですか？")) K.send([{ op: "stream_reset" }], "戻しています…"); });
       sr.appendChild(so); sr.appendChild(sx); sr.appendChild(sz); sc.appendChild(sr);
       sc.appendChild(el("div", "note", "いま：" + (S.close_started ? (S.on_break ? "本日の配信は終了しました（次は第" + S.part + "部）" : "配信終了の演出を始めました") : S.open_started ? "配信の演出が始まっています" : "まだ始めていません") + "。主催者名・決め台詞は「⚙ 大会設定」、配信開始の時刻は「⏱ 時間管理」で決めます。"));
       root.appendChild(sc);
@@ -1185,6 +1185,16 @@
         dc.appendChild(btnx(el, "danger", "🗑 大会を削除する（取り消せません）", function () { if (DS.d.trim() !== X.name) { K.msg("ng", "⚠ 大会名が一致しません。"); return; } if (confirm("「" + X.name + "」を削除します。チーム・選手・試合結果・ロール・チャンネルもすべて削除されます。取り消せません。本当によろしいですか？")) { K.send([{ op: "t_delete", name: DS.d.trim() }], "頼んでいます…"); DS.d = ""; } }));
       }
       root.appendChild(dc);
+      if (X.is_dev) {
+        var dv = box(el, "🧹 開発者用大会を片付ける", "開発者用大会と、そこで作られた専用チャンネル・ロールを、すべて削除します。仕組みとテンプレートは残るので、また使うときは、ほかの大会のページか、Discordの管理者メニューの「🧪 開発者用大会を呼び出す」で呼び出せます。片付けると、このページは使えなくなります。");
+        if (X.deleting) dv.appendChild(el("div", "", "⏳ 片付けをBOTに頼みました。1分ほどで終わります。"));
+        else dv.appendChild(btnx(el, "danger", "🧹 開発者用大会を片付ける", function () { if (confirm("開発者用大会を片付けます。専用チャンネル・ロールも削除されます。よろしいですか？")) K.send([{ op: "dev_remove" }], "頼んでいます…"); }));
+        root.appendChild(dv);
+      } else if (!X.dev_exists) {
+        var ds = box(el, "🧪 開発者用大会を呼び出す", "片付けた開発者用大会を、もう一度作ります。BAN/PICKなどの動きを試すための大会です。Discordの管理者メニューの「🧪 開発者用大会を呼び出す」と同じです。");
+        ds.appendChild(btnx(el, "", "🧪 開発者用大会を呼び出す", function () { K.send([{ op: "dev_summon" }], "頼んでいます…"); }));
+        root.appendChild(ds);
+      }
       var uc = box(el, "🔄 このページのURLを作り直す（漏れたとき）", "Discordの「🖥 大会設定用ブラウザ」の「🔄 URLを作り直す」と同じです。いまのURLは使えなくなり、パスワードも決め直しになります。新しいURLは、Discordの管理者メニューの「🖥 大会設定用ブラウザ」から出してください。");
       uc.appendChild(btnx(el, "danger", "🔄 URLを作り直す", function () { if (confirm("このページのURLを作り直します。いまのURLは使えなくなります（このページも閉じることになります）。よろしいですか？")) K.send([{ op: "editor_regen" }], "頼んでいます…"); }));
       root.appendChild(uc);
