@@ -369,7 +369,7 @@
         function (u, s) { K.send([{ op: "bg_set", url: u, start: s }], "背景を保存しています…"); }, function () { K.send([{ op: "bg_set", url: "" }], "背景を消しています…"); });
       root.appendChild(bc);
       // 音楽
-      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
+      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。おすすめは、GitHubに置いた音声ファイルです。曲ごとの音量が、自動でそろいます（YouTubeは、そろいません）。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
       (D.music || []).forEach(function (m) {
         if (m.key === "intro") return;                                                     // 紹介動画の音楽は、「🎬 紹介動画」タブで
         var d = document.createElement("details"); d.style.cssText = "border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0"; d.open = !!K.open("mz:" + m.key); d.addEventListener("toggle", function () { K.open("mz:" + m.key, d.open); });
