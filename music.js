@@ -1,5 +1,6 @@
 /* ブラウザ音楽（BGM）：配信用の画面（live.html）・トーナメント表（index.html）・ルールのページで、共通に使う。
    音源は、YouTube（{kind:"youtube", id, start}）か、音声ファイルのURL（{kind:"audio", url, start}）。start は、再生を始める位置（秒）。繰り返すときは、その位置に戻る（loop:"zero" のときだけ、00:00 に戻る）。
+   音量：音声ファイルは、聞こえる大きさ（ラウドネス）を測って -15 LUFS にそろえる（YouTube は、そのまま）。
    使い方：MusicPlayer.init({ ui: true|false, volume: 0〜1 }) → MusicPlayer.set(音源 or null)（音源が同じなら、何もしない）。
    ui:true（公開のページ）…… 左下に、音量のバーを出す。開くたびに、小さめ（volume）から始まる。バーで大きくできる。🔇にしたら、次回以降も🔇（この端末に覚える）。
    ui:false（OBSの配信用の画面）…… 音量は、そのまま（OBSの側で調整する）。
@@ -10,18 +11,84 @@
 
   function key(src) { return src ? (src.kind || "") + "|" + (src.id || src.url || "") + "|" + (parseInt(src.start, 10) || 0) + "|" + (src.loop === "zero" ? "z" : "") : ""; }
 
+  // ── 音量をそろえる（ラウドネス）：音声ファイルの「聞こえる大きさ」を測って、TARGET_LUFS（-15 LUFS）にそろえる ──
+  //   指標は、放送・配信と同じ「ラウドネス（LUFS。ITU-R BS.1770：K特性で重みづけして、静かな部分を除いた平均）」。最大値・平均のdBより、人の耳の感じ方に近い。
+  //   1回測ったら、この端末に覚える（次からは、すぐその音量で流す）。測れないとき（ほかのサイトが読ませない など）は、そのままの音量。
+  //   YouTube は、中の音を測れない（YouTube 自身が、大きすぎる曲を小さくしている）ので、そのまま。
+  var TARGET_LUFS = -15, MAX_BOOST_DB = 12, LUFS_KEY = "idv_music_lufs:", ANALYZE_SEC = 300;
+  var actx = null;
+  function audioCtx() { if (!actx) { var C = window.AudioContext || window.webkitAudioContext; actx = C ? new C() : null; } return actx; }
+  function cachedLufs(url) { try { var v = localStorage.getItem(LUFS_KEY + url); return v === null ? undefined : (v === "x" ? null : Number(v)); } catch (e) { return undefined; } }
+  function saveLufs(url, v) { try { localStorage.setItem(LUFS_KEY + url, v === null ? "x" : String(Math.round(v * 10) / 10)); } catch (e) { /* 覚えられなくても、そのまま */ } }
+  function gainFor(lufs) { if (lufs === null || lufs === undefined || !isFinite(lufs)) return 1; return Math.pow(10, Math.min(MAX_BOOST_DB, TARGET_LUFS - lufs) / 20); }
+  function measureLufs(url) {                                                                   // → Promise<LUFS（測れなければ null）>
+    var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Off || !window.fetch) return Promise.resolve(null);
+    return fetch(url, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("http"); return r.arrayBuffer(); }).then(function (buf) {
+      return new Promise(function (res, rej) { var d = new Off(1, 1, 44100); var p = d.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+    }).then(function (ab) {
+      var sr = ab.sampleRate, ch = Math.min(2, ab.numberOfChannels), len = Math.min(ab.length, Math.floor(sr * ANALYZE_SEC));
+      var off = new Off(ch, len, sr), src = off.createBufferSource();
+      var cut = off.createBuffer(ch, len, sr);
+      for (var c = 0; c < ch; c++) cut.copyToChannel(ab.getChannelData(c).subarray(0, len), c);
+      src.buffer = cut;
+      var shelf = off.createBiquadFilter(); shelf.type = "highshelf"; shelf.frequency.value = 1681.97; shelf.gain.value = 4;      // K特性（1段目：高い音を少し強く）
+      var hp = off.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 38.13; hp.Q.value = 0.5;                     // K特性（2段目：とても低い音を弱く）
+      src.connect(shelf); shelf.connect(hp); hp.connect(off.destination); src.start(0);
+      return off.startRendering();
+    }).then(function (kb) {
+      var sr = kb.sampleRate, ch = kb.numberOfChannels, n = kb.length, blk = Math.floor(sr * 0.4), hop = Math.floor(sr * 0.1), data = [], c, i, j;
+      for (c = 0; c < ch; c++) data.push(kb.getChannelData(c));
+      var pw = [];                                                                                // 400msごと（75%重ねる）の、平均の二乗
+      for (i = 0; i + blk <= n; i += hop) {
+        var z = 0;
+        for (c = 0; c < ch; c++) { var d = data[c], sum = 0; for (j = i; j < i + blk; j++) sum += d[j] * d[j]; z += sum / blk; }
+        pw.push(z);
+      }
+      function lufsOf(arr) { var t = 0; arr.forEach(function (v) { t += v; }); return arr.length ? -0.691 + 10 * Math.log10(t / arr.length) : -Infinity; }
+      var abs = pw.filter(function (v) { return -0.691 + 10 * Math.log10(v) > -70; });          // 無音に近い部分を除く（-70 LUFS）
+      if (!abs.length) return null;
+      var rel = lufsOf(abs) - 10;
+      var gated = abs.filter(function (v) { return -0.691 + 10 * Math.log10(v) > rel; });       // 静かな部分を除く（全体より10下）
+      var L = lufsOf(gated.length ? gated : abs);
+      return isFinite(L) ? L : null;
+    }).catch(function () { return null; });
+  }
+
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
-    a.preload = "auto"; a.src = src.url; a.volume = master; a.playbackRate = rate;
-    a.addEventListener("loadedmetadata", function () { if (S) { try { a.currentTime = S; } catch (e) { /* 無視 */ } } });
-    a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
-    function play() { a.play().then(function () { onBlocked(false); }).catch(function () { if (!dead) onBlocked(true); }); }
+    var vol = master, norm = 1, gnode = null, want = false, ready = false, known = cachedLufs(src.url);
+    function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
+      if (dead || ready) return;
+      ready = true;
+      norm = gainFor(lufs);
+      if (norm > 1 && norm < 1.06) norm = 1;                                                      // 0.5dBより小さい差は、そのまま（Web Audio を使わない）
+      var ctx = lufs !== null && lufs !== undefined ? audioCtx() : null;
+      if (ctx && norm > 1) {                                                                    // 小さい曲を大きくする：Web Audio で（読み込みが許されているときだけ）
+        a.crossOrigin = "anonymous";
+        try { var node = ctx.createMediaElementSource(a); gnode = ctx.createGain(); gnode.gain.value = norm; node.connect(gnode); gnode.connect(ctx.destination); } catch (e) { gnode = null; norm = 1; }
+      }
+      a.preload = "auto"; a.src = src.url; a.playbackRate = rate; apply1();
+      a.addEventListener("loadedmetadata", function () { if (S) { try { a.currentTime = S; } catch (e) { /* 無視 */ } } });
+      a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
+      if (want) play();
+    }
+    function apply1() { a.volume = Math.max(0, Math.min(1, vol * (gnode ? 1 : norm))); }        // 大きい曲は、音量を下げてそろえる（Web Audio を使うときは、そちらで）
+    function play() {
+      want = true;
+      if (!ready) return;
+      var ctx = gnode ? audioCtx() : null;
+      if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* 無視 */ } }
+      a.play().then(function () { onBlocked(!!(ctx && ctx.state === "suspended")); }).catch(function () { if (!dead) onBlocked(true); });
+    }
+    if (known !== undefined) setup(known);
+    else measureLufs(src.url).then(function (v) { saveLufs(src.url, v); setup(v); });
     return {
       play: play,
-      setVolume: function (v) { a.volume = Math.max(0, Math.min(1, v)); },
+      setVolume: function (v) { vol = Math.max(0, Math.min(1, v)); apply1(); },
       setRate: function (r) { try { a.playbackRate = r; } catch (e) { /* 無視 */ } },
-      destroy: function () { dead = true; try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } }
+      destroy: function () { dead = true; try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ } }
     };
   }
 
@@ -171,6 +238,8 @@
       if (old && fade) ramp(cur, 0, 1, fade);
     },
     volume: function () { return master; },
+    lufs: function (url) { return measureLufs(url); },                                        // 確かめる用：その音声ファイルのラウドネス（LUFS）と、そろえる倍率
+    gainFor: function (lufs) { return gainFor(lufs); },
     // 再生の速さ（1＝ふつう。BAN/PICKで、制限時間が近いときは 1.5）。あとから流す音楽にも、同じ速さを使う
     setRate: function (r) { r = r > 0 ? r : 1; if (r === rate) return; rate = r; if (cur && cur.ctl.setRate) cur.ctl.setRate(rate); }
   };
