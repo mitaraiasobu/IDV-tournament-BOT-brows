@@ -1159,7 +1159,7 @@
     if (LO_T0 == null) LO_T0 = Date.now() / 1000;                                            // BOTが始まりの時刻を、まだ記録していないとき：このページで見え始めた時刻から
     var lim = S.loadout_limit || 90, t0 = S.loadout_since || LO_T0, rem = Math.ceil(t0 + lim - Date.now() / 1000);
     if (rem > 0 && !S.loadout_late) { lt.textContent = "⏱ 残り " + mmss(rem); lt.className = "lotimer" + (rem <= 20 ? " warn" : ""); }
-    else { lt.textContent = S.auto_pick ? "⏰ " + lim + "秒を過ぎたので、選ばずに進みます。" : "⏰ " + lim + "秒を過ぎました。試合がおくれてしまうので、急いで選んでください🙏（選び終えるまで、部屋に入る案内は出ません）"; lt.className = "lotimer lolate"; }
+    else { lt.textContent = "⏰ " + lim + "秒を過ぎたので、いったん閉じます。左の枠から、カウントダウンが10秒になるまで選べます。"; lt.className = "lotimer lolate"; }
   }
   function tick() {
     loTimer();
@@ -1658,7 +1658,7 @@
   }
   function costumeBox() {                                                                   // 左の枠：そのキャラをPICKした人にだけ、虹色で目立つように出す
     if (SIDE === "h" && S.loadout_pending) return null;                                      // ハンターは、人格・特質を選んでから（衣装は、そのあと）
-    var list = myCostumeCards();
+    var list = editClosed() ? [] : myCostumeCards();                                         // カウントダウン10秒を切ったら、もう選べない
     if (!list.length) {
       if (!S.costume_pending) return null;
       var wait = el("div", "cosbox wait"); wait.appendChild(el("div", "cosnote", "👗 ほかの選手が、衣装を選んでいます…")); return wait;
@@ -1680,7 +1680,13 @@
   }
   // ───── ハンターの人格（2つ）・特質（1つ）：衣装より先に、ハンターが必ず選ぶ（選ぶまで、次に進めない）。生配信でキャスターが紹介する ─────
   var TRAITS = ["リッスン", "異常", "興奮", "巡視者", "瞬間移動", "監視者", "神出鬼没", "移形"];                  // 特質（まだ画像が無いので、名前を四角の中に）
-  var LO = { p: null, t: null, edit: false, busy: false }, DEMO_LO = null;
+  var LO = { p: null, t: null, edit: false, busy: false, cs: {} }, DEMO_LO = null;
+  function editClosed() {                                                                // 人格・特質・衣装を、もう変えられないか：試合中、または、試合開始のカウントダウンが10秒を切った
+    if (!S || S.stage === "play") return true;
+    return !!(S.confirmed && S.start_at && S.start_at - Date.now() / 1000 <= 10);
+  }
+  function ownCostumes() { return ((OPENED.data && OPENED.data.cs) || []).filter(function (c) { return UID && String(c.o) === String(UID); }); }    // 自分が衣装を選ぶキャラ（選んだものも）
+  function costumeDraft(c) { return LO.cs[c.c] || LOCALC[c.c] || c.v || null; }                                                                  // 選んでいる衣装（決定する前のものを含む）
   function ownLoadout() {                                                                 // 自分の側（ハンター）の、いまの人格・特質（BOTが覚えているもの）
     var o = OPENED.data && OPENED.data.lo;
     if (o && o.t != null && (o.p || []).length <= 2) return { p: (o.p || []).slice(), t: o.t };          // 人格は0〜2個
@@ -1694,9 +1700,17 @@
     showLoNotice();                                                                       // 「あとで変えてもOK」は、押した瞬間に出す（BOTの返事を待たない。下の行は「送信中…」）
     if (window.BP_DEMO) { setTimeout(function () { DEMO_LO = { p: p, t: t }; S.loadout_pending = false; S.hunter_room_ready = true; LO.busy = false; LO.edit = false; LO.p = null; render(); loNoticeDone(true); }, 1200); return; }
     var ok = false, err = "";
+    var cosTodo = ownCostumes().filter(function (c) { return LO.cs[c.c] && LO.cs[c.c] !== c.v; });          // 人格・特質のあとに、衣装も送る（「決定する」1回で）
     sendAct("loadout", { p: p, t: t }).then(function (res) {
-      if (!(res && res.ok)) { err = "⚠ " + ((res && res.error) || "BOTからの返事がありません。"); SP_NOTE = { cls: "ng", text: err }; }
-      else { ok = true; LO.edit = false; LO.p = null; }
+      if (!(res && res.ok)) { err = "⚠ " + ((res && res.error) || "BOTからの返事がありません。"); SP_NOTE = { cls: "ng", text: err }; return; }
+      return cosTodo.reduce(function (pr, c) {
+        return pr.then(function () {
+          if (err) return;
+          LOCALC[c.c] = LO.cs[c.c];
+          return sendAct("costume", { c: c.c, v: LO.cs[c.c] }).then(function (r2) { if (!(r2 && r2.ok)) { delete LOCALC[c.c]; err = "⚠ " + ((r2 && r2.error) || "衣装を送れませんでした。"); SP_NOTE = { cls: "ng", text: err }; } });
+        });
+      }, Promise.resolve()).then(function () { if (!err) { ok = true; LO.edit = false; LO.p = null; LO.cs = {}; } });
+    }).then(function () {
       if (ok) loNoticeDone(true);                                                         // 届いたら、すぐ次の案内に変える（描き直しを待たない）
       return refresh();
     }).catch(function (e) { err = "⚠ " + (e.message || "つながりませんでした。"); SP_NOTE = { cls: "ng", text: err }; }).then(function () { LO.busy = false; render(); if (ok) loNoticeDone(true); else loNoticeDone(false, err); });
@@ -1728,8 +1742,15 @@
   function loadoutBox() {                                                                 // 左の枠（衣装より上）：ハンターには、選ぶまで目立つように。ほかの人には、待っていると知らせる
     if (!S || S.status !== "done" || S.stage === "play" || !MY) return null;
     if (SIDE !== "h" || !UID) return null;                                                   // ハンターの選手だけ（ハンター側の観戦のメンバーには、出さない）
-    var cur = ownLoadout(), editing = LO.edit || !cur;
-    if (!editing) {                                                                       // 選び終わった：まとめだけ（試合の前なら、選び直せる）
+    var cur = ownLoadout(), editing = !editClosed() && (LO.edit || (!cur && S.loadout_pending));      // 選ぶ画面は、最初の60秒（BOTが閉じるまで）と、自分で「選ぶ」「選び直す」を押したとき
+    if (!cur && !editing) {                                                               // 60秒で閉じた（まだ選んでいない）：左の枠から、カウントダウン10秒まで選べる
+      var nb = el("div", "lobox done");
+      nb.appendChild(el("div", "lotitle", "🎭 ハンターの人格・特質"));
+      nb.appendChild(el("div", "lonote", editClosed() ? "選ばずに試合を始めます。" : "まだ選んでいません。試合開始のカウントダウンが10秒になるまで、選べます。"));
+      if (!editClosed()) { var pk = el("button", "btn", "選ぶ"); pk.type = "button"; pk.style.marginTop = "8px"; pk.addEventListener("click", function () { LO.edit = true; LO.p = null; render(); }); nb.appendChild(pk); }
+      return nb;
+    }
+    if (!editing) {                                                                       // 選び終わった：まとめだけ（カウントダウン10秒までなら、選び直せる）
       var dn = el("div", "lobox done");
       dn.appendChild(el("div", "lotitle", "🎭 ハンターの人格・特質"));
       var sm = el("div", "loicons");
@@ -1737,9 +1758,11 @@
       if (!cur.p.length) sm.appendChild(el("div", "trait", "人格なし"));                    // 人格を選ばなかった
       sm.appendChild(el("div", "trait", TRAITS[cur.t]));
       dn.appendChild(sm);
-      var ch = el("button", "btn", "選び直す"); ch.type = "button"; ch.style.marginTop = "8px";
-      ch.addEventListener("click", function () { LO.edit = true; LO.p = null; render(); });
-      dn.appendChild(ch);
+      if (!editClosed()) {
+        var ch = el("button", "btn", "選び直す"); ch.type = "button"; ch.style.marginTop = "8px";
+        ch.addEventListener("click", function () { LO.edit = true; LO.p = null; render(); });
+        dn.appendChild(ch);
+      }
       return dn;
     }
     var d = loDraft(), box = el("div", "lobox lochoose");                                   // 選ぶ間は、画面全体に出す（ensurePickCol が #lofull に入れる）
@@ -1770,28 +1793,28 @@
       tr.appendChild(b);
     });
     box.appendChild(tr);
-    var ownCs = ((OPENED.data && OPENED.data.cs) || []).filter(function (c) { return UID && String(c.o) === String(UID); });
-    ownCs.forEach(function (c) {                                                            // 衣装も、ここで選べる（押すと、すぐ送る。人格・特質の「決定する」とは別）
-      var ch = CH[c.c], now = LOCALC[c.c] || c.v;
-      box.appendChild(el("div", "lolab", "👗 衣装（" + (ch ? ch.n : "") + "）" + (now ? "　✅ 選びました" : "")));
+    var ownCs = ownCostumes();
+    ownCs.forEach(function (c) {                                                            // 衣装も、ここで選ぶ（人格・特質といっしょに、「決定する」で送る。同じ時間の中で）
+      var ch = CH[c.c], now = costumeDraft(c);
+      box.appendChild(el("div", "lolab", "👗 使用する衣装（" + (ch ? ch.n : "") + "・1つ）"));
       var row = el("div", "lotraits");
       c.opts.forEach(function (o) {
         var b = el("button", now === o[0] ? "on" : "", o[1]); b.type = "button";
-        b.addEventListener("click", function () { if (now !== o[0]) pickCostume(c, o); });
+        b.addEventListener("click", function () { LO.cs[c.c] = o[0]; render(); });
         row.appendChild(b);
       });
       box.appendChild(row);
     });
     var ok = el("button", "btn go", LO.busy ? "送信中…" : "決定する"); ok.type = "button"; ok.style.marginTop = "10px";
-    ok.disabled = d.p.length > 2 || d.t == null || LO.busy;
+    ok.disabled = d.p.length > 2 || d.t == null || LO.busy || ownCs.some(function (c) { return !costumeDraft(c); });     // 衣装（あるとき）も選んでから
     ok.addEventListener("click", saveLoadout);
     box.appendChild(ok);
     if (LO.busy) box.appendChild(el("div", "losending", "⏳ 送信中です。少しお待ちください…"));
-    if (cur) { var cn = el("button", "btn", "やめる"); cn.type = "button"; cn.style.cssText = "margin:10px 0 0 8px"; cn.addEventListener("click", function () { LO.edit = false; LO.p = null; render(); }); box.appendChild(cn); }
+    if (cur || !S.loadout_pending) { var cn = el("button", "btn", "やめる"); cn.type = "button"; cn.style.cssText = "margin:10px 0 0 8px"; cn.addEventListener("click", function () { LO.edit = false; LO.p = null; render(); }); box.appendChild(cn); }
     return outer;
   }
   function ensurePickCol() {                                                              // 左の「PICK」の枠：説明の枠の外に置いて、説明が更新されても、描き直さない（チカチカしない）。PICKの中身が変わったときだけ、作り直す
-    var sig = JSON.stringify([S.steps.map(function (s) { return s.ids || null; }), myHunterPick(), ownPers(), MY, !!UID, myCostumeCards().map(function (c) { return c.c; }), !!S.costume_pending, !!S.loadout_pending, !!S.loadout_late, ownLoadout(), LO.edit, LO.p, LO.t, LO.busy]);
+    var sig = JSON.stringify([S.steps.map(function (s) { return s.ids || null; }), myHunterPick(), ownPers(), MY, !!UID, myCostumeCards().map(function (c) { return c.c; }), !!S.costume_pending, !!S.loadout_pending, !!S.loadout_late, ownLoadout(), LO.edit, LO.p, LO.t, LO.busy, LO.cs, editClosed()]);
     var pc = $("sppick");
     if (pc && pc.getAttribute("data-sig") === sig) return pc;
     var top = pc ? pc.scrollTop : 0; if (pc) pc.remove();

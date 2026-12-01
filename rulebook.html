@@ -101,7 +101,7 @@
   .bpw .rw { padding: 8px 0; border-top: 1px dashed var(--line); } .bpw .card > .rw:first-of-type { border-top: none; }
   .bpw .lb { display: inline-block; font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); margin-bottom: 6px; }
   .bpw .lb.ban { color: #ff7a7a; border-color: #ff7a7a; } .bpw .lb.allow { color: #6fe0a0; border-color: #6fe0a0; } .bpw .lb.req { color: #ffd54a; border-color: #ffd54a; } .bpw .lb.combo { color: #ff9f5a; border-color: #ff9f5a; }
-  .bpw .tx { line-height: 1.7; overflow-wrap: anywhere; } .bpw .chg { text-decoration: underline 2px #ff6b6b; text-underline-offset: 4px; }
+  .bpw .tx { line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; } .kvt { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; white-space: normal; } .kvt .k, .kvt .v { padding: .2em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); } .kvt .k { font-weight: 800; white-space: nowrap; } .kvt .k:nth-last-child(2), .kvt .v:last-child { border-bottom: 0; } .bpw .chg { text-decoration: underline 2px #ff6b6b; text-underline-offset: 4px; }
   .bpw .bangrid { display: grid; grid-template-columns: max-content repeat(3, max-content); gap: 6px 22px; align-items: baseline; padding: 6px 0 10px; }
   .bpw .bangrid .bl { font-size: 13px; font-weight: 800; color: var(--sub); }
   .bpw .bangrid .bc { white-space: nowrap; } .bpw .bangrid .bc .k { font-size: 13px; } .bpw .bangrid .bc b { display: inline-block; min-width: 1.4em; text-align: right; font-size: 20px; margin: 0 2px 0 6px; } .bpw .bangrid .bc .u { font-size: 12px; font-weight: 800; color: #ff7a7a; }
@@ -292,6 +292,17 @@
   "use strict";
   var params = new URLSearchParams(location.search), key = params.get("t") || "";
   var D = null, TAB = 0, SIG = "", Q = "";
+  function kvFill(node, text) {                                                     // 行ごとに「見出し｜内容」の文は、2列の表にして左右をそろえる（例：先攻ハンター）
+    var ls = String(text || "").split("\n");
+    if (ls.length < 2 || !ls.every(function (l) { return l.indexOf("｜") > 0; })) { node.textContent = text || ""; return node; }
+    var t = document.createElement("div"); t.className = "kvt";
+    ls.forEach(function (l) {
+      var i = l.indexOf("｜"), k = document.createElement("div"), v = document.createElement("div");
+      k.className = "k"; k.textContent = l.slice(0, i); v.className = "v"; v.textContent = l.slice(i + 1);
+      t.appendChild(k); t.appendChild(v);
+    });
+    node.textContent = ""; node.appendChild(t); return node;
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -679,7 +690,7 @@
       }
       cgrp = null;
       var r = el("div", "rw"); r.appendChild(el("div", "lb", x.label || ""));
-      var tx = el("div", "tx" + (hot ? " chg" : "")); tx.textContent = x.text || ""; r.appendChild(tx); c.appendChild(r);
+      var tx = kvFill(el("div", "tx" + (hot ? " chg" : "")), x.text); r.appendChild(tx); c.appendChild(r);
     });
     return c;
   }

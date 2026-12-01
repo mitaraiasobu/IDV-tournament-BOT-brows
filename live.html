@@ -202,7 +202,11 @@
   .rv .sec { margin-bottom: .5em; }
   .rv .row { display: flex; gap: .8em; align-items: baseline; padding: .25em 0; line-height: 1.45; }
   .rv .row .lb { flex: none; min-width: 6.5em; font-weight: 800; color: var(--accent); }
-  .rv .row .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .rv .row .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .kvt { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; white-space: normal; }
+  .kvt .k, .kvt .v { padding: .2em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+  .kvt .k { font-weight: 800; white-space: nowrap; }
+  .kvt .k:nth-last-child(2), .kvt .v:last-child { border-bottom: 0; }
   @media (max-width: 900px) {                                                       /* スマホ：見出しの下の行に、中身（横に並べると、中身が細く折れてしまう） */
     .rv .row { display: block; padding: .4em 0; line-height: 1.5; }
     .rv .row .lb { display: block; min-width: 0; margin-bottom: .1em; }
@@ -1840,6 +1844,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var screenEl = document.getElementById("screen");
   var mediaBox = document.getElementById("media");
 
+  function kvFill(node, text) {                                                     // 行ごとに「見出し｜内容」の文は、2列の表にして左右をそろえる（例：先攻ハンター）
+    var ls = String(text || "").split("\n");
+    if (ls.length < 2 || !ls.every(function (l) { return l.indexOf("｜") > 0; })) { node.textContent = text || ""; return node; }
+    var t = document.createElement("div"); t.className = "kvt";
+    ls.forEach(function (l) {
+      var i = l.indexOf("｜"), k = document.createElement("div"), v = document.createElement("div");
+      k.className = "k"; k.textContent = l.slice(0, i); v.className = "v"; v.textContent = l.slice(i + 1);
+      t.appendChild(k); t.appendChild(v);
+    });
+    node.textContent = ""; node.appendChild(t); return node;
+  }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -2480,7 +2495,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       list.forEach(function (x) {
         var row = el("div", "row");
         row.appendChild(el("span", "lb", x.label || ""));
-        var tx = el("span", "tx" + (hot ? " chg" : ""), x.text || "");
+        var tx = kvFill(el("span", "tx" + (hot ? " chg" : "")), x.text);
         if (hot) tx.title = "最近、変更されました";
         row.appendChild(tx);
         d.appendChild(row);

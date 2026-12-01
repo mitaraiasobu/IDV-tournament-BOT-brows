@@ -157,7 +157,7 @@
   .pzi .it > div:last-child { min-width:0; flex:1; }
   .pzi .gift .nb { white-space:nowrap; }
   .pzi .face { width:96px; height:96px; }
-  .rw .tx { font-size:32px; line-height:1.5; }
+  .rw .tx { font-size:32px; line-height:1.5; white-space:pre-line; } .kvt { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; white-space: normal; } .kvt .k, .kvt .v { padding: .2em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); } .kvt .k { font-weight: 800; white-space: nowrap; } .kvt .k:nth-last-child(2), .kvt .v:last-child { border-bottom: 0; }
   .bgrid { display:flex; gap:14px; flex-wrap:wrap; }
   .bc { font-size:30px; padding:2px 18px; border:2px solid var(--gold); background:rgba(20,10,40,.85); white-space:nowrap; }
   .bc b { font-family:var(--fa); font-weight:400; font-size:44px; color:#fff; margin:0 6px; text-shadow:0 0 12px var(--accent); }
@@ -371,6 +371,11 @@
   var D = null, els = [], plan = [], timers = [], t0 = 0, TOTAL = 1, cur = -1, auto = false, ended = false, speed = 1, mpInit = false, ONCE = /[#&?]once/.test(location.href), AUTO0 = ONCE || /[#&?]auto/.test(location.href);   // 初めは手動（右キー：次へ／左キー：戻る／上キー：自動進行／下キー：停止）。URL に #auto で、初めから自動進行
   var key = ((/[?&]t=([A-Za-z0-9]+)/.exec(location.search) || [])[1] || "");
 
+  function kvHtml(text) {                                                          // 行ごとに「見出し｜内容」の文は、2列の表にして左右をそろえる（例：先攻ハンター）
+    var ls = String(text || "").split("\n");
+    if (ls.length < 2 || !ls.every(function (l) { return l.indexOf("｜") > 0; })) return esc(text);
+    return '<div class="kvt">' + ls.map(function (l) { var i = l.indexOf("｜"); return '<div class="k">' + esc(l.slice(0, i)) + '</div><div class="v">' + esc(l.slice(i + 1)) + "</div>"; }).join("") + "</div>";
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>'); }                       // **強調** だけ
   function pd(s) { var m = /(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s || ""); if (!m) return null;
@@ -489,7 +494,7 @@
       if (bans) return '<div class="rw"><div class="lb">' + esc(x.label) + '</div><div class="bgrid">' + ["サバイバー", "ハンター", "マップ"].filter(function (k) { return bans[k] != null; })
         .map(function (k) { return '<span class="bc">' + k + "<b>" + bans[k] + "</b>BAN</span>"; }).join("") + "</div></div>";
       var body = kind ? charRow(x.label, x.text || "", g) : null;
-      return '<div class="rw"><div class="lb ' + kind + '">' + esc(x.label) + "</div>" + (body || '<div class="tx">' + esc(x.text) + "</div>") + "</div>";
+      return '<div class="rw"><div class="lb ' + kind + '">' + esc(x.label) + "</div>" + (body || '<div class="tx">' + kvHtml(x.text) + "</div>") + "</div>";
     }).join("");
   }
 
