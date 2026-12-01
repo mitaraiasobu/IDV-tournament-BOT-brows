@@ -679,7 +679,10 @@
   .loicons .trait { padding: 10px 12px; border-radius: 8px; border: 2px solid #4b8f66; background: #3a2a0c; color: #ffd24a; font-weight: 900; font-size: 15px; }
   /* ハンターが人格・特質を選ぶ間は、画面全体に出す（ほかの案内は出さない） */
   #lofull { position: fixed; inset: 0; z-index: 9000; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 20px 12px; background: rgba(4, 6, 16, .96); }
-  #lofull .lobox { width: min(720px, 100%); margin: auto 0; padding: 20px 20px 22px; }
+  #lofull .lobox { width: min(1080px, 100%); margin: auto 0; padding: 20px 20px 22px; }
+  #lofull .locols { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 20px; align-items: start; }     /* 左：BAN/PICKの結果（小）／右：人格・特質（大） */
+  #lofull .locols > .lopicks { margin: 0; position: sticky; top: 0; }
+  @media (max-width: 760px) { #lofull .locols { grid-template-columns: 1fr; } #lofull .locols > .lopicks { position: static; } }
   #lofull .lopicks { margin: 10px 0 4px; } #lofull .lopicks .picks .tag { zoom: .7; } #lofull .lopicks .picks .hint { display: none; }
   #lofull .lotitle { font-size: 24px; text-align: center; } #lofull .lonote { font-size: 15px; }
   #lofull .lolab { font-size: 16px; margin-top: 14px; }
@@ -1741,7 +1744,9 @@
     }
     var d = loDraft(), box = el("div", "lobox lochoose");                                   // 選ぶ間は、画面全体に出す（ensurePickCol が #lofull に入れる）
     box.appendChild(el("div", "lotitle", "🎭 人格（2つまで）と特質（1つ）を選んでください！"));
-    var lpk = el("div", "lopicks"); lpk.appendChild(picksBlock(false, true)); box.appendChild(lpk);     // マップと、両陣営のPICK（人格・特質を決める参考に）
+    var cols = el("div", "locols"), lpk = el("div", "lopicks"), main = el("div", "lomain");
+    lpk.appendChild(picksBlock(false, true)); cols.appendChild(lpk); cols.appendChild(main); box.appendChild(cols);     // 左：マップと、両陣営のPICK（人格・特質を決める参考に）／右：選ぶところ
+    var outer = box; box = main;
     var lt = el("div", "lotimer"); lt.id = "lotimer"; box.appendChild(lt); loTimer();          // 90秒の残り（過ぎたら、警告だけ。終わりにはしない）
     box.appendChild(el("div", "lonote", "生配信でキャスターが紹介します。ただし試合の前に変えても大丈夫です！ここで決定したものが絶対ではないため、最善の人格・特質で試合開始してください！"));
     box.appendChild(el("div", "lolab", "人格（2つまで・選ばなくてもOK）　" + d.p.length + "/2"));
@@ -1765,13 +1770,25 @@
       tr.appendChild(b);
     });
     box.appendChild(tr);
+    var ownCs = ((OPENED.data && OPENED.data.cs) || []).filter(function (c) { return UID && String(c.o) === String(UID); });
+    ownCs.forEach(function (c) {                                                            // 衣装も、ここで選べる（押すと、すぐ送る。人格・特質の「決定する」とは別）
+      var ch = CH[c.c], now = LOCALC[c.c] || c.v;
+      box.appendChild(el("div", "lolab", "👗 衣装（" + (ch ? ch.n : "") + "）" + (now ? "　✅ 選びました" : "")));
+      var row = el("div", "lotraits");
+      c.opts.forEach(function (o) {
+        var b = el("button", now === o[0] ? "on" : "", o[1]); b.type = "button";
+        b.addEventListener("click", function () { if (now !== o[0]) pickCostume(c, o); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
     var ok = el("button", "btn go", LO.busy ? "送信中…" : "決定する"); ok.type = "button"; ok.style.marginTop = "10px";
     ok.disabled = d.p.length > 2 || d.t == null || LO.busy;
     ok.addEventListener("click", saveLoadout);
     box.appendChild(ok);
     if (LO.busy) box.appendChild(el("div", "losending", "⏳ 送信中です。少しお待ちください…"));
     if (cur) { var cn = el("button", "btn", "やめる"); cn.type = "button"; cn.style.cssText = "margin:10px 0 0 8px"; cn.addEventListener("click", function () { LO.edit = false; LO.p = null; render(); }); box.appendChild(cn); }
-    return box;
+    return outer;
   }
   function ensurePickCol() {                                                              // 左の「PICK」の枠：説明の枠の外に置いて、説明が更新されても、描き直さない（チカチカしない）。PICKの中身が変わったときだけ、作り直す
     var sig = JSON.stringify([S.steps.map(function (s) { return s.ids || null; }), myHunterPick(), ownPers(), MY, !!UID, myCostumeCards().map(function (c) { return c.c; }), !!S.costume_pending, !!S.loadout_pending, !!S.loadout_late, ownLoadout(), LO.edit, LO.p, LO.t, LO.busy]);
@@ -1937,7 +1954,7 @@
       holdNote(card);
       if (S.expo) card.appendChild(el("div", "sub2", "※今回は体験会なので、試合を省く場合は何も送らずに進めます。"));
       if (S.loadout_pending) card.appendChild(el("div", "warn", "🎭 ハンターの人格と特質が、まだ選ばれていません。ハンターの選手が、左の枠で選んでください。"));
-      if (S.costume_pending) card.appendChild(el("div", "warn", "👗 使用する衣装が、まだ選ばれていません。先に、Discordの「📸 送信した」ボタンから衣装を選んでください。"));
+      if (S.costume_pending) card.appendChild(el("div", "warn", (myCostumeCards().length ? "👗 使用する衣装が、まだ選ばれていません。先に、左の枠で衣装を選んでください。" : "👗 ほかの選手が、衣装を選んでいます。選び終わるまで、少しお待ちください。")));
       if (can && (!S.opener || HOST)) {
         var inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none"; inp.id = "shotfile";
         var pick = el("button", "btn", SHOT_IMG ? "📷 選び直す" : "📷 スクショを選ぶ"); pick.type = "button";
@@ -2233,7 +2250,7 @@
           cs.appendChild(el("div", "selcount", "出場する選手：" + (picks.length + 1) + "/" + need + "人（あなたを入れて）"));
           addTiles(tiles, SPL, function (p) {
             if (p.bench) return selTile(p, { dim: true });
-            if (p.k === sd.rep) return selTile(p, { on: true, badge: "BANPICK担当者", me: true });
+            if (p.k === sd.rep) return selTile(p, { on: true, badge: "BP担当者", me: true });
             var on = picks.indexOf(p.k) >= 0;
             return selTile(p, { on: on, badge: on ? "✔" : "", dim: false,
               click: !BUSY ? function () { var i = picks.indexOf(p.k); if (i >= 0) picks.splice(i, 1); else if (picks.length < need - 1) picks.push(p.k); else { picks.shift(); picks.push(p.k); } SELP.picks = picks; render(); } : null });
@@ -2243,13 +2260,13 @@
         } else {
           cs.appendChild(el("div", "selhint selbig", "BANPICK担当者の「" + nameOf(sd.rep) + "」さんが、出場する選手を選んでいます。"));
           cs.appendChild(el("div", "selhint selmid", "選ばれるまで、お待ちください。"));
-          addTiles(tiles, SPL, function (p) { return selTile(p, { on: p.k === sd.rep, badge: p.k === sd.rep ? "BANPICK担当者" : "", me: p.k === me, dim: p.k !== sd.rep }); });
+          addTiles(tiles, SPL, function (p) { return selTile(p, { on: p.k === sd.rep, badge: p.k === sd.rep ? "BP担当者" : "", me: p.k === me, dim: p.k !== sd.rep }); });
         }
         if (me) extraBtn = ["↩ BANPICK担当者を選び直す", function () { SELP = {}; selAct("sel_reset", null, function () { var s2 = OPENED.data && OPENED.data.sel; return !!(s2 && !s2.rep); }); }];
       } else {                                                                                // ③ 決まった
         cs.appendChild(el("div", "selhint", "出場する選手が決まりました。ハンター側の選択を待っています。"));
         SPL.filter(function (p) { return roster.indexOf(p.k) >= 0; }).forEach(function (p) {
-          tiles.appendChild(selTile(p, { on: true, badge: p.k === sd.rep ? "BANPICK担当者" : "✔", me: p.k === me }));
+          tiles.appendChild(selTile(p, { on: true, badge: p.k === sd.rep ? "BP担当者" : "✔", me: p.k === me }));
         });
         if (!inRoster) cs.appendChild(el("div", "selspec", "👀 観戦モード（出場しない人は、見るだけです）"));
       }
