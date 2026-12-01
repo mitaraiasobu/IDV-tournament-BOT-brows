@@ -530,7 +530,8 @@
   @keyframes bp-hurry { 50% { outline-color: transparent; } }
   /* 追加の警告（100秒から）：背景が虹色に光る（押す操作のじゃまはしない） */
   /* 画面ぜんぶを、むらなく（色だけを回す） */
-  #rbov { display: none; position: absolute; inset: 0; z-index: 7000; pointer-events: none; opacity: .3;   /* #stage::after は、デザインの飾りが使うので、虹色は専用の枠で（画面いっぱい） */
+  #rbov { display: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;   /* 背景（文字・カードの後ろ。#stage の中の、いちばん下）。上に重ねると、文字の色まで変わるため */
+            /* #stage::after は、デザインの飾りが使うので、虹色は専用の枠で（画面いっぱい） */
           background: linear-gradient(120deg, #ff3b3b, #ffb03b, #fff23b, #3bff6a, #3bd5ff, #5a6bff, #c63bff, #ff3b9a);
           animation: bp-rb 2s linear infinite; will-change: filter; }
   html.rainbow #rbov { display: block; }
