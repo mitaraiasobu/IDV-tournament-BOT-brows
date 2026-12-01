@@ -716,7 +716,7 @@
     var steps = cur.steps || [];
     if (steps.length) {
       var sc = el("div", "card"), h = el("h3"); h.appendChild(el("span", "", "🔁")); h.appendChild(el("span", "", "BAN/PICKの手順")); sc.appendChild(h);
-      sc.appendChild(el("div", "steplim", "⏱ 1つの項目につき90秒の制限時間があります。"));        // 制限時間（BOTの決まり：core/input_nudge.py）
+      sc.appendChild(el("div", "steplim", "⏱ 1つの項目につき120秒の制限時間があります。" + (r.auto_pick ? "制限時間を超えるとランダムに選ばれます。" : "")));        // 制限時間（BOTの決まり：core/bp_timeout.py）
       var ol = el("ol", "steps"); steps.forEach(function (t) { ol.appendChild(el("li", /^ハンター/.test(t) ? "h" : /^サバイバー/.test(t) ? "s" : "", t)); }); sc.appendChild(ol); box.appendChild(sc);
     }
     bpNav();

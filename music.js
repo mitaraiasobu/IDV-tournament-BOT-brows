@@ -6,20 +6,21 @@
    ブラウザは、人が何も操作していないページで、音を鳴らすのを止めることがある。そのときは、画面を1回タップ（クリック）すると、鳴りはじめる。 */
 (function () {
   var cfg = { ui: false, volume: 1 };
-  var master = 1, cur = null, bar = null, hint = null, gestureBound = false, started = false;
+  var master = 1, cur = null, bar = null, hint = null, gestureBound = false, started = false, rate = 1;
 
   function key(src) { return src ? (src.kind || "") + "|" + (src.id || src.url || "") + "|" + (parseInt(src.start, 10) || 0) + "|" + (src.loop === "zero" ? "z" : "") : ""; }
 
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
-    a.preload = "auto"; a.src = src.url; a.volume = master;
+    a.preload = "auto"; a.src = src.url; a.volume = master; a.playbackRate = rate;
     a.addEventListener("loadedmetadata", function () { if (S) { try { a.currentTime = S; } catch (e) { /* 無視 */ } } });
     a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
     function play() { a.play().then(function () { onBlocked(false); }).catch(function () { if (!dead) onBlocked(true); }); }
     return {
       play: play,
       setVolume: function (v) { a.volume = Math.max(0, Math.min(1, v)); },
+      setRate: function (r) { try { a.playbackRate = r; } catch (e) { /* 無視 */ } },
       destroy: function () { dead = true; try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } }
     };
   }
@@ -55,7 +56,7 @@
         videoId: src.id, width: "220", height: "140",
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, start: S, origin: location.origin },
         events: {
-          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * 100)); } catch (x) { /* 無視 */ } if (want) tryPlay(); },
+          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); },
           onAutoplayBlocked: function () { if (!dead) onBlocked(true); },
           onStateChange: function (e) {
             if (dead) return;
@@ -75,6 +76,7 @@
     return {
       play: function () { want = true; if (ready) tryPlay(); },
       setVolume: function (v) { try { if (player && ready) player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * 100)); } catch (e) { /* 無視 */ } },
+      setRate: function (r) { try { if (player && ready) player.setPlaybackRate(r); } catch (e) { /* 無視 */ } },
       destroy: function () { dead = true; clearTimeout(check); try { if (player) player.destroy(); } catch (e) { /* 無視 */ } box.remove(); }
     };
   }
@@ -168,6 +170,8 @@
       ctl.play();
       if (old && fade) ramp(cur, 0, 1, fade);
     },
-    volume: function () { return master; }
+    volume: function () { return master; },
+    // 再生の速さ（1＝ふつう。BAN/PICKで、制限時間が近いときは 1.5）。あとから流す音楽にも、同じ速さを使う
+    setRate: function (r) { r = r > 0 ? r : 1; if (r === rate) return; rate = r; if (cur && cur.ctl.setRate) cur.ctl.setRate(rate); }
   };
 })();
