@@ -486,6 +486,10 @@
   .pmpbtn.on { border-color: #ffb03b; background: #3a2a0c; color: #ffd24a; box-shadow: 0 0 12px rgba(255, 176, 59, .7); }
   .pmsel { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 8px 0; font-size: 16px; } .pmsel select { font: inherit; font-size: 16px; padding: 6px 10px; border-radius: 8px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); min-width: 170px; }
   .hrn { margin: 8px 0 12px; }
+  .hrn.hroom div { font-size: 24px; font-weight: 800; line-height: 1.6; color: var(--text); }               /* 入る部屋の案内：3行とも同じ大きさ・ふつうの色 */
+  .hcau { margin: 12px 0; padding: 10px 16px; border: 2px solid #ff5a6b; border-radius: 12px; background: rgba(255, 60, 80, .12); text-align: left; }
+  .hcau .hcaut { font-size: 22px; font-weight: 900; color: #ffd0d6; text-align: center; margin-bottom: 6px; }
+  .hcau .hcaui { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.6; padding-left: 2.2em; text-indent: -2.2em; margin: 4px 0; }
   .selcol .selhint.selbig { font-size: 44px; font-weight: 800; line-height: 1.4; color: var(--text); margin: 6px 0 20px; text-align: center; }
   html.rot .selcol .selhint.selbig { font-size: 32px; }
   .selcol .selhint.selmid { font-size: 22px; font-weight: 700; color: var(--text); margin: 0 0 12px; text-align: center; }
@@ -1615,10 +1619,19 @@
   function hunterRoomNote(card) {                                                           // ハンター側：入る部屋の名前（部屋を開くのは、サバイバー）。人格・特質・衣装を選び終えてから
     if (hunterWaitNote(card)) return;
     if (!(MY === "h" && S.room_name)) return;
-    var box = el("div", "hrn");
-    box.appendChild(el("div", "sub2", "サバイバーがゲーム内で公開募集を開いているので、"));
-    box.appendChild(el("div", "big", "「" + S.room_name + "」"));
-    box.appendChild(el("div", "sub2", "という名前の部屋にお入りください。"));
+    var box = el("div", "hrn hroom");                                                       // 3行とも、同じ大きさ・ふつうの色
+    box.appendChild(el("div", "", "サバイバーがゲーム内で公開募集を開いているので、"));
+    box.appendChild(el("div", "", "「" + S.room_name + "」"));
+    box.appendChild(el("div", "", "という名前の部屋にお入りください。"));
+    card.appendChild(box);
+  }
+  function hunterCautions(card) {                                                           // ハンター側の注意：1つの枠に、番号つきで（録画の保存は、大会設定でオンのときだけ）
+    var tip = gameBpTip(), items = ["カウントダウンが00:00になるまで、試合を始めないでください。"];
+    if (S && S.record_text) items.push(String(S.record_text));
+    items.push("ゲーム内では、キャラを選んだら必ず確定ボタンを押してください。" + tip.post);
+    var box = el("div", "hcau");
+    box.appendChild(el("div", "hcaut", "⚠注意⚠"));
+    items.forEach(function (t, i) { box.appendChild(el("div", "hcaui", "１２３４５６７８９".charAt(i) + "．" + t)); });
     card.appendChild(box);
   }
   function pmSelect(label, opts, cur, onChange) {
@@ -1948,11 +1961,10 @@
     var ov = el("div", "ask sp split"), card = el("div", "card");
     ov.id = "sp";
     if (stg === "shot" && hunterChoosing()) return;                                         // ハンターが人格・特質を選んでいる間：画面全体の選ぶ枠だけ（ほかの案内は出さない）
-    card.appendChild(el("div", "big", stg === "shot" ? (MY === "h" ? (S.hunter_room_ready === false ? "⏳ サバイバーが、部屋を開いています" : "🚪 カスタム戦に入ってください") : "🚪 試合モードを開いてください") : !S.confirmed ? "⏳ 確認待ち" : ""));          // 「BANPICK完了」は、この前（最後の名札のあと）に、もう出している
+    card.appendChild(el("div", "big", stg === "shot" ? (MY === "h" ? (S.hunter_room_ready === false ? "⏳ サバイバーが、部屋を開いています" : "") : "🚪 試合モードを開いてください") : !S.confirmed ? "⏳ 確認待ち" : ""));          // 「BANPICK完了」は、この前（最後の名札のあと）に、もう出している
     var can = !!(SIDE || VIEW) && !!UID;                                                 // 個人用のURLで開いている人
     if (stg === "shot" && MY === "h") {                                                       // ハンター側：部屋を開くのは、サバイバー。入る部屋の名前を、大きく教える
-      hunterRoomNote(card); holdNote(card); recordNote(card);
-      var tipBox = el("div", "sub2 bptip"); tipInto(tipBox, gameBpTip()); card.appendChild(tipBox);       // 体験会のハンター側も、同じタイミングで
+      hunterRoomNote(card); hunterCautions(card);                                          // 部屋の案内 → ⚠注意⚠（番号つきで、まとめて）
       if (S.hunter_room_ready === false) card.appendChild(el("div", "sub2", "サバイバーの準備が終わるまで、少しお待ちください。"));
       if (S.dummy_shot_at && S.hunter_room_ready !== false) { var dsn = el("div", "big", ""); dsn.id = "dshot"; card.appendChild(dsn); tick(); }   // ダミーのサバイバー：カウントダウン
     } else if (stg === "shot") {
