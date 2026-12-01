@@ -1592,8 +1592,10 @@
   function tipInto(node, x) { node.appendChild(document.createTextNode(x.pre)); node.appendChild(el("strong", "", x.em)); node.appendChild(document.createTextNode(x.post)); }
   function hunterWaitNote(card) {                                                           // ハンター側：人格・特質（と衣装）を選び終えるまで、部屋に入る案内は出さない（混乱しないように）
     if (MY !== "h" || S.hunter_room_ready !== false) return false;
-    var box = el("div", "hrn"); box.appendChild(el("div", "big", "🎭 先に、左の枠で選んでください"));
-    box.appendChild(el("div", "sub2", S.loadout_pending ? "人格（2つまで）と特質（1つ）を決めると、次に進みます。（衣装がある場合は、そのあとに衣装も選びます）" : "使用する衣装を選ぶと、部屋に入る案内が出ます。"));
+    var other = !S.loadout_pending && !myCostumeCards().length;                             // 衣装を選ぶのが、この画面の人ではない（ダミーの代わりに、チームのほかの人が選ぶときなど）
+    var box = el("div", "hrn"); box.appendChild(el("div", "big", other ? "👗 ほかの選手が、衣装を選んでいます" : "🎭 先に、左の枠で選んでください"));
+    box.appendChild(el("div", "sub2", S.loadout_pending ? "人格（2つまで）と特質（1つ）を決めると、次に進みます。（衣装がある場合は、そのあとに衣装も選びます）"
+      : other ? "衣装が選ばれると、部屋に入る案内が出ます。少しお待ちください。" : "使用する衣装を選ぶと、部屋に入る案内が出ます。"));
     box.appendChild(el("div", "sub2", "全部選び終わるまで、部屋には入らないでください。"));
     card.appendChild(box);
     return true;
