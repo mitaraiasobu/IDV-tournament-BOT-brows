@@ -3991,7 +3991,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var cnt = sc.querySelector(".iv-count");
       if (cnt) cnt.textContent = fmtCount(left);
       var tbox = sc.querySelector(".iv-timer");
-      if (tbox && ph.kind === "split") { tbox.style.display = (iv.no_schedule && !iv.confirmed) ? "none" : ""; var who = tbox.querySelector(".iv-who"); if (who) who.textContent = iv.confirmed ? "試合開始まで" : "試合予定時刻まで"; }          // 後半戦など、予定の時刻が無いときは、確認が済むまで、カウントダウンを出さない
+      if (tbox && ph.kind === "split" && iv.wait_ready) {                                             // 準備ができたらすぐ次に進む：選手の準備が、まだ。時間は出さずに、「選手準備中...」
+        tbox.style.display = ""; if (cnt) cnt.textContent = ""; var who0 = tbox.querySelector(".iv-who"); if (who0) who0.textContent = "選手準備中...";
+      } else if (tbox && ph.kind === "split") { tbox.style.display = (iv.no_schedule && !iv.confirmed) ? "none" : ""; var who = tbox.querySelector(".iv-who"); if (who) who.textContent = iv.confirmed ? "試合開始まで" : "試合予定時刻まで"; }          // 後半戦など、予定の時刻が無いときは、確認が済むまで、カウントダウンを出さない
       var cd = ph.kind === "split" && iv.confirmed ? sc.querySelector(".in-cd") : null;        // 大きなカウントダウンは、モデレーターの確認のあとだけ（選手側の10秒カウントダウンと同じ時刻）
       if (cd) {                                                           // BAN/PICKの表示が始まる10秒前から：10・9・…・1
         var n = Math.ceil(left);
