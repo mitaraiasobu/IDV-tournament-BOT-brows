@@ -1302,7 +1302,7 @@
     rounds.forEach(function (r) {
       var col = el("div", "cs-rd"); col.appendChild(el("h3", "", r.name || "ラウンド"));
       r.list.forEach(function (m) {
-        var nn = cnt(m), card = el("div", "cs-m" + (BAD[m.id] ? " cs-bad" : (!m.x && nn !== null && nn !== 2 ? " cs-not2" : ""))); card.appendChild(el("div", "cs-mh", m.x ? m.x + csXTime(m.t) : csMatchTitle(m)));
+        var nn = cnt(m), card = el("div", "cs-m" + (BAD[m.id] ? " cs-bad" : (!m.x && nn !== null && nn !== 2 ? " cs-not2" : ""))); card.appendChild(el("div", "cs-mh", m.h || (m.x ? m.x + csXTime(m.t) : csMatchTitle(m))));
         if (BAD[m.id]) card.appendChild(el("div", "cs-berr", "セットごとの担当者がいる場合は、その試合ではキャスターをセットごとに割り当ててください。"));
         var tm = arr(m.tm);
         if (!m.x) { card.appendChild(el("div", "cs-t", tm[0] || "（未定）")); card.appendChild(el("div", "cs-vs", "vs")); card.appendChild(el("div", "cs-t", tm[1] || "（未定）")); }
