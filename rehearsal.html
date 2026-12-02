@@ -96,7 +96,7 @@
   function expand(plan) {
     var win = frame.contentWindow, rh = win && win.__rh, out = [];
     (plan.scenes || []).forEach(function (sc) {
-      var segs = rh ? rh.segments(sc.data) : [];
+      var segs = rh ? rh.segments(sc.data, sc.at) : [];
       if (!segs.length) { out.push({ group: sc.group, label: sc.label, data: sc.data, t: sc.at, dur: null, hold: sc.hold, plan: sc.plan_at }); return; }
       var t0 = segs[0].at;
       segs.forEach(function (g) {
@@ -114,14 +114,17 @@
   function show(i) { seek(items[Math.max(0, Math.min(items.length - 1, i))].start, true); }
   function seek(p, redraw) {
     pos = Math.max(0, Math.min(total - 0.05, p));
+    stopped.forEach(function (a) { try { a.play(); } catch (e) { /* そのまま */ } });  // 停止中に動かしたとき：出そろってから、また止める
+    stopped = []; last = Date.now();
     apply(indexAt(pos), redraw);
   }
-  function apply(i, redraw) {                                                        // いまの位置の場面を出す。同じデータの続きは、描き直さない（配信の画面が、時計で進む）
+  var CLOCKED = { open: 1, intro: 1, play: 1 };                                      // 配信の画面が、自分で時計を見て切り替える場面
+  function apply(i, redraw) {                                                        // いまの位置の場面を出す。同じデータの続きは、描き直さない（配信の画面が、時計で進む。描き直すと、文字の登場がやり直しになる）
     var it = items[i], win = frame.contentWindow, local = pos - it.start;
     var run = it.dur ? Math.min(local, Math.max(0, it.dur - 0.05)) : local;
     try { win.__rhSet((it.t + 0.05 + run) * 1000); } catch (e) { return; }
     var changed = i !== cur;
-    if (redraw || cur < 0 || (changed && items[cur].data !== it.data)) {
+    if (redraw || cur < 0 || (changed && (items[cur].data !== it.data || !CLOCKED[it.data.state]))) {
       stopped = []; last = Date.now();                                                 // 停止中に動かしたときも、場面が出そろってから、止める
       win.__rh.render(it.data, true);
       try { win.dispatchEvent(new Event("resize")); } catch (e) { /* そのまま */ }       // 配信の画面の大きさ合わせを、やり直す
@@ -137,6 +140,7 @@
       var rows = $("list").querySelectorAll(".i");
       for (var k = 0; k < rows.length; k++) rows[k].classList.toggle("cur", k === i);
       var c = rows[i]; if (c && $("list").classList.contains("on")) c.scrollIntoView({ block: "nearest" });
+      setTimeout(music, 400);                                                        // 画面が切り替わってから、その場面の音楽にする
     }
     $("el").textContent = mmss(local);
     $("cl").innerHTML = it.plan != null ? "<i>本番では</i> " + clockText(it.plan + local) + " <i>ごろ</i>" : "";
@@ -172,9 +176,9 @@
     $("play").textContent = on ? "⏸ 一時停止" : "▶ 再生";
     music();
   }
-  function music() {                                                                 // 音楽：「入」で、再生している間だけ流す
+  function music() {                                                                 // 音楽：「入」で流す。一時停止の間は、その位置で止める
     var w = frame.contentWindow;
-    if (w && w.__rhMusic) w.__rhMusic(musicOn && playing);
+    if (w && w.__rhMusic) w.__rhMusic(musicOn, playing);
   }
   function setSpeed(v) { speed = Number(v) || 1; $("speed").value = String(speed); }
   function stepSpeed(d) { var o = $("speed").options, k = Math.max(0, Math.min(o.length - 1, $("speed").selectedIndex + d)); setSpeed(o[k].value); }
@@ -212,19 +216,29 @@
   $("next").addEventListener("click", function () { go(1); }); $("next2").addEventListener("click", function () { go(1); });
   $("lbtn").addEventListener("click", function () { $("list").classList.toggle("on"); });
   $("play").addEventListener("click", function () { setPlaying(!playing); });
-  $("back10").addEventListener("click", function () { seek(pos - 10, true); }); $("fwd10").addEventListener("click", function () { seek(pos + 10, true); });
+  function holdable(id, d) {                                                         // 10秒ボタン：長押しすると、10秒・20秒・30秒…と続けて進む
+    var b = $(id), wait = null, rpt = null;
+    function step() { seek(pos + d, false); }
+    function stop() { clearTimeout(wait); clearInterval(rpt); wait = rpt = null; }
+    b.addEventListener("pointerdown", function (e) { if (e.button) return; stop(); step(); wait = setTimeout(function () { rpt = setInterval(step, 200); }, 450); });
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(function (n) { b.addEventListener(n, stop); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function (e) { if (e.detail === 0) step(); });       // キーボードで押したとき
+    b.style.touchAction = "none"; b.style.userSelect = "none";
+  }
+  holdable("back10", -10); holdable("fwd10", 10);
   $("speed").addEventListener("change", function () { setSpeed(this.value); this.blur(); });
   $("music").addEventListener("click", function () { musicOn = !musicOn; this.textContent = "♪ 音楽：" + (musicOn ? "入" : "切"); this.classList.toggle("on", musicOn); music(); });
   $("seek").addEventListener("input", function () { dragging = true; seek(Number(this.value), false); });
-  $("seek").addEventListener("change", function () { dragging = false; seek(Number(this.value), true); last = Date.now(); this.blur(); music(); });
+  $("seek").addEventListener("change", function () { dragging = false; seek(Number(this.value), false); this.blur(); music(); });
   document.addEventListener("mousemove", function () { idleAt = Date.now(); });
   document.addEventListener("pointerdown", function () { idleAt = Date.now(); });
   document.addEventListener("keydown", function (e) {
     if (cur < 0) return;
     idleAt = Date.now();
     if (e.key === " ") setPlaying(!playing);
-    else if (e.key === "ArrowRight" && e.shiftKey) seek(pos + 10, true);
-    else if (e.key === "ArrowLeft" && e.shiftKey) seek(pos - 10, true);
+    else if (e.key === "ArrowRight" && e.shiftKey) seek(pos + 10, false);
+    else if (e.key === "ArrowLeft" && e.shiftKey) seek(pos - 10, false);
     else if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
     else if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
     else if (e.key === "ArrowUp") stepSpeed(1);

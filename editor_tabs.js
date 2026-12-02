@@ -975,11 +975,12 @@
       if (I.enabled) {
         if (I.champion) {
           var CH = K.state("iv_ch", { ids: (I.chosen || []).slice() });
-          ic.appendChild(el("div", "", "優勝チーム：" + I.champion)); ic.appendChild(pickList(el, I.players || [], CH.ids, I.chosen || []));
-          var cb2 = el("button", "primary", "🎤 優勝チームのインタビュー選手に、確認を送る"); cb2.type = "button";
+          var ivt = I.champion_label || "優勝チーム";
+          ic.appendChild(el("div", "", ivt + "：" + I.champion)); ic.appendChild(pickList(el, I.players || [], CH.ids, I.chosen || []));
+          var cb2 = el("button", "primary", "🎤 " + ivt + "のインタビュー選手に、確認を送る"); cb2.type = "button";
           cb2.addEventListener("click", function () { if (!CH.ids.length) { K.msg("ng", "⚠ 選手を選んでください。"); return; } if (confirm("選んだ選手に、確認を送ります（取り消せません）。よろしいですか？")) K.send([{ op: "interview_pick", kind: "champion", ids: CH.ids.slice() }], "確認を頼んでいます…"); });
           ic.appendChild(cb2);
-        } else ic.appendChild(el("div", "note", "優勝チームが決まると、ここで選べます。"));
+        } else ic.appendChild(el("div", "note", "優勝チームか、決勝などへ進むチームが決まると、ここで選べます。"));
         if ((I.mvp_players || []).length) {
           var MP = K.state("iv_mvp", { ids: (I.mvp_chosen || []).slice() });
           ic.appendChild(el("div", "", "MVPインタビュー（MVPの選手・MVPチームのリーダー）")); ic.appendChild(pickList(el, I.mvp_players, MP.ids, I.mvp_chosen || []));
@@ -1004,7 +1005,7 @@
           ic.appendChild(pb);
         }
       }
-      var fb = el("button", "", "🏁 最後のトーナメント表を映す"); fb.type = "button"; fb.disabled = !I.champion; fb.addEventListener("click", function () { K.send([{ op: "final_bracket" }], "切り替えています…"); }); ic.appendChild(fb);
+      var fb = el("button", "", "🏁 最後のトーナメント表を映す"); fb.type = "button"; fb.disabled = !I.has_champion; fb.addEventListener("click", function () { K.send([{ op: "final_bracket" }], "切り替えています…"); }); ic.appendChild(fb);
       root.appendChild(ic);
       // 集計
       var ST = D.stats || {}, stc = box(el, "📊 集計（BAN/PICKが完了した試合" + (ST.sessions || 0) + "件）", "Discordの「📊 集計」と同じ内容です（勝率の最低戦数は2戦・引き分けは勝ちに含む）。");

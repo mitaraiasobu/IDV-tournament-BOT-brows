@@ -9,7 +9,7 @@
   var TRIM = Math.pow(10, -7.5 / 20);                                                         // 全体の音量を、7.5dB下げる（大きすぎるため。YouTubeも、音声ファイルも）
   function userDb(src) { var d = Number(src && src.db); return isFinite(d) && d < 0 ? Math.pow(10, Math.max(-30, d) / 20) : 1; }       // 大会設定の「音量の調整（dB）」：曲ごとに、小さくする（YouTubeは、大きくできない）
   var cfg = { ui: false, volume: 1 };
-  var master = 1, cur = null, bar = null, hint = null, gestureBound = false, started = false, rate = 1;
+  var master = 1, cur = null, bar = null, hint = null, gestureBound = false, started = false, rate = 1, held = false, leaving = null;   // held＝一時停止中（その場で止めて、続きから流す）
 
   function key(src) { return src ? (src.kind || "") + "|" + (src.id || src.url || "") + "|" + (parseInt(src.start, 10) || 0) + "|" + (src.loop === "zero" ? "z" : "") : ""; }
 
@@ -88,6 +88,7 @@
     else measureLufs(src.url).then(function (v) { saveLufs(src.url, v); setup(v); });
     return {
       play: play,
+      pause: function () { want = false; try { a.pause(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { vol = Math.max(0, Math.min(1, v)); apply1(); },
       setRate: function (r) { try { a.playbackRate = r; } catch (e) { /* 無視 */ } },
       destroy: function () { dead = true; try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ } }
@@ -125,11 +126,11 @@
         videoId: src.id, width: "220", height: "140",
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, start: S, origin: location.origin },
         events: {
-          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * TRIM * DBF * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); },
+          onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * TRIM * DBF * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); else try { e.target.pauseVideo(); } catch (x) { /* 無視 */ } },
           onAutoplayBlocked: function () { if (!dead) onBlocked(true); },
           onStateChange: function (e) {
             if (dead) return;
-            if (e.data === 1) onBlocked(false);                                                      // 再生中
+            if (e.data === 1) { onBlocked(false); if (!want) try { e.target.pauseVideo(); } catch (x) { /* 無視 */ } }   // 再生中
             else if (e.data === 0) { try { e.target.seekTo(L, true); e.target.playVideo(); } catch (x) { /* 無視 */ } }   // 終わったら、開始位置から繰り返す
           }
         }
@@ -144,6 +145,7 @@
     }
     return {
       play: function () { want = true; if (ready) tryPlay(); },
+      pause: function () { want = false; clearTimeout(check); try { if (player && ready) player.pauseVideo(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { try { if (player && ready) player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * TRIM * DBF * 100)); } catch (e) { /* 無視 */ } },
       setRate: function (r) { try { if (player && ready) player.setPlaybackRate(r); } catch (e) { /* 無視 */ } },
       destroy: function () { dead = true; clearTimeout(check); try { if (player) player.destroy(); } catch (e) { /* 無視 */ } box.remove(); }
@@ -206,7 +208,7 @@
     var go = function () {
       document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true);
       gestureBound = false;
-      if (cur) cur.ctl.play();
+      if (cur && !held) cur.ctl.play();
     };
     document.addEventListener("pointerdown", go, true);
     document.addEventListener("keydown", go, true);
@@ -220,12 +222,12 @@
     },
     // opts.fade：切り替えるとき、いまの音楽を小さくしながら、新しい音楽を大きくする時間（ミリ秒）
     set: function (src, opts) {
-      var k = key(src), fade = opts && opts.fade > 0 ? opts.fade : 0;
+      var k = key(src), fade = !held && opts && opts.fade > 0 ? opts.fade : 0;
       if (cur && cur.key === k) return;
       var old = cur;
       cur = null;
       if (old) {
-        if (fade && src) ramp(old, old.gain, 0, fade, function () { kill(old); });
+        if (fade && src) { leaving = old; ramp(old, old.gain, 0, fade, function () { kill(old); }); }
         else kill(old);
       }
       if (!src || !k) { if (bar) bar.hidden = true; return; }
@@ -236,8 +238,16 @@
       var ctl = src.kind === "youtube" ? youtubeCtl(src, onBlocked) : audioCtl(src, onBlocked);
       cur = { key: k, ctl: ctl, gain: old && fade ? 0 : 1, dead: false };
       ctl.setVolume(master * cur.gain);
-      ctl.play();
+      if (!held) ctl.play();
       if (old && fade) ramp(cur, 0, 1, fade);
+    },
+    // 一時停止（on=true）：いまの位置で止める。on=false：続きから流す。止めている間に曲が変わったら、新しい曲は、止めたまま待つ
+    hold: function (on) {
+      on = !!on;
+      if (on === held) return;
+      held = on;
+      if (on && leaving && !leaving.dead) kill(leaving);
+      if (cur) { if (on) cur.ctl.pause(); else cur.ctl.play(); }
     },
     volume: function () { return master; },
     lufs: function (url) { return measureLufs(url); },                                        // 確かめる用：その音声ファイルのラウドネス（LUFS）と、そろえる倍率
