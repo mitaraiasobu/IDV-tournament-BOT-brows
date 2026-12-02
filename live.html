@@ -1886,35 +1886,52 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     try { if (!SFX_CTX) SFX_CTX = new (window.AudioContext || window.webkitAudioContext)(); if (SFX_CTX.state === "suspended") SFX_CTX.resume(); } catch (e) { SFX_CTX = null; }
     return SFX_CTX;
   }
-  // ── 鈴の音「ちりん」：小さな鈴が1つ、控えめに鳴る。軽い残響 ──
-  var CHIME_BUS = null;
-  function chimeBus(ctx) {
-    if (CHIME_BUS && CHIME_BUS.ctx === ctx) return CHIME_BUS;
-    var out = ctx.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 3; out.connect(ctx.destination);
-    var dry = ctx.createGain(); dry.gain.value = 0.85; dry.connect(out);
-    var len = Math.floor(ctx.sampleRate * 1.2), ir = ctx.createBuffer(2, len, ctx.sampleRate), seed = 12345;      // 残響：だんだん消える雑音（いつも同じ響き）
-    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), low = 0; for (var i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; low += ((seed / 1073741823.5 - 1) - low) * 0.45; d[i] = low * Math.pow(1 - i / len, 3); } }
-    var rev = ctx.createConvolver(); rev.buffer = ir;
-    var wet = ctx.createGain(); wet.gain.value = 0.2; var send = ctx.createGain(); send.connect(rev); rev.connect(wet); wet.connect(out);
-    CHIME_BUS = { ctx: ctx, dry: dry, send: send };
-    return CHIME_BUS;
+  // ── 開始前の鈴の音：そよ風の音のあとに、鉄の風鈴が「ちりりん」。先に音を作って、いちばん大きい所を控えめな大きさにそろえてから鳴らす ──
+  var CHIME_PEAK = 0.07, CHIME = null;
+  var CHIME_IRON = [[1, 1, 1], [1.0026, .7, .95], [2.76, .28, .35], [5.4, .09, .14]];       // 本体（2本を少しずらして「うなり」）と、高い倍音（早く消える）
+  function chimeNoise(ctx, sec) {
+    var b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * sec), ctx.sampleRate), d = b.getChannelData(0), s = 4242;
+    for (var i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    var n = ctx.createBufferSource(); n.buffer = b; return n;
   }
-  function voice(bus, t, freq, dur, vol, attack) {
-    var ctx = bus.ctx, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(bus.dry); g.connect(bus.send); o.start(t); o.stop(t + dur + 0.05);
+  function chimeEnv(ctx, t, vol, attack, dur) {
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.00001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.00001, t + dur);
+    return g;
   }
-  function bell(bus, t, f, vol, dur) {                                            // 鈴の1音：芯の音＋やわらかい倍音（高い倍音ほど、早く消える）
-    voice(bus, t, f, dur, vol, 0.004);
-    voice(bus, t, f * 1.004, dur * 0.8, vol * 0.4, 0.004);
-    voice(bus, t, f * 2, dur * 0.4, vol * 0.2, 0.003);
-    voice(bus, t, f * 2.76, dur * 0.18, vol * 0.1, 0.002);
+  function chimeWind(ctx, out, t, f, dur) {                                      // そよ風
+    var n = chimeNoise(ctx, dur), bp = ctx.createBiquadFilter(), g = chimeEnv(ctx, t, .16, dur * .45, dur);
+    bp.type = "bandpass"; bp.Q.value = .8; bp.frequency.setValueAtTime(f * .7, t); bp.frequency.linearRampToValueAtTime(f * 1.5, t + dur * .5); bp.frequency.linearRampToValueAtTime(f * .8, t + dur);
+    n.connect(bp); bp.connect(g); g.connect(out); n.start(t);
+  }
+  function chimeStrike(ctx, out, t, f, vol, dur) {                               // 風鈴の1打
+    CHIME_IRON.forEach(function (p) {
+      var o = ctx.createOscillator(), g = chimeEnv(ctx, t, vol * p[1], .002, Math.max(.05, dur * p[2]));
+      o.type = "sine"; o.frequency.value = f * p[0]; o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
+    });
+    var c = chimeNoise(ctx, .03), hp = ctx.createBiquadFilter(), cg = chimeEnv(ctx, t, vol * .12, .001, .025);       // 舌が当たる小さな音
+    hp.type = "bandpass"; hp.frequency.value = 6500; hp.Q.value = 1.4; c.connect(hp); hp.connect(cg); cg.connect(out); c.start(t);
+  }
+  function makeChime() {
+    if (CHIME) return CHIME;
+    var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!Off) return null;
+    var rate = 44100, ctx = new Off(2, Math.ceil(rate * 4.82), rate), bus = ctx.createGain(); bus.gain.value = .2; bus.connect(ctx.destination);
+    var len = Math.floor(rate * 1.6), ir = ctx.createBuffer(2, len, rate), seed = 12345;       // 軽い残響
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), low = 0; for (var j = 0; j < len; j++) { seed = (seed * 16807) % 2147483647; low += ((seed / 1073741823.5 - 1) - low) * .6; d[j] = low * Math.pow(1 - j / len, 3); } }
+    var rev = ctx.createConvolver(); rev.buffer = ir; var wet = ctx.createGain(); wet.gain.value = .25; bus.connect(rev); rev.connect(wet); wet.connect(ctx.destination);
+    chimeWind(ctx, bus, .02, 700, 2.2);
+    [[.62, .55, .45], [.73, .7, .45], [.84, 1, 3.0]].forEach(function (s) { chimeStrike(ctx, bus, s[0], 2350, s[1], s[2]); });      // ち・り・りん
+    CHIME = ctx.startRendering().then(function (buf) {
+      var top = 0, c2, k, d2;
+      for (c2 = 0; c2 < buf.numberOfChannels; c2++) { d2 = buf.getChannelData(c2); for (k = 0; k < d2.length; k++) top = Math.max(top, Math.abs(d2[k])); }
+      for (c2 = 0; c2 < buf.numberOfChannels; c2++) { d2 = buf.getChannelData(c2); for (k = 0; k < d2.length; k++) d2[k] *= CHIME_PEAK / (top || 1); }
+      return buf;
+    });
+    return CHIME;
   }
   function playChime() {
-    var ctx = sfxCtx(); if (!ctx) return;
-    var bus = chimeBus(ctx), t = ctx.currentTime + 0.02;
-    bell(bus, t, 2637.02, 0.02, 0.5); bell(bus, t + 0.09, 2637.02, 0.028, 1.0);       // 「ち」「りん」
+    var ctx = sfxCtx(), made = makeChime(); if (!ctx || !made) return;
+    made.then(function (buf) { var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); }).catch(function () { /* 鳴らせないときは、そのまま */ });
   }
   function fmtLeft(sec) {
     sec = Math.max(0, Math.ceil(sec));
@@ -1931,6 +1948,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var dark = document.createElement("div"); dark.id = "predark";
     screenEl.replaceChildren(glow, soon, box); document.body.appendChild(dark);
     PRE = { go: d.open_go * 1000, muted: false, timer: null };
+    makeChime();                                                                  // 鈴の音は、先に作っておく（20秒前に、遅れずに鳴らす）
     function tick() {
       if (!PRE) return;
       var left = (PRE.go - NOW()) / 1000, darkNow = left <= PRE_DARK_SEC && left > -60;      // 0を過ぎても、開会の演出のデータが届くまでは、暗いまま
