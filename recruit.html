@@ -1158,7 +1158,7 @@
   }
   // ───── 📅 キャスター日程（名札）：自分が参加できる試合に、名札を入れる。管理者は、だれの名札も（セットごとにも）動かして、「確定」で担当を決める ─────
   var CS = null, CS_ADM = null, CS_ASKED = false, ADM_WAIT = null;
-  function admKey() { return "rc_adm:" + (me ? me.uid : "") + ":" + key; }
+  function admKey() { return "rc_adm2:" + (me ? me.uid : "") + ":" + key; }
   function admInit() {                                                                // 管理者かどうかは、開いた瞬間に1回だけ問い合わせて、この端末に覚える（次からは問い合わせない。操作は、BOTが毎回確かめる）
     if (CS_ADM !== null || !me || ADM_WAIT) return;
     try { var v = localStorage.getItem(admKey()); if (v === "1" || v === "0") { CS_ADM = v === "1"; return; } } catch (e) { /* そのまま */ }
