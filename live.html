@@ -4342,6 +4342,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
 
   root.className = "flow";
+  function rhMusic(on) {                                                            // リハーサル：音楽の入・切（親のページの「♪ 音楽」と、再生・一時停止）
+    musicOn = !!on;
+    if (!window.MusicPlayer) return;
+    initMusic(); lastScene = null;
+    if (!on) MusicPlayer.set(null); else if (lastData) updateMusic(lastData, lastFm);
+  }
+  if (RH) window.__rhMusic = rhMusic;
   if (RH) window.__rh = { render: render, segments: rhSegments };
   else if (window.BANPICK_DATA_EMBEDDED) render(window.BANPICK_DATA_EMBEDDED);      // 動作確認用（データを直接埋め込んだとき）
   else if (window.TOURNAMENT_DATA_BASE) load();

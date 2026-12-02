@@ -11,7 +11,8 @@
   #screen { position: fixed; left: 50%; top: 50%; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); transform: translate(-50%, -50%); background: #000; }
   #screen iframe { width: 100%; height: 100%; border: 0; display: block; }
   .ui { transition: opacity .25s; }
-  body.hide .ui { opacity: 0; pointer-events: none; }
+  body.hide .ui, body.idle .ui { opacity: 0; pointer-events: none; }
+  body.idle { cursor: none; }
   #bar { position: fixed; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; max-width: calc(100vw - 24px); z-index: 5; }
   #bar b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
   #bar small { color: var(--dim); white-space: nowrap; }
@@ -20,12 +21,12 @@
   button:disabled { opacity: .35; cursor: default; }
   .arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 54px; height: 96px; font-size: 30px; border-radius: 14px; z-index: 5; padding: 0; }
   #prev { left: 8px; } #next { right: 8px; }
-  #clock { position: fixed; right: 12px; bottom: 120px; min-width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; z-index: 5; }
+  #clock { position: fixed; right: 12px; bottom: 96px; min-width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; z-index: 5; }
   #clock .t { font-size: 34px; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
   #clock .t small { font-size: 15px; color: var(--dim); font-weight: 400; margin-left: 6px; }
   #clock .c { margin-top: 2px; font-size: 14px; color: var(--accent); }
   #clock .c i { font-style: normal; color: var(--dim); }
-  #list { position: fixed; left: 12px; top: 56px; bottom: 12px; width: min(380px, calc(100vw - 24px)); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; z-index: 6; display: none; }
+  #list { position: fixed; left: 12px; top: 56px; bottom: 96px; width: min(380px, calc(100vw - 24px)); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; z-index: 6; display: none; }
   #list.on { display: block; }
   #list .g { position: sticky; top: 0; background: #1b1e2a; color: var(--accent); font-size: 12px; padding: 4px 8px; border-radius: 6px; margin-top: 6px; }
   #list .i { display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
@@ -33,7 +34,18 @@
   #list .i.cur { background: rgba(255,176,32,.25); }
   #list .i span:first-child { color: var(--dim); min-width: 32px; text-align: right; }
   #msg { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 18px; text-align: center; padding: 24px; z-index: 4; }
-  #help { position: fixed; left: 12px; bottom: 12px; color: var(--dim); font-size: 12px; z-index: 5; }
+  #help { position: fixed; right: 12px; top: 14px; color: var(--dim); font-size: 12px; z-index: 5; }
+  #player { position: fixed; left: 12px; right: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; z-index: 5; }
+  #seekrow { position: relative; height: 22px; }
+  #seek { width: 100%; margin: 0; height: 22px; accent-color: var(--accent); cursor: pointer; }
+  #marks { position: absolute; left: 8px; right: 8px; top: 0; height: 22px; pointer-events: none; }
+  #marks i { position: absolute; top: 2px; width: 2px; height: 18px; background: rgba(255,255,255,.45); }
+  #ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  #play { min-width: 112px; font-weight: 800; }
+  #time { font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
+  select { font: inherit; color: var(--text); background: #1b1e2a; border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; max-width: 46vw; }
+  button.on { background: var(--accent); color: #111; }
+  @media (max-width: 760px) { #help, #clock { display: none; } }
 </style>
 </head>
 <body>
@@ -51,15 +63,29 @@
 <button id="next" class="arrow ui" title="次の場面（→）" style="display:none">▶</button>
 <div id="clock" class="ui" style="display:none"><div class="t"><span id="el">0:00</span><small id="len"></small></div><div class="c" id="cl"></div></div>
 <div id="list" class="ui"></div>
-<div id="help" class="ui">← → で場面を進める・戻す ／ H で、操作の表示を隠す</div>
+<div id="help" class="ui">スペース：再生・停止 ／ ← → で場面を進める・戻す ／ Shift＋← → で10秒 ／ ↑ ↓ で速さ ／ H で、操作の表示を隠す</div>
+<div id="player" class="ui" style="display:none">
+  <div id="seekrow"><input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="再生の位置"><div id="marks"></div></div>
+  <div id="ctl">
+    <button id="play">▶ 再生</button>
+    <button id="back10" title="10秒もどる">⏪ 10秒</button>
+    <button id="fwd10" title="10秒すすむ">10秒 ⏩</button>
+    <span id="time">0:00 / 0:00</span>
+    <label>速さ <select id="speed"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option><option value="8">8倍</option><option value="16">16倍</option><option value="32">32倍</option></select></label>
+    <label>区間へ <select id="jump"></select></label>
+    <button id="music">♪ 音楽：切</button>
+  </div>
+</div>
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
-  var frame = document.getElementById("f"), items = [], cur = -1, shownAt = 0, timer = null;
+  var frame = document.getElementById("f"), items = [], cur = -1, timer = null;
+  var pos = 0, total = 0, playing = false, speed = 1, last = 0, musicOn = false, dragging = false, idleAt = Date.now(), stopped = [];
+  var HOLD = { black: 3, rules: 30, result: 30 };                                    // 時間割の無い場面を、通して再生するときの長さ（秒）
 
   function $(id) { return document.getElementById(id); }
   function two(n) { return (n < 10 ? "0" : "") + n; }
-  function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + two(sec % 60); }
+  function mmss(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600); return (h ? h + ":" + two(Math.floor(sec / 60) % 60) : Math.floor(sec / 60)) + ":" + two(sec % 60); }
   function clockText(sec) {
     if (sec == null) return "";
     var d = new Date(sec * 1000), W = "日月火水木金土";
@@ -71,7 +97,7 @@
     var win = frame.contentWindow, rh = win && win.__rh, out = [];
     (plan.scenes || []).forEach(function (sc) {
       var segs = rh ? rh.segments(sc.data) : [];
-      if (!segs.length) { out.push({ group: sc.group, label: sc.label, data: sc.data, t: sc.at, dur: null, plan: sc.plan_at }); return; }
+      if (!segs.length) { out.push({ group: sc.group, label: sc.label, data: sc.data, t: sc.at, dur: null, hold: sc.hold, plan: sc.plan_at }); return; }
       var t0 = segs[0].at;
       segs.forEach(function (g) {
         out.push({ group: sc.group, label: sc.label === g.label ? g.label : sc.label + "：" + g.label, data: sc.data, t: g.at, dur: g.dur,
@@ -81,56 +107,132 @@
     return out;
   }
 
-  function show(i) {
-    if (i < 0 || i >= items.length) return;
-    cur = i; shownAt = Date.now();
-    var it = items[i], win = frame.contentWindow;
-    win.__rhSet((it.t + 0.05) * 1000);
-    win.__rh.render(it.data, true);
-    try { win.dispatchEvent(new Event("resize")); } catch (e) { /* そのまま */ }                // 配信の画面の大きさ合わせを、やり直す
-    $("pos").textContent = (i + 1) + " / " + items.length;
-    $("name").textContent = it.label.indexOf(it.group) === 0 ? it.label : it.group + "　" + it.label;
-    $("prev").disabled = $("prev2").disabled = i === 0;
-    $("next").disabled = $("next2").disabled = i === items.length - 1;
-    $("len").textContent = it.dur ? "／ 本番の長さ " + mmss(it.dur) : "";
-    $("cl").innerHTML = it.plan != null ? "<i>本番では</i> " + clockText(it.plan) + " <i>ごろ</i>" : "";
-    var rows = $("list").querySelectorAll(".i");
-    for (var k = 0; k < rows.length; k++) rows[k].classList.toggle("cur", k === i);
-    var c = rows[i]; if (c && $("list").classList.contains("on")) c.scrollIntoView({ block: "nearest" });
-    tick();
+  // ── 通して再生：全部の場面を、1本の動画のように並べる（pos＝先頭からの秒） ──
+  function lengthOf(it) { return Math.max(0.5, it.dur || it.hold || HOLD[it.data.state] || 15); }
+  function indexAt(p) { var lo = 0, hi = items.length - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (items[m].start <= p + 1e-6) lo = m; else hi = m - 1; } return lo; }
+
+  function show(i) { seek(items[Math.max(0, Math.min(items.length - 1, i))].start, true); }
+  function seek(p, redraw) {
+    pos = Math.max(0, Math.min(total - 0.05, p));
+    apply(indexAt(pos), redraw);
   }
-  function tick() {                                                                  // 自動では進めない：場面の中の時計だけ、進める（場面の最後で止める）
+  function apply(i, redraw) {                                                        // いまの位置の場面を出す。同じデータの続きは、描き直さない（配信の画面が、時計で進む）
+    var it = items[i], win = frame.contentWindow, local = pos - it.start;
+    var run = it.dur ? Math.min(local, Math.max(0, it.dur - 0.05)) : local;
+    try { win.__rhSet((it.t + 0.05 + run) * 1000); } catch (e) { return; }
+    var changed = i !== cur;
+    if (redraw || cur < 0 || (changed && items[cur].data !== it.data)) {
+      stopped = []; last = Date.now();                                                 // 停止中に動かしたときも、場面が出そろってから、止める
+      win.__rh.render(it.data, true);
+      try { win.dispatchEvent(new Event("resize")); } catch (e) { /* そのまま */ }       // 配信の画面の大きさ合わせを、やり直す
+    }
+    cur = i;
+    if (changed) {
+      $("pos").textContent = (i + 1) + " / " + items.length;
+      $("name").textContent = it.label.indexOf(it.group) === 0 ? it.label : it.group + "　" + it.label;
+      $("prev").disabled = $("prev2").disabled = i === 0;
+      $("next").disabled = $("next2").disabled = i === items.length - 1;
+      $("len").textContent = "／ " + mmss(lengthOf(it));
+      $("jump").value = String(it.gi);
+      var rows = $("list").querySelectorAll(".i");
+      for (var k = 0; k < rows.length; k++) rows[k].classList.toggle("cur", k === i);
+      var c = rows[i]; if (c && $("list").classList.contains("on")) c.scrollIntoView({ block: "nearest" });
+    }
+    $("el").textContent = mmss(local);
+    $("cl").innerHTML = it.plan != null ? "<i>本番では</i> " + clockText(it.plan + local) + " <i>ごろ</i>" : "";
+    $("time").textContent = mmss(pos) + " / " + mmss(total);
+    if (!dragging) $("seek").value = String(pos);
+  }
+  function animate() {                                                               // 配信の画面の中の動き（CSSのアニメーション）も、同じ速さに。停止中は止める
+    var doc = frame.contentDocument; if (!doc || !doc.getAnimations) return;
+    if (playing) {
+      stopped.forEach(function (a) { try { a.play(); } catch (e) { /* そのまま */ } }); stopped = [];
+      doc.getAnimations().forEach(function (a) { try { if (a.playbackRate !== speed) a.updatePlaybackRate(speed); } catch (e) { /* そのまま */ } });
+    } else if (Date.now() - last > 1500) {                                             // 停止して、場面が出そろってから、止める
+      doc.getAnimations().forEach(function (a) { if (a.playState === "running") { try { a.pause(); stopped.push(a); } catch (e) { /* そのまま */ } } });
+    }
+  }
+  function tick() {
     if (cur < 0) return;
-    var it = items[cur], el = (Date.now() - shownAt) / 1000, win = frame.contentWindow;
-    $("el").textContent = mmss(el);
-    var run = it.dur ? Math.min(el, Math.max(0, it.dur - 0.3)) : el;
-    try { win.__rhSet((it.t + 0.05 + run) * 1000); } catch (e) { /* まだ読み込み中 */ }
+    var now = Date.now();
+    if (playing) {
+      if (!dragging) {
+        pos += Math.min(1, (now - last) / 1000) * speed;
+        if (pos >= total - 0.05) { pos = total - 0.05; setPlaying(false); }
+        apply(indexAt(pos), false);
+      }
+      last = now;
+    }
+    animate();
+    document.body.classList.toggle("idle", playing && now - idleAt > 4000);
   }
+  function setPlaying(on) {
+    if (on && pos >= total - 0.1) seek(0, true);
+    playing = on; last = Date.now();
+    $("play").textContent = on ? "⏸ 一時停止" : "▶ 再生";
+    music();
+  }
+  function music() {                                                                 // 音楽：「入」で、再生している間だけ流す
+    var w = frame.contentWindow;
+    if (w && w.__rhMusic) w.__rhMusic(musicOn && playing);
+  }
+  function setSpeed(v) { speed = Number(v) || 1; $("speed").value = String(speed); }
+  function stepSpeed(d) { var o = $("speed").options, k = Math.max(0, Math.min(o.length - 1, $("speed").selectedIndex + d)); setSpeed(o[k].value); }
 
   function build(plan) {
     items = expand(plan);
-    var list = $("list"), g = null;
+    var list = $("list"), g = null, groups = [];
+    total = 0;
     items.forEach(function (it, i) {
-      if (it.group !== g) { g = it.group; var h = document.createElement("div"); h.className = "g"; h.textContent = g; list.appendChild(h); }
+      it.start = total; total += lengthOf(it);
+      if (it.group !== g) {
+        g = it.group; groups.push({ name: g, start: it.start });
+        var h = document.createElement("div"); h.className = "g"; h.textContent = g; list.appendChild(h);
+      }
+      it.gi = groups.length - 1;
       var r = document.createElement("div"); r.className = "i";
-      var a = document.createElement("span"); a.textContent = i + 1; var b = document.createElement("span"); b.textContent = it.label;
+      var a = document.createElement("span"); a.textContent = mmss(it.start); var b = document.createElement("span"); b.textContent = it.label;
       r.appendChild(a); r.appendChild(b); r.addEventListener("click", function () { show(i); }); list.appendChild(r);
     });
+    groups.forEach(function (x, k) {
+      var o = document.createElement("option"); o.value = String(k); o.textContent = x.name + "（" + mmss(x.start) + "）"; $("jump").appendChild(o);
+      if (k) { var m = document.createElement("i"); m.style.left = (100 * x.start / total) + "%"; m.title = x.name; $("marks").appendChild(m); }
+    });
+    $("jump").addEventListener("change", function () { seek(groups[Number(this.value)].start, true); this.blur(); });
+    $("seek").max = String(total);
     $("msg").style.display = "none";
-    ["bar", "prev", "next", "clock"].forEach(function (id) { $(id).style.display = ""; });
-    show(0);
-    timer = setInterval(tick, 200);
+    ["bar", "prev", "next", "clock", "player"].forEach(function (id) { $(id).style.display = ""; });
+    seek(0, true);
+    last = Date.now();
+    timer = setInterval(tick, 100);
   }
 
-  function go(d) { show(Math.max(0, Math.min(items.length - 1, cur + d))); }
+  function go(d) { show(cur + d); }
   $("prev").addEventListener("click", function () { go(-1); }); $("prev2").addEventListener("click", function () { go(-1); });
   $("next").addEventListener("click", function () { go(1); }); $("next2").addEventListener("click", function () { go(1); });
   $("lbtn").addEventListener("click", function () { $("list").classList.toggle("on"); });
+  $("play").addEventListener("click", function () { setPlaying(!playing); });
+  $("back10").addEventListener("click", function () { seek(pos - 10, true); }); $("fwd10").addEventListener("click", function () { seek(pos + 10, true); });
+  $("speed").addEventListener("change", function () { setSpeed(this.value); this.blur(); });
+  $("music").addEventListener("click", function () { musicOn = !musicOn; this.textContent = "♪ 音楽：" + (musicOn ? "入" : "切"); this.classList.toggle("on", musicOn); music(); });
+  $("seek").addEventListener("input", function () { dragging = true; seek(Number(this.value), false); });
+  $("seek").addEventListener("change", function () { dragging = false; seek(Number(this.value), true); last = Date.now(); this.blur(); music(); });
+  document.addEventListener("mousemove", function () { idleAt = Date.now(); });
+  document.addEventListener("pointerdown", function () { idleAt = Date.now(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight" || e.key === "PageDown") { go(1); e.preventDefault(); }
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(-1); e.preventDefault(); }
+    if (cur < 0) return;
+    idleAt = Date.now();
+    if (e.key === " ") setPlaying(!playing);
+    else if (e.key === "ArrowRight" && e.shiftKey) seek(pos + 10, true);
+    else if (e.key === "ArrowLeft" && e.shiftKey) seek(pos - 10, true);
+    else if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
+    else if (e.key === "ArrowUp") stepSpeed(1);
+    else if (e.key === "ArrowDown") stepSpeed(-1);
     else if (e.key === "h" || e.key === "H") document.body.classList.toggle("hide");
     else if (e.key === "Escape") $("list").classList.remove("on");
+    else return;
+    e.preventDefault();
   });
 
   function fail(text) { $("msg").textContent = text; }
