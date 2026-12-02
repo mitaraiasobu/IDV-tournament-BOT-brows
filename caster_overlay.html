@@ -25,6 +25,8 @@
   #status { position: fixed; left: 8px; top: 8px; font: 13px/1.5 sans-serif; color: #fff; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 6px; display: none; z-index: 9; }
   .debug #status { display: block; }
   ul.voice_states { list-style: none; margin: 0; padding: 0; }
+  #late { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; background: transparent; z-index: 0; pointer-events: none; }
+  ul.voice_states { z-index: 1; }
   /* 位置調整ページ */
   body.edit { background: #14171f; color: #eef1f8; font: 14px/1.6 "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; overflow: auto; }
   body.edit #wrap { display: flex; height: 100vh; }
@@ -173,6 +175,17 @@
     applyLayout();
   }
 
+  // ── キャスターの遅延：MVP・インタビューの画面と音楽（配信の画面を、アイコンの下の層に重ねる。出す時刻までは、そのページが、透明・無音で待つ）──
+  function applyLate() {
+    var late = !EDIT && data && data.late, cur = $("late");
+    var src = late && /^[A-Za-z0-9]{12}$/.test(late.key || "") ? "live.html?t=" + late.key + "&role=late" : "";
+    if (cur && cur.getAttribute("src") !== src) { cur.remove(); cur = null; }
+    if (src && !cur) {
+      cur = document.createElement("iframe"); cur.id = "late"; cur.setAttribute("allow", "autoplay"); cur.setAttribute("allowtransparency", "true"); cur.setAttribute("src", src);
+      stage.insertBefore(cur, ul);
+    }
+  }
+
   // ── BOTのデータ（場面・配置・装飾）──
   function load(first) {
     if (!/^[A-Za-z0-9]{12}$/.test(KEY) || !window.TOURNAMENT_DATA_BASE) { st.data = "URLが正しくありません"; status(); return; }
@@ -182,6 +195,7 @@
         if (!d || !d.layouts) throw new Error("データがありません");
         data = d;
         if (d.css !== $("data-css").textContent) $("data-css").textContent = d.css;
+        applyLate();
         st.data = "最新";
         st.scene = LABELS[nowScene()] || d.scene;
         if (EDIT && (first || !work)) { work = JSON.parse(JSON.stringify(d.layouts)); workK = d.deco_scale; workNG = d.name_gap != null ? d.name_gap : -0.5; buildPanel(); sample(); }

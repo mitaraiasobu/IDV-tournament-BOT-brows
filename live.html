@@ -2103,6 +2103,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes iceChar { 0% { opacity: 0; transform: translateY(-30px) scale(1.25); filter: blur(14px) brightness(3); } 100% { opacity: 1; transform: none; filter: none; } }
   html[data-design="winter"] .iv-timer .iv-who { font-family: var(--cond); font-weight: 800; color: var(--ice); -webkit-text-fill-color: var(--ice); background: none; -webkit-text-stroke: 0; text-shadow: 0 0 10px rgba(0,0,0,.8); }
   .op > .fx-burst { top: 50%; z-index: 0; opacity: .65; }
+  #screen > .soft-in { animation: softIn .8s ease both !important; }
+  @keyframes softIn { from { opacity: 0; } to { opacity: 1; } }
+  #screen > .rv { transition: opacity .55s ease; }
+  #screen > .rv.soft-out { opacity: 0 !important; }
   .cl-c > .cl-rule + .cl-title { margin-top: 6px; } .cl:not(.cl-brk) .cl-rule { animation-delay: .9s; }
 </style>
 </head>
@@ -2124,6 +2128,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
 (function () {
   var params = new URLSearchParams(location.search);
   if (params.get("bg") === "transparent") document.documentElement.setAttribute("data-bg", "transparent");
+  var LATE = params.get("role") === "late";                                          // キャスターの遅延：キャスター演出ブラウザの中の、このページ（引きつぎの時刻から、画面と音楽を出す）
   var RH = params.get("rehearsal") === "1";                                          // リハーサル（rehearsal.html の中）：時計を、親のページが決める。データは、親が送る
   if (RH) {
     var RH_REAL = Date.now, RH_T = null;
@@ -2225,7 +2230,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var NEXTS = null, NEXT_TIMER = null;
   function setNext(label, atMs) { NEXTS = label && atMs ? { label: label, at: atMs } : null; drawNext(); }
   function clearNext() { NEXTS = null; drawNext(); }
+  function softIn(node) {                                                            // 場面の切り替わり：ふわっと出す（終わったら外す：場面ごとの演出のじゃまをしない）
+    node.classList.add("soft-in"); setTimeout(function () { node.classList.remove("soft-in"); }, 900);
+  }
+  function softOut() {                                                               // 待機（ルール）の画面：次の場面の時刻の少し前から、ふわっと消える
+    var rv = document.querySelector("#screen > .rv"); if (!rv) return;
+    var ms = NEXTS ? NEXTS.at - NOW() : 1e9;
+    rv.classList.toggle("soft-out", ms <= 600 && ms > -3000);
+  }
   function drawNext() {
+    softOut();
     var b = document.getElementById("nextscene");
     if (!NEXTS || window.PAGE_KIND === "rules") { if (b) b.remove(); return; }
     if (!b) {
@@ -2879,6 +2893,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     cols.appendChild(waitTeam(w.b || {}, !!w.first, "b"));
     box.appendChild(cols);
     wrap.appendChild(box);
+    if (!screenEl.querySelector(".rv")) softIn(wrap);                                    // ほかの場面から：ぶつっと切り替えず、ふわっと出す
     screenEl.replaceChildren(wrap);
     if (corner) { screenEl.appendChild(corner); Array.prototype.forEach.call(corner.querySelectorAll(".wt-h"), fitHead); }
     wrap.style.zoom = "";
@@ -2954,6 +2969,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     box.appendChild(cols);
     wrap.appendChild(box);
+    if (!screenEl.querySelector(".rv")) softIn(wrap);                                    // ほかの場面から：ぶつっと切り替えず、ふわっと出す
     screenEl.replaceChildren(wrap);
   }
 
@@ -4444,7 +4460,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         openKey = key;
         if (ph.kind === "end") return;                                       // 全部終わった：次のデータが来るまで、最後の画面のまま
         root.className = "stage"; kind = "stage";
-        screenEl.replaceChildren(openScene(ph, op));
+        var sc0 = openScene(ph, op);
+        if (screenEl.querySelector(".rv")) softIn(sc0);
+        screenEl.replaceChildren(sc0);
         fit(); fitHero();
       }
       if (ph.kind === "end") { clearNext(); return; }
@@ -4538,7 +4556,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
           return;
         }
         root.className = "stage"; kind = "stage";
-        screenEl.replaceChildren(introScene(ph, iv));
+        var sc1 = introScene(ph, iv);
+        if (screenEl.querySelector(".rv")) softIn(sc1);                                  // 待機（ルール）の画面から：ふわっと切り替える
+        screenEl.replaceChildren(sc1);
         fit(); fitHero();
       }
       if (ph.kind === "wait") return;
@@ -4656,12 +4676,46 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     t.style.visibility = "hidden";
     setTimeout(function () { t.onload = function () { t.style.visibility = ""; }; t.src = u + "#" + (n + 1); }, 1500 * (n + 1));
   }, true);
+  // ── キャスターの遅延の引きつぎ（BOTのデータの handoff＝{cut, show}）──
+  // ふつうのページ（遅延をかけたシーンの生配信演出ブラウザ）：cut までは、いままでの画面（MVPの画面には進まない）。cut で、画面も音楽も止める（真っ黒）。
+  // role=late（キャスター演出ブラウザの中）：show までは、何も出さない（透明・無音）。show から、ふつうに出す。
+  // 戻り値：描くデータ。何も描かないときは null。
+  var handoffTimer = null;
+  function handoffView(data) {
+    clearTimeout(handoffTimer);
+    var h = data.handoff;
+    if (RH || window.PAGE_KIND === "rules" || (!LATE && !h)) return data;
+    var at = h ? (LATE ? h.show : h.cut) * 1000 : null, before = at != null && NOW() < at;
+    if (before) handoffTimer = setTimeout(function () { if (lastRaw) render(lastRaw, true); }, at - NOW() + 40);
+    if (LATE && h && !before) return data;
+    if (!LATE && before) {                                                           // 止めるまでは、優勝（決勝戦へ進出）の画面のまま
+      var f = data.finale;
+      if (!f) return data;
+      var o = Object.assign({}, data);
+      o.finale = Object.assign({}, f, { stage: "", entering: null });
+      return o;
+    }
+    blankScreen(LATE ? "stage clear" : "stage black");
+    return null;
+  }
+  function blankScreen(cls) {
+    if (lastSig === "blank:" + cls) return;
+    lastSig = "blank:" + cls; lastData = null; lastFm = null; lastScene = null;
+    clearTimeout(musicTimer); clearTimeout(holdTimer); clearTimeout(victoryTimer); clearTimeout(championTimer); clearTimeout(finalTimer);
+    stopIvTimer(); clearNext(); stopIntroTimer(); stopReplay(); stopPre();
+    root.className = cls; screenEl.replaceChildren(); setMedia([]);
+    document.getElementById("msg").textContent = "";
+    if (window.MusicPlayer && musicInit) MusicPlayer.set(null);
+  }
   function render(data, force) {
     if (!data) data = { state: "idle" };
     keepAvatars(data);
     applyPause(data.pause);                                                          // 一時停止（BOTが、配信管理者の「一時停止」で、止めた時刻を送る）
     pauseOverlay(data);                                                              // 「運営に問題が発生しました…」・再開の10秒カウントダウン
     lastRaw = data;
+    var ho = handoffView(data);                                                      // キャスターの遅延：MVP・インタビューの引きつぎ（止める側・出す側）
+    if (!ho) return;
+    data = ho;
     data = expireResult(data);
     initMusic();
     var musicData = data.music, changesData = data.changes;
@@ -4781,7 +4835,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return true;
   }
 
-  root.className = "flow";
+  root.className = LATE ? "stage clear" : "flow";                                  // 引きつぎ用のページは、データが届くまでも透明
   function rhMusic(on, playing) {                                                   // リハーサル：音楽の入・切（親のページの「♪ 音楽」）と、再生・一時停止（止めた位置のまま、待つ）
     musicOn = !!on;
     if (!window.MusicPlayer) return;
