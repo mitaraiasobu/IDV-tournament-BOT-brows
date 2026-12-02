@@ -654,6 +654,7 @@
         clip-path: polygon(0 12%, 50% 0, 100% 12%, 100% 88%, 50% 100%, 0 88%); }
   html[data-design="winter"].stage .card::before { inset: 0; height: auto; z-index: 3; pointer-events: none;
         background: linear-gradient(122deg, rgba(255,255,255,.4) 0 11%, transparent 11%), linear-gradient(238deg, transparent 0 84%, rgba(255,255,255,.22) 84% 92%, transparent 92%); }
+  html[data-design="winter"] .card .art { --pk-hd: 27; --pk-top: 9; }                   /* 顔の位置のデータで、頭の大きさ・高さをそろえる */
   html[data-design="winter"].stage .card .art { clip-path: polygon(0 11%, 50% 1%, 100% 11%, 100% 100%, 0 100%); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--tc) 35%, #0b2a45), color-mix(in srgb, var(--tc) 18%, #020b18) 85%); }
   html[data-design="winter"].stage .card .cap { border-top: 0; font-family: inherit; color: var(--ice); padding-bottom: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 45%, #0b2a45), color-mix(in srgb, var(--tc) 75%, #04101e)); }
   /* 戦績：チームは、上と下がとがったクリスタル。文字は、とがりの内側に収める */
@@ -1622,6 +1623,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.stage #wincond { --u: 1px; }                                                                      /* 舞台（まるごと縮める）のときは、そのまま px（2回縮まないように） */
   #wincond .wc-h { width: 0; min-width: 100%; white-space: nowrap; line-height: calc(34.5 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(30 * var(--u)); letter-spacing: .02em; color: #ffd24a; margin-bottom: calc(4 * var(--u)); }
   #wincond .wc-h + .wc-r { margin-top: 0; }
+  #wincond .wc-h.wc-f { color: #fff; margin-top: calc(-4 * var(--u)); }
+  .wt-cond .wt-h.wt-f { color: #fff; margin-top: calc(-4 * var(--u)); }
+  .wc-l { display: inline-grid; vertical-align: bottom; }
+  .wc-l > * { grid-area: 1 / 1; font: inherit; white-space: nowrap; }
+  .wc-l > i { visibility: hidden; }
+  .wc-l > b { text-align: justify; text-align-last: justify; }
   #wincond .wc-g + .wc-g { margin-top: calc(12 * var(--u)); }
   #wincond .wc-r { display: flex; align-items: center; gap: calc(14 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.25; }
   #wincond .wc-ic { width: calc(52 * var(--u)); height: calc(52 * var(--u)); flex: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
@@ -2341,6 +2348,18 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
     return h;
   }
+  function faceCard(box) {                                                              // PICKのキャラの枠：顔の位置のデータ（face_positions.json）があれば、登録ページの並びと同じに、頭の大きさと高さをそろえる
+    var im = box.querySelector("img");
+    if (!im) return;
+    facesReady.then(function () {
+      var cs = getComputedStyle(box), hd = parseFloat(cs.getPropertyValue("--pk-hd")) / 100, top = parseFloat(cs.getPropertyValue("--pk-top")) / 100;       // 頭の円の直径と、円のいちばん上の位置（枠の高さに対する割合。無いデザインは、これまでの置き方）
+      var fd = FACES[im.getAttribute("data-img") || ""];
+      if (!(hd > 0) || !fd || !(fd.r > 0)) return;
+      var h = hd / (2 * fd.r), head = fd.cy - fd.r;
+      if (head < 1) h = Math.max(h, (1 - top) / (1 - head));                              // 画像の下が、枠の下まで届かないときは、届くまで大きくする
+      im.style.cssText = "position:absolute;max-width:none;width:auto;height:" + (h * 100) + "%;left:50%;top:" + ((top - head * h) * 100) + "%;transform:translateX(" + (-fd.cx * 100) + "%);object-fit:fill;";
+    });
+  }
   function card(item, cap, k) {
     var c = el("div", "card" + (item ? "" : " empty") + (item && k !== undefined && item.s === k ? " pop" : ""));       // empty＝まだPICKされていない枠。ゴシックでは、PICKされるまで出さない（PICKされたらランタンが降りてくる）
     // ランタンの揺れ：向き・大きさ・周期は、ランタンごとにばらばら（PICKの手順の番号から決めるので、画面を描き直しても変わらない）。動きの時間は、PICKが出てからの経過から数える
@@ -2352,7 +2371,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (item && item.s !== undefined && replay) el0 = Math.max(0, (NOW() - replay.start - stepStart(replay.lv, item.s)) / 1000);
     c.style.setProperty("--el", el0.toFixed(2) + "s");
     var a = el("div", "art");
-    if (item) art(item, a); else a.appendChild(el("div", "q", "？"));
+    if (item) { art(item, a); faceCard(a); } else a.appendChild(el("div", "q", "？"));
     c.appendChild(a);
     c.appendChild(el("div", "cap", cap !== undefined ? cap : (item ? item.name : "")));          // カードの下は、選手名
     return c;
@@ -2587,13 +2606,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     if (w.cond) {
       corner = el("div", "wt-cond");
-      corner.appendChild(el("div", "wt-h", "セット獲得条件" + (w.cond.first ? "：" + w.cond.first : "")));
+      corner.appendChild(el("div", "wt-h", w.cond.title || "セット獲得条件"));
+      if (w.cond.first) corner.appendChild(el("div", "wt-h wt-f", w.cond.first));
       arr(w.cond.rows).forEach(function (x) {
         var row = el("div", "wt-cr"), ic = el("i", "wc-ic " + x.side), src = (w.cond.icons || {})[x.side];
         if (src) ic.style.setProperty("--m", 'url("' + imgUrl(src) + '")');
         row.appendChild(ic);
         var who = x.side === "survivor" ? w.cond.survivor_team : w.cond.hunter_team;
-        row.appendChild(el("span", "", (x.side === "survivor" ? "サバイバー" : "ハンター") + "（" + (who || "") + "）：" + x.text));
+        var tx = el("span", "wc-t"); tx.appendChild(sideLabel(x.side)); tx.appendChild(document.createTextNode("（" + (who || "") + "）：" + x.text)); row.appendChild(tx);
         corner.appendChild(row);
       });
     }
@@ -2605,7 +2625,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     box.appendChild(cols);
     wrap.appendChild(box);
     screenEl.replaceChildren(wrap);
-    if (corner) { screenEl.appendChild(corner); fitHead(corner.firstChild); }
+    if (corner) { screenEl.appendChild(corner); Array.prototype.forEach.call(corner.querySelectorAll(".wt-h"), fitHead); }
     wrap.style.zoom = "";
     var avail = (kind === "stage" ? 1080 : window.innerHeight) * 0.93, hh = wrap.offsetHeight;          // 選手が多くて、縦に収まらないときは、全体を縮める（何人でも、得意キャラが3人ずつでも、収まる）
     if (hh > avail) wrap.style.zoom = String(Math.max(0.45, avail / hh));
@@ -3041,18 +3061,19 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (key !== wcKey) {
       wcKey = key;
       wcBox.replaceChildren();
-      var first = wc.first ? "：" + wc.first : "";                                       // 一番上の見出しに、前半戦の結果
-      [["round", "ラウンド勝利条件"], ["set", "セット獲得条件"]].forEach(function (g) {
+      var first = wc.first || "";                                                         // 一番上の見出しの下に、前半戦の結果
+      [["round", "ラウンド勝利条件"], ["set", wc.title || "セット獲得条件"]].forEach(function (g) {
         var rs = rows.filter(function (x) { return x.kind === g[0]; });
         if (!rs.length) return;
         var grp = el("div", "wc-g");
-        grp.appendChild(el("div", "wc-h", g[1] + first));
+        grp.appendChild(el("div", "wc-h", g[1]));
+        if (first) grp.appendChild(el("div", "wc-h wc-f", first));
         first = "";
         rs.forEach(function (x) {
           var r = el("div", "wc-r"), ic = el("i", "wc-ic " + x.side), src = (wc.icons || {})[x.side];
           if (src) ic.style.setProperty("--m", 'url("' + imgUrl(src) + '")');
           r.appendChild(ic);
-          r.appendChild(el("span", "", (x.side === "survivor" ? "サバイバー" : "ハンター") + "：" + x.text));
+          var tx = el("span", "wc-t"); tx.appendChild(sideLabel(x.side)); tx.appendChild(document.createTextNode("：" + x.text)); r.appendChild(tx);
           grp.appendChild(r);
         });
         wcBox.appendChild(grp);
@@ -3060,6 +3081,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     wcBox.style.display = "block";
     Array.prototype.forEach.call(wcBox.querySelectorAll(".wc-h"), fitHead);
+  }
+  function sideLabel(side) {                                                            // 「ハンター」の横幅を、「サバイバー」にそろえる（見えない「サバイバー」で、幅を取る）
+    var l = el("span", "wc-l"), b = el("b", null, side === "survivor" ? "サバイバー" : "ハンター"), i = el("i", null, "サバイバー");
+    i.setAttribute("aria-hidden", "true"); l.appendChild(i); l.appendChild(b);
+    return l;
   }
   function fitHead(h) {                                                                 // 見出しが箱の幅より長いときは、文字を縮める（箱の大きさは変えない）
     h.style.fontSize = "";
