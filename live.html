@@ -1618,16 +1618,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); }                                          /* 画面の大きさに合わせる単位（1920×1080 のとき 1px）。待機の画面・右上の獲得条件は、これで大きさを決める */
   html.stage .wt { --u: 1px; }                                                                           /* 舞台（1920×1080を、まるごと縮める）のときは、そのまま px */
   /* 試合中（後半戦だけ）：右上の「セット獲得条件」（ラウンドの勝ちが決まるときは「ラウンド勝利条件」）。ほかの飾りは、試合中は全部消す */
-  #wincond { display: none; position: fixed; top: 0; right: 0; z-index: 60; padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(20 * var(--u)); background: rgba(0,0,0,.55); border-radius: 0 0 0 calc(10 * var(--u)); text-align: left; color: #fff; pointer-events: none; text-shadow: 0 0 calc(10 * var(--u)) rgba(0,0,0,.8); }
+  #wincond { display: none; position: fixed; top: 0; right: 0; z-index: 60; padding: 0 calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); background: rgba(0,0,0,.55); border-radius: 0 0 0 calc(10 * var(--u)); text-align: left; color: #fff; pointer-events: none; text-shadow: 0 0 calc(10 * var(--u)) rgba(0,0,0,.8); }
   html.stage #wincond { --u: 1px; }                                                                      /* 舞台（まるごと縮める）のときは、そのまま px（2回縮まないように） */
-  #wincond .wc-h { font-family: var(--cond); font-weight: 800; font-size: calc(30 * var(--u)); letter-spacing: .1em; color: #ffd24a; margin-bottom: calc(4 * var(--u)); }
+  #wincond .wc-h { line-height: 1.15; font-family: var(--cond); font-weight: 800; font-size: calc(30 * var(--u)); letter-spacing: .1em; color: #ffd24a; margin-bottom: calc(4 * var(--u)); }
   #wincond .wc-h + .wc-r { margin-top: 0; }
   #wincond .wc-g + .wc-g { margin-top: calc(12 * var(--u)); }
   #wincond .wc-r { display: flex; align-items: center; gap: calc(14 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.25; }
   #wincond .wc-ic { width: calc(52 * var(--u)); height: calc(52 * var(--u)); flex: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
   #wincond .wc-ic.survivor { background: #1768ff; }
   #wincond .wc-ic.hunter { background: #ff1f1f; }
-  /* ハンターの人格・特質：BAN/PICKの表示が終わって、試合中になったあと、中央の左の少し下に、60秒だけ出す（マーク3つ：人格2つ＋特質1つ） */
+  /* ハンターの人格・特質：BAN/PICKの表示が終わって、試合中になったあと、中央の左の少し下に、2分だけ出す（マーク3つ：人格2つ＋特質1つ） */
   #loadout { display: none; position: fixed; left: calc(44 * var(--u)); top: 54%; z-index: 60; padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); background: rgba(0,0,0,.55); border-radius: calc(12 * var(--u)); pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,.8); }
   #loadout .lo-h { font-family: var(--cond); font-weight: 800; font-size: calc(26 * var(--u)); letter-spacing: .12em; color: #ffd24a; margin-bottom: calc(8 * var(--u)); }
   #loadout .lo-r { display: flex; gap: calc(14 * var(--u)); }
@@ -3010,8 +3010,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     drawWinCond();
     drawLoadout();
   }
-  var loBox = document.getElementById("loadout"), loKey = "", loTimer = null, LOADOUT_SHOW_MS = 60000;
-  function drawLoadout() {                                                              // 試合中になってから60秒だけ、右上ではなく、中央左の少し下に：ハンターの人格（2つ）・特質（1つ）
+  var loBox = document.getElementById("loadout"), loKey = "", loTimer = null, LOADOUT_SHOW_MS = 120000;
+  function drawLoadout() {                                                              // 試合中になってから2分だけ、右上ではなく、中央左の少し下に：ハンターの人格（2つ）・特質（1つ）
     clearTimeout(loTimer);
     if (!loBox) return;
     var lv = replay && replay.lv, lo = lv && lv.hunter_loadout;
