@@ -191,8 +191,12 @@
     if (!t) return null;
     try { var b = atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)); var o = JSON.parse(decodeURIComponent(escape(b))); return o && Object.keys(o).length ? o : null; } catch (e) { return null; }       // 名前が空でも、登録済みとして扱う
   }
+  var ONLY = params.get("only") === "cs";                                              // BO3体験会：キャスター日程だけのページ（応募の内容・メニュー・パスワードは無し）
   var me = null;                                                                      // 本人用のURL：ユーザー番号.閲歴.陣営.サバイバーの段位.ハンターの段位.本人の印.選手情報
-  if (frag) {
+  if (ONLY) {
+    var q = frag.split(".");                                                          // ユーザー番号.本人の印.合言葉
+    if (q.length === 3 && /^\d+$/.test(q[0]) && /^[0-9a-f]{16}$/.test(q[1]) && /^[0-9a-f]{32}$/.test(q[2])) me = { uid: q[0], mark: q[1], tk: q[2] };
+  } else if (frag) {
     var p = frag.split(".");
     if (/^\d+$/.test(p[0] || "")) {                                                   // 本人の印・鍵は、うしろから読む（段位の数に小数点が入っていても、ずれない）
       var last = p[p.length - 1] || "", isKey = /^k[0-9a-f]{32}$/.test(last), mid = p.slice(3, p.length - 2);
@@ -208,7 +212,10 @@
   document.addEventListener("change", function (e) { var t = e.target; if (t && t.tagName === "SELECT" && t.blur) t.blur(); }, true);     // 選び終えたら、カーソルを外す（そうしないと、「書いている途中」と見なされて、描き直しが飛ばされる）
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function arr(x) { return Array.isArray(x) ? x : []; }                                // 空のリストは、データ置き場（Firebase）で消えて届かない
-  function U() { return me && D && D.users ? D.users[me.mark] || null : null; }
+  function U() {
+    if (ONLY) return me ? { cs_me: (((D || {}).cs || {}).who || {})[me.mark] || "" } : null;
+    return me && D && D.users ? D.users[me.mark] || null : null;
+  }
   var PF_SEEN = "";
   function hexb(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
   function unwrapProf() {                                                            // ページのデータの中の、本人の選手情報（本人用のURLの鍵で開く。いつも、いまの基本情報）
@@ -701,7 +708,7 @@
     BUSY = true; setMsg("", busyText || "送信中…（BOTが確認します。数秒かかります）"); redraw();
     var nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     if (body.act === "profile_image") IMG_SENT_AT = Date.now();
-    WAIT = nonce; body.uid = me.uid; body.ph = PH;
+    WAIT = nonce; body.uid = me.uid; body.ph = PH; if (ONLY) body.tk = me.tk;
     fetch(INBOX_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonce: nonce, at: Date.now(), assignments: { _rc: body } }) })
       .then(function (r) {
         if (!r.ok) { BUSY = false; WAIT = null; redraw(); setMsg("ng", "⚠ 送れませんでした（" + r.status + "）。" + (body.image ? "画像が大きすぎる可能性があります。別の画像か、小さい画像でお試しください。" : "もう一度お試しください。")); return; }
@@ -1160,11 +1167,12 @@
   var CS = null, CS_ADM = null, CS_ASKED = false, ADM_WAIT = null;
   function admKey() { return "rc_adm2:" + (me ? me.uid : "") + ":" + key; }
   function admInit() {                                                                // 管理者かどうかは、開いた瞬間に1回だけ問い合わせて、この端末に覚える（次からは問い合わせない。操作は、BOTが毎回確かめる）
+    if (ONLY && (U() || {}).cs_me) { CS_ADM = true; return; }                          // BO3体験会：キャスターは、管理者と同じように動かせる
     if (CS_ADM !== null || !me || ADM_WAIT) return;
-    try { var v = localStorage.getItem(admKey()); if (v === "1" || v === "0") { CS_ADM = v === "1"; return; } } catch (e) { /* そのまま */ }
-    if (!PH || CS_ASKED) return;
+    if (!ONLY) { try { var v = localStorage.getItem(admKey()); if (v === "1" || v === "0") { CS_ADM = v === "1"; return; } } catch (e) { /* そのまま */ } }   // 体験会は、リセットで変わるので、覚えない
+    if (!(ONLY ? me.tk : PH) || CS_ASKED) return;
     CS_ASKED = true; ADM_WAIT = "adm" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    fetch(INBOX_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonce: ADM_WAIT, at: Date.now(), assignments: { _rc: { uid: me.uid, ph: PH, act: "cs_whoami" } } }) })
+    fetch(INBOX_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonce: ADM_WAIT, at: Date.now(), assignments: { _rc: { uid: me.uid, ph: PH, tk: me.tk, act: "cs_whoami" } } }) })
       .then(function (r) { if (!r.ok) { ADM_WAIT = null; CS_ASKED = false; } }, function () { ADM_WAIT = null; CS_ASKED = false; });
     setTimeout(function () { if (ADM_WAIT) { ADM_WAIT = null; CS_ASKED = false; } }, 30000);
   }
@@ -1190,7 +1198,7 @@
     if (!d) { c.appendChild(el("div", "lead", "この大会では、キャスター日程は使いません。")); box.appendChild(c); return; }
     var mineApp = (u || {}).cs_me || "";
     admInit();
-    if (!mineApp && !CS_ADM) { c.appendChild(el("div", "lead", CS_ADM === null ? "⏳ 確かめています…" : "キャスターに応募した人だけが使えます（応募は「🎙 キャスター」から）。")); box.appendChild(c); return; }
+    if (!mineApp && !CS_ADM) { c.appendChild(el("div", "lead", CS_ADM === null ? "⏳ 確かめています…" : ONLY ? "キャスターになった人と管理者だけが使えます。Discordの「🎙 キャスターになる」を押してから、少し待ってください。" : "キャスターに応募した人だけが使えます（応募は「🎙 キャスター」から）。")); box.appendChild(c); return; }
     if (!CS || (CS.sig !== JSON.stringify([d.av, d.se, d.mk]) && !CS.dirty)) csInit();
     var ms = arr(d.ms);
     function dirty() { CS.dirty = true; render(); }
@@ -1875,9 +1883,20 @@
     box.appendChild(c);
   }
 
+  function schedOnly(grid, mine) {                                                    // BO3体験会：キャスター日程だけを出す（見た目は、本番の日程と同じ）
+    grid.textContent = ""; mine.textContent = "";
+    document.getElementById("ttl").textContent = "キャスター日程｜" + (D.title || "");
+    document.getElementById("empty").hidden = true;
+    ["menubtn", "sharebtn"].forEach(function (i) { document.getElementById(i).hidden = true; });
+    document.getElementById("themebtn").hidden = !!(RBDOC && RBF.theme(RBDOC.theme));
+    var mn = document.getElementById("minenote"); mn.hidden = !me; mn.textContent = "🔒 このページはあなた専用です。URLを誰かに共有しないでください。";
+    document.getElementById("lead").textContent = me ? "" : "Discordの「📅 キャスター日程」のボタンから開いてください。";
+    if (me) csView(mine, U());
+  }
   function render() {
     var grid = document.getElementById("grid"), mine = document.getElementById("mine");
     if (!D) return;
+    if (ONLY) { schedOnly(grid, mine); return; }
     if (PAGE === "bracket" && rbKey()) {                                                // Discordの「🌐 トーナメント表を開く」から：大会ページのトーナメント表のタブへ（そこの「戻る」で、このページ（☰メニュー）に戻れる）
       var bk = new URL(location.href); bk.searchParams.delete("p");
       try { localStorage.setItem("rb_back:" + rbKey(), bk.href); } catch (e) { /* そのまま */ }
@@ -2229,7 +2248,7 @@
   function load() {
     fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.closed) {                                                             // 募集が終わった（抽選のあとなど）：大会ルールだけは、読めるように
-        var ld = document.getElementById("lead"); ld.textContent = "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
+        var ld = document.getElementById("lead"); ld.textContent = ONLY ? "いまは、キャスター日程を使えません。" : "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
         if (d && d.title) document.getElementById("ttl").textContent = d.title;
         if (d && /^[A-Za-z0-9]{12}$/.test(d.rulebook || "") && !document.getElementById("rbopen")) {
           var rr = el("div", "row"), rbtn = el("button", "go", "📖 大会ルールを見る"); rbtn.type = "button"; rbtn.id = "rbopen";
@@ -2285,7 +2304,7 @@
           BUSY = false; WAIT = null; PEND = null; IMG = null; IMG_SET_AT = Date.now(); IMG_FAIL = false; render(); setMsg("ok", "✅ プロフィール画像を登録しました。"); return;
         }
         if ((changed || sg !== LASTSIG) && !document.getElementById("ov") && !BUSY) { LASTSIG = sg; render(); } });   // ダイアログを開いている間は、描き直さない（書いている途中を消さない）
-    }).catch(function () { if (!D) document.getElementById("empty").hidden = false; });
+    }).catch(function () { if (!D && ONLY) document.getElementById("lead").textContent = "読み込めませんでした。少し待ってください。"; else if (!D) document.getElementById("empty").hidden = false; });
   }
   if (!/^[A-Za-z0-9]{12}$/.test(key) || !BASE) { document.getElementById("lead").textContent = "このページは、大会のURL（エントリーパネルにあるリンク）から開いてください。"; return; }
   document.getElementById("sharebtn").addEventListener("click", sharePrompt);
