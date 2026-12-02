@@ -1568,7 +1568,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes opZoom {                                                                   /* 手前から中央へ、ズーンと流れて、奥へ消える */
     0%   { opacity: 0; transform: scale(3.2); filter: blur(18px); animation-timing-function: cubic-bezier(.1,.7,.2,1); }
     28%  { opacity: 1; transform: scale(1); filter: blur(0); }
-    62%  { opacity: 1; transform: scale(.94); animation-timing-function: cubic-bezier(.6,0,.9,.4); }
+    62%  { opacity: 1; transform: scale(.94); filter: blur(0); animation-timing-function: cubic-bezier(.6,0,.9,.4); }
+    86%  { filter: blur(0); }                                                            /* ぼけ始めるのは、奥へ消えるとき */
     100% { opacity: 0; transform: scale(.14); filter: blur(7px); } }
   @keyframes opSlam { 0% { opacity: 0; transform: scale(3.4) skewX(-14deg); filter: blur(16px); } 55% { opacity: 1; transform: scale(.93) skewX(-6deg); filter: blur(0); } 75% { transform: scale(1.03) skewX(-6deg); } 100% { opacity: 1; transform: skewX(-6deg); } }
   @keyframes opWipe { from { width: 0; opacity: 0; } to { width: 900px; opacity: 1; } }
@@ -1604,7 +1605,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .op-sub2 { letter-spacing: .2em; font-size: 38px; color: var(--sub); margin-top: 18px; }
   .op-lines { position: absolute; left: 0; top: 0; overflow: visible; }
   .op-ln { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)); stroke-dasharray: 9999; stroke-dashoffset: 9999; }
-  .op-node { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 18px var(--accent); opacity: 0; transform: scale(0); }
   .op-troph { position: absolute; width: 300px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; opacity: 0; transform: scale(.4); transition: opacity 1s ease, transform 1.3s cubic-bezier(.2, 1.4, .3, 1); }
   .op-troph.on { opacity: 1; transform: none; }
   .op-troph .rays { position: absolute; left: 50%; top: 220px; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; opacity: .9;
@@ -1721,14 +1721,26 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes swArrow { 0% { opacity: 0; transform: translateX(-30px); } 40%, 100% { opacity: 1; transform: none; } }
   /* トーナメント表：1カードずつ、ふわっと出る。カメラが、出たカードを追いかけて、最後に、全体へ引く */
   .op-br { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.45,0,.2,1); z-index: 2; will-change: transform; }
-  .op-card { position: absolute; width: 440px; height: 150px; box-sizing: border-box; padding: 8px 18px 10px; background: rgba(0,0,0,.6); border-left: 10px solid var(--accent);
+  .op-card { position: absolute; width: 440px; height: 188px; box-sizing: border-box; padding: 6px 14px 8px; background: rgba(6,10,28,.92); border-left: 10px solid var(--accent);
              opacity: 0; transform: translateY(34px) scale(.92); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.9,.2,1); box-shadow: 0 14px 34px rgba(0,0,0,.5); }
   .op-card.on { opacity: 1; transform: none; }
-  .op-card .rn { font-family: var(--cond); font-size: 22px; letter-spacing: .12em; color: var(--sub); height: 28px; }
-  .op-card .tr { display: flex; align-items: center; gap: 12px; height: 52px; font-family: var(--cond); font-weight: 700; font-size: 34px; white-space: nowrap; overflow: hidden; }
-  .op-card .tr.tbd { color: var(--sub); }
-  .op-card .fin-logo { width: 42px; height: 42px; font-size: 15px; border-width: 3px; box-shadow: none; flex: none; }
-  .op-rh { position: absolute; width: 440px; font-family: var(--disp); font-size: 40px; letter-spacing: .1em; color: var(--accent); text-shadow: 2px 3px 0 rgba(0,0,0,.5); }
+  .op-card .hd { display: flex; justify-content: space-between; align-items: center; height: 32px; font-family: var(--cond); font-size: 22px; letter-spacing: .06em; color: var(--sub); }
+  .op-card .bd { font-size: 18px; padding: 1px 10px; border: 1px solid currentColor; border-radius: 20px; }
+  .op-card .bd.done { color: #7dffb0; }
+  .op-card .tr { display: flex; align-items: center; gap: 10px; height: 52px; font-family: var(--cond); font-weight: 700; font-size: 32px; white-space: nowrap; overflow: hidden; border-top: 1px solid rgba(255,255,255,.14); }
+  .op-card .tr .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .op-card .tr .sc { margin-left: auto; padding-left: 8px; font-size: 38px; font-variant-numeric: tabular-nums; }
+  .op-card .tr .ok { color: #4dff9a; }
+  .op-card .tr .dq { font-size: 16px; padding: 0 6px; border-radius: 4px; background: #a33; color: #fff; }
+  .op-card .tr.win { background: linear-gradient(90deg, rgba(77,255,154,.2), transparent 75%); }
+  .op-card .tr.lose > * { opacity: .45; }
+  .op-card .tr.tbd, .op-card .tr.seed { color: var(--sub); font-weight: 400; }
+  .op-card.bye { background: rgba(14,20,44,.86); }
+  .op-card .ft { display: flex; gap: 8px; align-items: center; height: 34px; border-top: 1px solid rgba(255,255,255,.14); font-family: var(--cond); font-size: 19px; white-space: nowrap; overflow: hidden; }
+  .op-card .ft .chip { padding: 0 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; font-variant-numeric: tabular-nums; }
+  .op-card .ft .cs { overflow: hidden; text-overflow: ellipsis; }
+  .op-card .fin-logo { width: 40px; height: 40px; font-size: 14px; border-width: 3px; box-shadow: none; flex: none; }
+  .op-rh { position: absolute; width: 440px; text-align: center; font-family: var(--disp); font-size: 38px; letter-spacing: .1em; color: #fff; border-bottom: 4px solid var(--accent); line-height: 1.35; text-shadow: 2px 3px 0 rgba(0,0,0,.5); }
   html[data-design="rock"] .op-card { transform: translateY(34px) scale(.92) skewX(-8deg); } html[data-design="rock"] .op-card.on { transform: skewX(-8deg); }
   html[data-design="simple"] .op-card { border-radius: 14px; backdrop-filter: blur(6px); }
   html[data-design="fantasy"] .op-card, html[data-design="gothic"] .op-card { border: 2px solid var(--gold); border-left-width: 6px; border-radius: 4px; }
@@ -3962,52 +3974,85 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return w;
   }
   var brInfo = null;
-  function bracketScene(op) {                                                           // ラウンド1のカードだけ、1枚ずつ映す。そのあと、線が決勝まで伸びて、優勝のマークが輝く
+  var OP_BADGE = { pending: "対戦相手待ち", ready: "未試合", in_progress: "試合中", extension: "延長戦", undecided: "判断待ち", finished: "勝敗確定" };
+  function opWhen(iso) { return iso ? String(iso).replace("T", " ").slice(5, 16).replace("-", "/") : ""; }
+  function opCard(m) {                                                                  // 表の1試合：日時・状態／2チーム（勝ち✓・得点）／セットの得点か、担当のキャスター
+    var d = el("div", "op-card" + (m.bye ? " bye" : ""));
+    var head = el("div", "hd");
+    head.appendChild(el("span", "tm", m.bye ? "" : opWhen(m.time)));
+    var badge = m.bye ? "不戦勝" : m.by_dq && m.status === "finished" ? "相手が不戦敗" : (OP_BADGE[m.status] || "");
+    if (badge) head.appendChild(el("span", "bd" + (m.status === "finished" ? " done" : ""), badge));
+    d.appendChild(head);
+    ["a", "b"].forEach(function (s, k) {
+      var t = m[s], cls = "tr";
+      if (!t) cls += " tbd"; else if (t.bye) cls += " seed"; else if (m.winner === s) cls += " win"; else if (m.winner) cls += " lose";
+      var row = el("div", cls);
+      if (t && !t.bye && t.id != null) row.appendChild(finLogo(t));
+      row.appendChild(el("span", "nm", t ? t.name : "未定"));
+      if (t && !t.bye && m.winner === s) row.appendChild(el("span", "ok", "✓"));
+      if (t && t.dq) row.appendChild(el("span", "dq", "不戦敗"));
+      var show = t && !t.bye && m.a && m.b && !m.bye, notYet = m.status === "ready" || m.status === "pending";
+      row.appendChild(el("span", "sc", show ? (notYet ? "-" : String(arr(m.wins)[k] || 0)) : ""));
+      d.appendChild(row);
+    });
+    var ft = el("div", "ft");
+    if (arr(m.sets).length) arr(m.sets).forEach(function (x) { ft.appendChild(el("span", "chip", "S" + x.no + "　" + x.a + "-" + x.b)); });
+    else if (arr(m.casters).length && m.status !== "finished") ft.appendChild(el("span", "cs", "🎙 キャスター " + arr(m.casters).join("・")));
+    d.appendChild(ft);
+    return d;
+  }
+  function bracketScene(op) {                                                           // 1回戦のカードを1枚ずつ映す。そのあと、線が伸びて、次のラウンドの結果が順に出る → 優勝のマークが輝く
     var w = opBase("op-bracket");
     w.appendChild(introTag("トーナメント表", true));                                   // 最初のカードが出るまで（3秒）に、中央から左上へ移る
-    var CW = 440, CH = 150, GY = 40, STEP = 170, rounds = arr(op.rounds);
-    var r1 = arr(op.cards).filter(function (cd) { return !rounds.length || cd.round === rounds[0]; });
-    var n = Math.max(1, r1.length), H = n * (CH + GY) - GY + 20;
+    var CW = 440, CH = 188, GY = 22, STEP = 90, RH = 70;
+    var rounds = arr(op.table);
+    if (!rounds.length) rounds = [{ name: arr(op.rounds)[0] || "", matches: arr(op.cards).filter(function (c) { return c.round === (arr(op.rounds)[0] || c.round); }).map(function (c, i) { return { slot: i, a: c.a, b: c.b, status: "ready" }; }) }];
     var box = el("div", "op-br"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), els = [], paths = [], nodes = [];
     svg.setAttribute("class", "op-lines");
-    r1.forEach(function (cd, i) {
-      var y = i * (CH + GY), d = el("div", "op-card"); d.style.left = "0px"; d.style.top = y + "px";
-      d.appendChild(el("div", "rn", cd.round || ""));
-      ["a", "b"].forEach(function (s) {
-        var t2 = cd[s], row = el("div", "tr" + (t2 ? "" : " tbd"));
-        if (t2 && !t2.bye && t2.id != null) row.appendChild(finLogo(t2));
-        row.appendChild(el("span", "", t2 ? (t2.bye ? "シード" : t2.name) : "未定"));
-        d.appendChild(row);
-      });
-      box.appendChild(d); els[i] = { el: d, cx: CW / 2, cy: y + CH / 2 };
+    function place(m, x, cy) { var d = opCard(m); d.style.left = x + "px"; d.style.top = (cy - CH / 2) + "px"; box.appendChild(d); return d; }
+    var first = arr((rounds[0] || {}).matches), slots = 1;
+    first.forEach(function (m) { while (slots <= m.slot) slots *= 2; });
+    var level = []; for (var s0 = 0; s0 < slots; s0++) level.push(null);
+    var y = RH;
+    first.forEach(function (m) {
+      if (m.empty || (!(m.a && !m.a.bye) && !(m.b && !m.b.bye) && m.bye)) return;       // 両方とも空きの枠は、出さない
+      var cy = y + CH / 2; y += CH + GY;
+      els.push({ el: place(m, 0, cy), cx: CW / 2, cy: cy });
+      level[m.slot] = { x: CW, y: cy };
     });
-    var cur = els.map(function (e2) { return { x: CW, y: e2.cy }; }), x = CW, lv = 0;
-    while (cur.length > 1) {                                                              // 勝ち上がりの線（ペアごとに、次の節へ）
+    var H = Math.max(CH + RH, y - GY) + 20, x = CW, lv = 0;
+    function head(name, hx) { if (!name) return; var h = el("div", "op-rh", name); h.style.left = hx + "px"; h.style.top = "0px"; box.appendChild(h); }
+    head((rounds[0] || {}).name, 0);
+    for (var r = 1; r < rounds.length; r++) {
       lv++;
-      var nx = x + STEP, next = [];
-      for (var i = 0; i < cur.length; i += 2) {
-        var a2 = cur[i], b2 = cur[i + 1], ny = b2 ? (a2.y + b2.y) / 2 : a2.y;
+      var nx = x + STEP, next = [], bySlot = {};
+      arr(rounds[r].matches).forEach(function (m) { bySlot[m.slot] = m; });
+      head(rounds[r].name, nx);
+      for (var i = 0; i < level.length; i += 2) {
+        var a2 = level[i], b2 = level[i + 1], m2 = bySlot[i / 2];
+        if (!a2 && !b2) { next.push(null); continue; }
+        var ny = a2 && b2 ? (a2.y + b2.y) / 2 : (a2 || b2).y;
         [a2, b2].forEach(function (pt) { if (pt) paths.push({ d: "M " + pt.x + " " + pt.y + " H " + (x + STEP / 2) + " V " + ny + " H " + nx, lv: lv }); });
-        next.push({ x: nx, y: ny }); nodes.push({ x: nx, y: ny, lv: lv });
+        if (m2) nodes.push({ el: place(m2, nx, ny), lv: lv });
+        next.push({ x: nx + CW, y: ny });
       }
-      cur = next; x = nx;
+      level = next; x = nx + CW;
     }
     lv++;
-    var tx = x + STEP, ty = cur[0].y;                                                      // 決勝の先：優勝のマーク
-    paths.push({ d: "M " + x + " " + ty + " H " + (tx - 90), lv: lv });
-    var W = tx + 260;
+    var last = level[0] || { y: H / 2 }, tx = x + STEP + 150, ty = last.y;                  // 決勝の先：優勝のマーク
+    paths.push({ d: "M " + x + " " + ty + " H " + (tx - 110), lv: lv });
+    var W = tx + 220;
     svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var pEls = paths.map(function (p) { var pe = document.createElementNS(NS, "path"); pe.setAttribute("d", p.d); pe.setAttribute("class", "op-ln"); svg.appendChild(pe); return { el: pe, lv: p.lv }; });
     box.insertBefore(svg, box.firstChild);
-    var nEls = nodes.map(function (nd) { var ne = el("div", "op-node"); ne.style.left = (nd.x - 13) + "px"; ne.style.top = (nd.y - 13) + "px"; box.appendChild(ne); return { el: ne, lv: nd.lv }; });
     var tr = el("div", "op-troph"); tr.style.left = (tx - 150) + "px"; tr.style.top = (ty - 190) + "px";
     tr.appendChild(el("div", "rays")); tr.appendChild(el("div", "cup", "🏆")); tr.appendChild(el("div", "lbl", "CHAMPION"));
     box.appendChild(tr);
     box.style.width = W + "px"; box.style.height = H + "px";
-    var fitS = Math.min(1760 / Math.max(1, W), 860 / Math.max(1, H), 1);
-    brInfo = { box: box, els: els, W: W, H: H, fitS: fitS, n: -1, paths: pEls, nodes: nEls, troph: tr, tx: tx, ty: ty, maxLv: lv, started: false, shown: false };
+    var fitS = Math.min(1800 / Math.max(1, W), 840 / Math.max(1, H), 1);
+    brInfo = { box: box, els: els, W: W, H: H, fitS: fitS, n: -1, paths: pEls, nodes: nodes, troph: tr, tx: tx, ty: ty, maxLv: lv, started: false, shown: false };
     box.style.transition = "none";
-    box.style.transform = "translate(" + ((1920 - W * fitS) / 2) + "px," + ((1080 - H * fitS) / 2 + 40) + "px) scale(" + fitS + ")";
+    box.style.transform = "translate(" + ((1920 - W * fitS) / 2) + "px," + ((1080 - H * fitS) / 2 + 60) + "px) scale(" + fitS + ")";
     void box.offsetWidth; box.style.transition = "";
     w.appendChild(box);
     return w;
@@ -4030,14 +4075,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (!b.started) {
       b.started = true;
       b.els.forEach(function (e2) { if (e2) e2.el.classList.add("on"); });
-      b.box.style.transform = "translate(" + ((1920 - b.W * b.fitS) / 2) + "px," + ((1080 - b.H * b.fitS) / 2 + 40) + "px) scale(" + b.fitS + ")";
+      b.box.style.transform = "translate(" + ((1920 - b.W * b.fitS) / 2) + "px," + ((1080 - b.H * b.fitS) / 2 + 60) + "px) scale(" + b.fitS + ")";
       b.paths.forEach(function (p) {
         var len = p.el.getTotalLength();
         p.el.style.strokeDasharray = len; p.el.style.strokeDashoffset = len;
         p.el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1000, delay: 400 + (p.lv - 1) * 1000, fill: "forwards", easing: "ease-in-out" });
       });
-      b.nodes.forEach(function (nd) {
-        nd.el.animate([{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.5)", opacity: 1 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, delay: 400 + (nd.lv - 1) * 1000 + 900, fill: "forwards" });
+      b.nodes.forEach(function (nd) {                                               // 次のラウンドの試合：線が届いたら、出る
+        setTimeout(function () { nd.el.classList.add("on"); }, 400 + (nd.lv - 1) * 1000 + 700);
       });
     }
     if (!b.shown && t >= 400 + b.maxLv * 1000 + 100) {
@@ -4048,7 +4093,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     if (b.shown && !b.pulled && t >= b.shownAt + 2000) {                              // そのあと、表の全体が見えるように、引く
       b.pulled = true;
-      b.box.style.transform = "translate(" + ((1920 - b.W * b.fitS) / 2) + "px," + ((1080 - b.H * b.fitS) / 2 + 40) + "px) scale(" + b.fitS + ")";
+      b.box.style.transform = "translate(" + ((1920 - b.W * b.fitS) / 2) + "px," + ((1080 - b.H * b.fitS) / 2 + 60) + "px) scale(" + b.fitS + ")";
     }
   }
   var OPEN_NEXT = { title: "大会名", organizer: "主催者", team: "参加チーム", bracket: "トーナメント表", tagline: "決め台詞", greet: "開会のごあいさつ", rules: "ルール紹介", swap: "キャスター交代", end: "最初の試合へ" };
