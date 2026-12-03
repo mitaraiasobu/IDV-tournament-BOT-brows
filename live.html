@@ -3992,6 +3992,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var lastSig = null;
   // ── ブラウザ音楽（music.js）：場面ごとの音楽。優勝・インタビューの画面 → BAN/PICK → 試合と試合の間 の順に、場面を決める ──
   var musicOn = params.get("music") !== "0";                                      // ?music=0 で、音楽を流さない（OBSで流しているときに、ふつうのブラウザでも開いて見るとき）
+  function banpickGoing(iv) {                                                    // 紹介の場面の間に、選手がBAN/PICKをしているか。キャスターが話している間（紹介・交代）は、含めない
+    if (!iv || !iv.survivor) return false;
+    return NOW() / 1000 >= (iv.caster_start || 0) + arr(iv.casters).length * (iv.caster_sec || 20);
+  }
   function bpScene(m) { return m.final && (m.scenes || {}).final ? "final" : "banpick"; }                     // 決勝戦のBAN/PICKは、別の音楽（設定があれば）
   function updateMusic(data, fm) {
     if (!window.MusicPlayer || !musicOn) return;
@@ -4026,7 +4030,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         var left = BANPICK_TAIL_MS - (NOW() - ended);
         if (left > 0) { scene = bpScene(m); musicTimer = setTimeout(function () { if (lastData) updateMusic(lastData, lastFm); }, left + 50); }
         else scene = "wait";
-      } else if (data.state === "intro") scene = "wait";       // 紹介の場面：途中で、音楽を変えない（大会開始の時刻を過ぎても、紹介が終わるまで、そのまま）
+      } else if (data.state === "intro") scene = banpickGoing(data.intro) ? bpScene(m) : "wait";       // 紹介の場面：BAN/PICKが始まっていて、キャスターの紹介・交代が終わったら、BAN/PICKの音楽（試合開始まで、そのまま）
       else scene = "wait";
       if (data.state !== "result") resultSeenAt = 0;
       src = scene ? (m.scenes || {})[scene] : null;
@@ -4772,6 +4776,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var key = ph.kind + ":" + (ph.idx == null ? "" : ph.idx);
       if (key !== introKey) {
         introKey = key;
+        updateMusic(data, lastFm);                                    // 場面が変わったら、音楽も見直す（キャスターの紹介が終わったら、BAN/PICKの音楽）
         if (ph.kind === "wait") {                                      // 選手が分かるまで・隙間：いつもの待機の画面
           root.className = "flow"; kind = "flow";
           renderRules(data.rules || {});
