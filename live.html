@@ -661,7 +661,9 @@
         clip-path: polygon(0 12%, 50% 0, 100% 12%, 100% 88%, 50% 100%, 0 88%); }
   html[data-design="winter"].stage .card::before { inset: 0; height: auto; z-index: 3; pointer-events: none;
         background: linear-gradient(122deg, rgba(255,255,255,.4) 0 11%, transparent 11%), linear-gradient(238deg, transparent 0 84%, rgba(255,255,255,.22) 84% 92%, transparent 92%); }
-  html[data-design="winter"] .card .art { --pk-hd: 27; --pk-top: 9; }                   /* 顔の位置のデータで、頭の大きさ・高さをそろえる */
+  html[data-design="winter"] .card .art { --pk-hd: 44; --pk-top: 8; }                   /* 顔の位置のデータで、頭の大きさ・高さをそろえる */
+  html[data-design="winter"] .hunt .card .art { --pk-hd: 60; --pk-top: 8; }
+  html[data-design="winter"] .sq { --pk-hd: 74; --pk-top: 9; overflow: hidden; }                     /* BANのマスも、顔に寄せる */
   html[data-design="winter"].stage .card .art { clip-path: polygon(0 11%, 50% 1%, 100% 11%, 100% 100%, 0 100%); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--tc) 35%, #0b2a45), color-mix(in srgb, var(--tc) 18%, #020b18) 85%); }
   html[data-design="winter"].stage .card .cap { border-top: 0; font-family: inherit; color: var(--ice); padding-bottom: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 45%, #0b2a45), color-mix(in srgb, var(--tc) 75%, #04101e)); }
   /* 戦績：チームは、上と下がとがったクリスタル。文字は、とがりの内側に収める */
@@ -709,7 +711,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"] .iv-name,
   html[data-design="winter"] .iv-count,
   html[data-design="winter"] .in-nm,
-  html[data-design="winter"] .in-team .tnm,
   html[data-design="winter"] .in-half .tnm,
   html[data-design="winter"] .fin-title { color: transparent; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text;
         background-image: linear-gradient(180deg, #ffffff 0%, #e4f6ff 26%, #b5e1fb 47%, #5fb0e6 50%, #9fd6f5 72%, #e9f9ff 100%);
@@ -1378,8 +1379,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     13%, 42% { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--hs, 2.4)); opacity: 1; }
     60%, 100% { left: 70px; top: 54px; transform: translate(0, 0) scale(1); opacity: 1; }
   }
-  .intro.enter.t-hero .in-team > * { animation-delay: 2.4s; }
-  .intro.enter.t-hero .in-team > *:nth-child(2) { animation-delay: 2.62s; } .intro.enter.t-hero .in-team > *:nth-child(3) { animation-delay: 2.72s; } .intro.enter.t-hero .in-team > *:nth-child(4) { animation-delay: 2.8s; }
   /* 戦績・選手紹介・VSの左上：2チームのグローバルBAN（チームのロゴ → サバイバー（青の輪） ｜ ハンター（赤の輪）） */
   .gbp { position: absolute; left: 0; top: 0; z-index: 5; padding: 6px 16px 10px 12px; background: rgba(0,0,0,.62); border-radius: 0 0 16px 0; pointer-events: none; text-align: left; }
   .gbp .h { font-family: var(--cond); font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: .12em; color: #ffd24a; }
@@ -1430,11 +1429,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .in-kv { padding: 6px 26px 9px; border-left: 9px solid var(--ic); background: rgba(0,0,0,.5); max-width: 1000px; }
   .in-kv .k { font-family: var(--cond); font-size: 24px; color: var(--sub); letter-spacing: .14em; }
   .in-kv .v { font-family: var(--cond); font-weight: 700; font-size: 38px; line-height: 1.25; overflow-wrap: anywhere; }
-  .in-team { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; z-index: 2; text-align: center; }
-  .in-team .fin-logo { width: 360px; height: 360px; font-size: 130px; border-width: 10px; box-shadow: 0 0 80px color-mix(in srgb, var(--ic) 55%, transparent); }
-  .in-team .side { font-family: var(--cond); font-weight: 800; font-size: 44px; letter-spacing: .3em; color: var(--ic); text-shadow: 0 0 24px color-mix(in srgb, var(--ic) 60%, transparent); }
-  .in-team .tnm { font-family: var(--cond); font-weight: 800; font-size: 150px; line-height: 1.05; max-width: 1600px; overflow-wrap: anywhere; text-shadow: 0 0 14px rgba(0,0,0,.85), 6px 7px 0 rgba(0,0,0,.45); }
-  .in-team .trd { font-family: var(--cond); font-size: 58px; color: var(--sub); letter-spacing: .14em; }
   /* 試合開始まで：左にサバイバー側・右にハンター側。斜めの切れ込みで、半分ずつ */
   .in-half { position: absolute; inset: 0; z-index: 1; }
   .in-half.sv { clip-path: polygon(0 0, 57.5% 0, 42.5% 100%, 0 100%); --ic: var(--sc, #3d7bff); }
@@ -1486,8 +1480,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 登場・退場（デザインごと） */
   .intro.enter .in-av { animation: inInL .75s cubic-bezier(.2,.9,.2,1) both; }
   .intro.enter .in-info { animation: inInR .75s cubic-bezier(.2,.9,.2,1) .12s both; }
-  .intro.enter .in-team > * { animation: inInUp .7s cubic-bezier(.2,.9,.2,1) both; }
-  .intro.enter .in-team > *:nth-child(2) { animation-delay: .12s; } .intro.enter .in-team > *:nth-child(3) { animation-delay: .22s; } .intro.enter .in-team > *:nth-child(4) { animation-delay: .3s; }
   .intro.enter .in-half.sv .box { animation: inInL .8s cubic-bezier(.2,.9,.2,1) both; }
   .intro.enter .in-half.hn .box { animation: inInR .8s cubic-bezier(.2,.9,.2,1) both; }
   .intro.enter .in-slash { animation: inSlashIn .7s cubic-bezier(.2,.9,.2,1) both, inGlow 3.6s ease-in-out .7s infinite; }
@@ -1544,8 +1536,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="gothic"] .in-half .pl .ic { animation: inFlash 3.4s ease-in-out infinite, gtBreath 5.5s ease-in-out infinite; }
   html[data-design="gothic"] .in-half .tnm, html[data-design="gothic"] .in-half .side { animation: gtShine 5s ease-in-out infinite; }
   html[data-design="gothic"] .intro.enter .in-av { animation: inInSoft .9s ease-out both, gtBob 6s ease-in-out .9s infinite; }
-  html[data-design="gothic"] .intro.enter .in-team > :first-child { animation: inInUp .7s cubic-bezier(.2, .9, .2, 1) both, gtBob 6s ease-in-out 1.5s infinite; }
-  html[data-design="gothic"] .intro.enter.t-hero .in-team > :first-child { animation-delay: 2.4s; }
   html[data-design="gothic"] .rl-face { animation: gtBob 5s ease-in-out infinite; }
   html[data-design="gothic"] .rl-chip:nth-child(2n) .rl-face { animation-delay: -2s; } html[data-design="gothic"] .rl-chip:nth-child(3n) .rl-face { animation-delay: -3.3s; }
   html[data-design="gothic"] .sw-avw { animation: gtBob 5.5s ease-in-out infinite; }
@@ -1561,15 +1551,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .op-sub { font-family: var(--cond); font-weight: 800; font-size: 46px; letter-spacing: .5em; color: var(--ic); text-shadow: 0 0 20px color-mix(in srgb, var(--ic) 60%, transparent); }
   .op-line { height: 8px; width: 900px; background: var(--ic); box-shadow: 0 0 26px var(--ic); }
   .op-nm { font-family: var(--cond); font-weight: 800; font-size: 120px; line-height: 1.1; max-width: 1700px; overflow-wrap: anywhere; text-shadow: 0 0 20px rgba(0,0,0,.8), 6px 7px 0 rgba(0,0,0,.45); }
-  .op-tun { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ic) 42%, transparent), transparent 55%); opacity: 0; animation: opTun 2s ease-out both; }
-  .op-team .fin-logo { width: 420px; height: 420px; font-size: 150px; border-width: 12px; box-shadow: 0 0 90px color-mix(in srgb, var(--ic) 55%, transparent); }
-  .op-team .op-nm { font-size: 110px; }
-  .op-team .op-c { animation: opZoom 2s linear both; }
   .op-tag .op-t { font-family: var(--disp); font-size: 130px; line-height: 1.15; max-width: 1760px; text-shadow: 0 0 34px color-mix(in srgb, var(--ic) 65%, transparent), 7px 9px 0 rgba(0,0,0,.5); }
   .op-tag .op-t i { display: inline-block; font-style: normal; animation: opCharRock .7s cubic-bezier(.2,.9,.2,1) calc(var(--i) * .08s) both; }
   .op.leave .op-c { animation: opOut .8s ease-in both; }
   @keyframes opOut { to { opacity: 0; transform: scale(1.08); filter: blur(8px); } }
-  @keyframes opTun { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.6); } }
   @keyframes opZoom {                                                                   /* 手前から中央へ、ズーンと流れて、奥へ消える */
     0%   { opacity: 0; transform: scale(3.2); filter: blur(18px); animation-timing-function: cubic-bezier(.1,.7,.2,1); }
     28%  { opacity: 1; transform: scale(1); filter: blur(0); }
@@ -1893,52 +1878,100 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     clip-path: polygon(10% 0, 100% 0, 90% 21%, 100% 37%, 84% 54%, 96% 75%, 82% 100%, 0 100%, 14% 73%, 2% 51%, 17% 29%); }
   html[data-design="fantasy"] .fx-wipe i, html[data-design="gothic"] .fx-wipe i { background: linear-gradient(90deg, transparent, rgba(255,236,170,.75) 45%, color-mix(in srgb, var(--gold) 70%, transparent) 62%, transparent); animation-duration: 1.4s; }
   html[data-design="simple"] .fx-wipe i { opacity: .35; }
-  .fx-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; pointer-events: none; --bc: color-mix(in srgb, var(--ic, var(--accent)) 65%, #fff); }
-  .fx-burst b { position: absolute; left: -760px; top: -760px; width: 1520px; height: 1520px; border-radius: 50%; opacity: 0; animation: fxRays 4s ease-out var(--bd) both;
-    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--bc) 42%, transparent) 0 5deg, transparent 5deg 18deg); -webkit-mask: radial-gradient(circle, #000 6%, transparent 62%); mask: radial-gradient(circle, #000 6%, transparent 62%); }
-  .fx-burst i { position: absolute; left: -210px; top: -210px; width: 420px; height: 420px; border-radius: 50%; border: 9px solid var(--bc); box-shadow: 0 0 40px var(--bc); opacity: 0;
-    animation: fxRing 1.5s cubic-bezier(.1,.8,.3,1) calc(var(--bd) + var(--k) * .2s) both; }
-  .fx-burst s { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px var(--bc); opacity: 0; text-decoration: none; animation: fxSpark 1.8s cubic-bezier(.1,.8,.3,1) var(--bd) both; }
-  html[data-design="winter"] .fx-burst { --bc: #bfe8ff; }
-  html[data-design="winter"] .fx-burst i { border-radius: 0; border-width: 5px; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); box-shadow: inset 0 0 46px var(--bc); }
-  html[data-design="winter"] .fx-burst s { left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); box-shadow: none; background: #eaf8ff; }
-  html[data-design="fantasy"] .fx-burst, html[data-design="gothic"] .fx-burst { --bc: var(--gold); }
-  html[data-design="simple"] .fx-burst b, html[data-design="simple"] .fx-burst s { display: none; }
-  @keyframes fxRays { 0% { opacity: 0; transform: scale(.25) rotate(0deg); } 14% { opacity: 1; } 100% { opacity: .28; transform: scale(1) rotate(44deg); } }
-  @keyframes fxRing { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(3.8); } }
-  @keyframes fxSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(70px) scale(1.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r)) scale(.3); } }
   /* チーム紹介：カメラが引く → ロゴが大きく現れる → 小さくなって上へ → 名前が現れる → ゆっくり寄る */
   .intro.t-hero .in-bg { animation: camPull 4.2s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes camPull { from { transform: scale(1.45) rotate(2.5deg); } to { transform: none; } }
-  .intro.t-hero .in-team { animation: camDrift 16s linear 4.8s both; }
-  @keyframes camDrift { to { transform: scale(1.07); } }
-  html[data-design] .intro.enter.t-hero .in-team > .fin-logo { animation: tmLogoRock 2.5s cubic-bezier(.2,.9,.2,1) 2.2s both; }
-  html[data-design="winter"] .intro.enter.t-hero .in-team > .fin-logo { animation-name: tmLogoIce; }
-  html[data-design="simple"] .intro.enter.t-hero .in-team > .fin-logo { animation-name: tmLogoSoft; }
-  html[data-design="fantasy"] .intro.enter.t-hero .in-team > .fin-logo { animation-name: tmLogoFlip; }
-  html[data-design="gothic"] .intro.enter.t-hero .in-team > .fin-logo { animation-name: tmLogoMist; }
-  @keyframes tmLogoRock { 0% { opacity: 0; transform: translateY(120px) scale(4.4) rotate(-30deg); } 18% { opacity: 1; transform: translateY(120px) scale(1.42) rotate(5deg); } 25% { transform: translateY(120px) scale(1.74) rotate(-3deg); }
-    32%, 68% { opacity: 1; transform: translateY(120px) scale(1.6); } 100% { opacity: 1; transform: none; } }
-  @keyframes tmLogoIce { 0% { opacity: 0; transform: translateY(120px) perspective(900px) rotateY(-540deg) scale(.2); filter: blur(26px) brightness(3.2); }
-    32% { opacity: 1; transform: translateY(120px) perspective(900px) rotateY(0deg) scale(1.72); filter: blur(0) brightness(1.7); } 46%, 68% { opacity: 1; transform: translateY(120px) perspective(900px) scale(1.6); filter: none; }
-    100% { opacity: 1; transform: none; filter: none; } }
-  @keyframes tmLogoSoft { 0% { opacity: 0; transform: translateY(120px) scale(1.15); } 30%, 68% { opacity: 1; transform: translateY(120px) scale(1.6); } 100% { opacity: 1; transform: none; } }
-  @keyframes tmLogoFlip { 0% { opacity: 0; transform: translateY(120px) perspective(1000px) rotateY(-180deg) scale(.4); filter: brightness(2.5); } 36%, 68% { opacity: 1; transform: translateY(120px) perspective(1000px) rotateY(0deg) scale(1.6); filter: none; } 100% { opacity: 1; transform: none; } }
-  @keyframes tmLogoMist { 0% { opacity: 0; transform: translateY(120px) scale(2.4); filter: blur(44px) brightness(.2); } 40%, 68% { opacity: 1; transform: translateY(120px) scale(1.6); filter: none; } 100% { opacity: 1; transform: none; } }
-  html[data-design] .intro.enter.t-hero .in-team > .tnm { animation: tnmRock .9s cubic-bezier(.2,.9,.2,1) 4.4s both; }
-  html[data-design="winter"] .intro.enter.t-hero .in-team > .tnm { animation: tnmIce 1.3s cubic-bezier(.3,.7,.2,1) 4.4s both; }
-  html[data-design="simple"] .intro.enter.t-hero .in-team > .tnm { animation: inInSoft 1s ease-out 4.4s both; }
-  html[data-design="fantasy"] .intro.enter.t-hero .in-team > .tnm { animation: opReveal 1.8s ease-out 4.4s both; }
-  html[data-design="gothic"] .intro.enter.t-hero .in-team > .tnm { animation: opMist 2s ease-out 4.4s both; }
-  html[data-design] .intro.enter.t-hero .in-team > .tnm ~ * { animation: inInSoft .8s ease-out 5.1s both; }
   @keyframes tnmRock { 0% { opacity: 0; transform: translateX(-900px) skewX(-38deg); } 62% { opacity: 1; transform: translateX(34px) skewX(10deg); } 100% { opacity: 1; transform: none; } }
   @keyframes tnmIce { 0% { opacity: 0; clip-path: inset(-30% 100% -30% -5%); filter: brightness(3) blur(8px); letter-spacing: .5em; } 15% { opacity: 1; }
     100% { opacity: 1; clip-path: inset(-30% -5% -30% -5%); filter: none; letter-spacing: .06em; } }
   /* 選手紹介：チーム名は、場面の名前の下（左上にグローバルBANがあるときは、右上の場面の名前の下） */
-  .intro .in-teamtag { position: absolute; left: 64px; top: 150px; z-index: 4; animation: heroFade .6s ease .35s both; }
-  .intro.t-hero2 .in-teamtag { animation-delay: 1.6s; }
-  .intro.has-gb .in-teamtag { left: auto; right: 50px; top: 140px; }
   .intro.pl-scene .in-row { top: 240px; bottom: 200px; }
+  /* ═══ チーム紹介の構図とカメラ：左に半透明の大きなロゴ、右にロゴとチーム名。画面の中央の集中線は使わない ═══ */
+  .tm-world { position: absolute; inset: 0; z-index: 2; transform-origin: 0 0; text-align: left; }
+  .tm-cut { position: absolute; top: -30%; bottom: -30%; left: 820px; right: -420px; transform: skewX(-14deg); border-left: 12px solid var(--ic);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 30%, rgba(2,4,9,.86)), rgba(3,5,10,.8) 62%); box-shadow: -34px 0 0 -16px color-mix(in srgb, var(--ic) 55%, transparent), -80px 0 0 -52px color-mix(in srgb, var(--ic) 40%, transparent); }
+  .tm-ghost { position: absolute; left: -250px; top: -85px; width: 1250px; height: 1250px; opacity: .2; pointer-events: none; animation: tmGhost 22s linear both; }
+  .tm-ghost .fin-logo { width: 100% !important; height: 100% !important; font-size: 420px !important; border-width: 22px !important; box-shadow: none !important; animation: none !important; margin: 0 !important; }
+  @keyframes tmGhost { from { rotate: -9deg; scale: 1; } to { rotate: 3deg; scale: 1.12; } }
+  .tm-mq { position: absolute; left: 0; z-index: 0; white-space: nowrap; font-family: var(--disp); font-size: 230px; line-height: 1.1; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--ic, var(--accent)) 55%, #fff); opacity: .15; pointer-events: none; text-shadow: none; }
+  .tm-mq.t { top: -66px; animation: tmMqL 44s linear both; }
+  .tm-mq.b { bottom: -70px; animation: tmMqR 50s linear both; }
+  @keyframes tmMqL { from { translate: 0 0; } to { translate: -50% 0; } }
+  @keyframes tmMqR { from { translate: -50% 0; } to { translate: 0 0; } }
+  .tm-main { position: absolute; left: 900px; right: 50px; top: 175px; bottom: 215px; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+  .tm-main > .fin-logo { width: 270px; height: 270px; font-size: 96px; border-width: 9px; margin: 0; flex: none; box-shadow: 0 0 70px color-mix(in srgb, var(--ic) 60%, transparent), 0 22px 44px rgba(0,0,0,.6); }
+  .tm-label { font-family: var(--cond); font-weight: 800; font-size: 40px; letter-spacing: .34em; color: #fff; padding: 4px 90px 6px 22px; border-left: 12px solid #fff; background: linear-gradient(90deg, var(--ic), transparent); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .tm-nm { font-family: var(--cond); font-weight: 800; line-height: 1.1; max-width: 100%; white-space: pre-line; text-shadow: 0 0 16px rgba(0,0,0,.85), 6px 7px 0 rgba(0,0,0,.5); }
+  .tm-rd { font-family: var(--cond); font-size: 42px; line-height: 1.15; letter-spacing: .14em; color: var(--sub); }
+  .tm-bar { width: 820px; height: 8px; flex: none; background: linear-gradient(90deg, var(--ic), color-mix(in srgb, var(--ic) 40%, #fff) 40%, transparent); }
+  .tm-mem { display: flex; flex-wrap: wrap; gap: 12px 14px; max-width: 100%; }
+  .tm-m { display: flex; align-items: center; gap: 12px; padding: 5px 24px 5px 5px; border-radius: 50px; background: rgba(0,0,0,.6); border: 2px solid color-mix(in srgb, var(--ic) 60%, transparent); font-family: var(--cond); font-weight: 700; font-size: 30px; }
+  .tm-m .pic { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--ic); display: flex; align-items: center; justify-content: center; }
+  .tm-m .pic img { width: 100%; height: 100%; object-fit: cover; }
+  html[data-design="rock"] .tm-nm { font-family: var(--disp); letter-spacing: .03em; }
+  html[data-design="winter"] .tm-nm { font-family: "WinterTitle", var(--wf); font-weight: 400; color: var(--ice); letter-spacing: .06em; }
+  html[data-design="fantasy"] .tm-nm, html[data-design="gothic"] .tm-nm { font-family: var(--fa); font-weight: 400; color: var(--gold); }
+  html[data-design="fantasy"] .tm-cut, html[data-design="gothic"] .tm-cut { border-left-color: var(--gold); }
+  /* チーム紹介のカメラ：大きなロゴに寄る → 右のロゴへ一気に振る → 名前へ下りる → 引いて全体 → ゆっくり寄る */
+  .tm-world.cam { animation: tmCam 6.4s cubic-bezier(.65,0,.25,1) 2s both, tmDolly 14s linear 8.4s forwards; }
+  @keyframes tmCam {
+    0%   { opacity: 0; transform: translate(240px, -330px) scale(1.7); }
+    6%   { opacity: 1; }
+    22%  { opacity: 1; transform: translate(430px, -190px) scale(1.34); }
+    38%  { transform: translate(-830px, -165px) scale(1.74); }
+    52%  { transform: translate(-800px, -190px) scale(1.7); }
+    66%  { transform: translate(-910px, -385px) scale(1.45); }
+    78%  { transform: translate(-885px, -385px) scale(1.43); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  }
+  @keyframes tmDolly { to { scale: 1.045; translate: -43px -24px; } }
+  .tm-world.cam .tm-ghost { animation: tmGhost 22s linear both, tmGhostIn 4.4s ease-in-out 2s both; }
+  @keyframes tmGhostIn { 0%, 30% { opacity: .92; } 70%, 100% { opacity: .2; } }
+  .tm-world.cam .tm-cut { animation: tmCut 1s cubic-bezier(.2,.9,.2,1) 2.9s both; }
+  @keyframes tmCut { from { translate: 1300px 0; } to { translate: 0 0; } }
+  .tm-world.cam .tm-main > .tm-label { animation: tnmRock .8s cubic-bezier(.2,.9,.2,1) 3.7s both; }
+  .tm-world.cam .tm-main > .fin-logo { animation: tmLogoIn 1s cubic-bezier(.2,1.4,.3,1) 3.9s both; }
+  @keyframes tmLogoIn { from { opacity: 0; scale: 2.1; rotate: -18deg; filter: brightness(3); } to { opacity: 1; scale: 1; rotate: 0deg; filter: none; } }
+  .tm-world.cam .tm-main > .tm-nm { animation: tnmRock .9s cubic-bezier(.2,.9,.2,1) 5.3s both; }
+  html[data-design="winter"] .tm-world.cam .tm-main > .tm-nm { animation: tnmIce 1.3s cubic-bezier(.3,.7,.2,1) 5.3s both; }
+  html[data-design="simple"] .tm-world.cam .tm-main > .tm-nm { animation: inInSoft 1s ease-out 5.3s both; }
+  html[data-design="fantasy"] .tm-world.cam .tm-main > .tm-nm { animation: opReveal 1.6s ease-out 5.3s both; }
+  html[data-design="gothic"] .tm-world.cam .tm-main > .tm-nm { animation: opMist 1.8s ease-out 5.3s both; }
+  .tm-world.cam .tm-main > .tm-rd { animation: inInSoft .8s ease-out 6s both; }
+  .tm-world.cam .tm-main > .tm-bar { animation: tmBar .9s cubic-bezier(.2,.9,.2,1) 6.2s both; }
+  @keyframes tmBar { from { width: 0; } }
+  .tm-world.cam .tm-m { animation: tnmRock .7s cubic-bezier(.2,.9,.2,1) calc(7.2s + var(--n) * .16s) both; }
+  .intro.leave .tm-world { animation: tmOut .85s cubic-bezier(.6,0,.9,.5) both; }
+  @keyframes tmOut { 0% { opacity: 1; transform: none; filter: blur(0); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 0; transform: translate(-620px, -250px) scale(1.65); filter: blur(10px); } }
+  /* 選手紹介：左の大きなロゴ（動かさない）。チーム名は、名前のすぐ上 */
+  .tm-ghost.pl-g { left: -330px; top: -40px; width: 1160px; height: 1160px; opacity: .14; rotate: -9deg; animation: plGhost .9s ease both; }
+  @keyframes plGhost { from { opacity: 0; } to { opacity: .14; } }
+  .in-info .in-teamtag { flex: none; }
+  .intro.pl-scene .in-info { gap: 12px; }
+  .intro .in-row { z-index: 2; }
+  /* VS：それぞれの側に、半透明の大きなロゴ */
+  .in-half .tm-ghost { width: 1060px; height: 1060px; top: 60px; opacity: .15; }
+  .in-half.sv .tm-ghost { left: -300px; }
+  .in-half.hn .tm-ghost { left: 1160px; }
+  .in-half .box { z-index: 1; }
+  /* キャスター紹介：後ろに、流れる大きな文字 */
+  .intro > .tm-mq { opacity: .11; }
+  /* 大会名：流れる大きな文字と、左右から差し込む帯。カメラは、寄りから引いて、ゆっくり寄る */
+  .op-ttl .op-c { animation: opTtlCam 7s cubic-bezier(.2,.7,.25,1) both; }
+  @keyframes opTtlCam { 0% { transform: scale(1.5) translateX(150px); } 24% { transform: scale(1.08) translateX(18px); } 40% { transform: scale(1) translateX(0); } 100% { transform: scale(1.07); } }
+  .op-slab { position: absolute; left: -10%; right: -10%; height: 250px; z-index: 1; pointer-events: none; rotate: -7deg; }
+  .op-slab.l { top: -135px; background: linear-gradient(90deg, var(--ic), color-mix(in srgb, var(--ic) 20%, transparent)); animation: opSlabL 1.1s cubic-bezier(.2,.9,.2,1) .15s both; }
+  .op-slab.r { bottom: -135px; background: linear-gradient(270deg, var(--ic), color-mix(in srgb, var(--ic) 20%, transparent)); animation: opSlabR 1.1s cubic-bezier(.2,.9,.2,1) .3s both; }
+  @keyframes opSlabL { from { translate: -110% 0; } to { translate: 0 0; } }
+  @keyframes opSlabR { from { translate: 110% 0; } to { translate: 0 0; } }
+  html[data-design="fantasy"] .op-slab, html[data-design="gothic"] .op-slab, html[data-design="simple"] .op-slab { opacity: .35; }
+  .op > .tm-mq.t { top: 110px; } .op > .tm-mq.b { bottom: 70px; }
+  .op-team .op-c { display: block; animation: opZoom 2s linear both; }
+  .op-team .tm-mq { opacity: .2; }
+  /* 勝利・優勝：左に半透明の大きなロゴ */
+  .tm-ghost.vc-g, .tm-ghost.gl-g { opacity: .13; z-index: 0; }
+  .vic > .tm-mq.t { top: -40px; } .vic > .tm-mq, .gala > .tm-mq, .cl-brk > .tm-mq, .cl > .tm-mq { opacity: .12; }
+  html.flow .tm-ghost, html.flow .tm-mq { display: none; }
   /* VS：左右から割り込み → 選手が順に飛び出す → 中央に「VS」が叩きつけられて、閃光と揺れ */
   .intro.vsx { animation: vsCam 2.2s cubic-bezier(.2,.8,.2,1) both, vsShake .6s linear 1.95s; }
   @keyframes vsCam { from { transform: scale(1.22); } to { transform: none; } }
@@ -1948,8 +1981,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .intro.vsx.enter .in-half .hd { animation: vsHd .8s cubic-bezier(.2,.9,.2,1) 1.2s both; }
   @keyframes vsHd { from { opacity: 0; translate: 0 -70px; scale: 1.5; } to { opacity: 1; translate: 0 0; scale: 1; } }
   .vs-emb { position: absolute; left: 960px; top: 610px; width: 0; height: 0; z-index: 4; pointer-events: none; }
-  .vs-emb .fx-burst { left: 0; top: 0; z-index: 0; }
-  .vs-emb .fx-burst b { left: -430px; top: -430px; width: 860px; height: 860px; }
   .vs-emb .vs-t { position: absolute; left: -170px; top: -115px; width: 340px; height: 230px; display: flex; align-items: center; justify-content: center; z-index: 1; font-family: var(--disp); font-size: 180px; line-height: 1; color: #fff;
     text-shadow: 0 0 26px var(--accent), 0 0 70px var(--accent), 7px 9px 0 rgba(0,0,0,.65); animation: vsSlam .75s cubic-bezier(.3,.7,.2,1) 1.5s both, vsPulse 2.2s ease-in-out 2.3s infinite; }
   html[data-design="winter"] .vs-emb .vs-t { font-family: "WinterTitle", var(--wf); color: #eaf8ff; text-shadow: 0 0 18px #9fd8ff, 0 0 60px #5fb0e6, 5px 7px 0 rgba(5,30,60,.8); }
@@ -1983,7 +2014,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.stage .rs { --ic: var(--accent); }
   html.stage .rs.enter { animation: rsCam 1.5s cubic-bezier(.15,.8,.2,1); }
   @keyframes rsCam { from { scale: 1.2; filter: blur(12px) brightness(1.6); } to { scale: 1; filter: blur(0) brightness(1); } }
-  html.stage .rs .fx-burst { z-index: 0; top: 56%; } html.stage .rs .fx-burst s { z-index: 3; }
   .rs-flash { animation-delay: .75s; }
   html.stage .rs.enter .rs-team .pt { animation: ptPop .85s cubic-bezier(.2,1.6,.3,1) 1.35s backwards; }
   @keyframes ptPop { from { opacity: 0; scale: 3.4; } to { opacity: 1; scale: 1; } }
@@ -2001,7 +2031,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes vicLogo { from { opacity: 0; transform: perspective(900px) rotateY(-420deg) scale(.1); filter: brightness(3); } to { opacity: 1; transform: none; filter: none; } }
   .vic-nm { font-family: var(--cond); font-weight: 800; font-size: 120px; line-height: 1.08; max-width: 1700px; text-shadow: 0 0 24px rgba(0,0,0,.8), 6px 8px 0 rgba(0,0,0,.45); animation: tnmIce 1.1s cubic-bezier(.3,.7,.2,1) 1.7s both; }
   .vic-sub { font-family: var(--cond); font-weight: 700; font-size: 52px; letter-spacing: .2em; color: #fff; background: rgba(4,10,24,.78); border: 2px solid var(--ic); border-radius: 60px; padding: 8px 30px 8px 40px; margin-top: 8px; animation: inInSoft .8s ease-out 2.5s both; }
-  .vic .fx-burst { top: 56%; z-index: 1; } .vic .fx-burst b { animation: fxRays 4s ease-out var(--bd) both, opSpin 22s linear 4.8s infinite; }
   .vic-rain { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
   .vic-rain i { position: absolute; left: var(--x); top: -40px; width: 14px; height: 30px; border-radius: 3px; background: color-mix(in srgb, var(--ic) 70%, #fff); opacity: 0; animation: vicFall var(--t) linear var(--d) infinite; }
   .vic-rain i:nth-child(3n) { background: #fff; width: 10px; height: 22px; } .vic-rain i:nth-child(3n+1) { background: var(--gold, #ffd24a); }
@@ -2031,7 +2060,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.flow .fin-mvp .nm .tmi { font-size: .6em; } html.flow .fin-mvp .nm .tmi .fin-logo { width: 2em; height: 2em; font-size: .7em; } html.flow .fin-mvp .nm .all { font-size: .6em; padding: 0; }
   /* 優勝・決勝戦へ進出 */
   .fin.gala { overflow: hidden; gap: 16px; padding-bottom: 64px; --ic: var(--accent); }
-  .gala .fx-burst { top: 54%; z-index: 0; } .gala .fx-burst b { animation: fxRays 4s ease-out var(--bd) both, opSpin 26s linear 4.5s infinite; }
   .gala .vic-rain { z-index: 1; }
   .gala-beam { position: absolute; top: -80px; width: 520px; height: 1250px; z-index: 0; pointer-events: none; transform-origin: 50% 0;
         background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 88%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
@@ -2072,7 +2100,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.flow .fin.prize, html.flow .fin.mvp_prize, html.flow .fin.mvp { padding-bottom: 1em; }
   /* 本日の全試合が終了：大会名 → 見出し → 次の配信の日時（大きく）→ 勝ち進んだチーム → ひとこと。上から順に現れる */
   .cl-brk .cl-c { gap: 22px; padding-bottom: 70px; }
-  .cl-brk .fx-burst { top: 44%; z-index: 0; opacity: .7; }
   .cl-brk .cl-name { font-size: 56px; letter-spacing: .14em; color: #fff; padding: 8px 52px; border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent); background: linear-gradient(90deg, transparent, rgba(4,10,26,.72) 16%, rgba(4,10,26,.72) 84%, transparent); animation: clDrop .9s cubic-bezier(.2,.8,.2,1) .3s both; }
   .cl-brk .cl-end { font-size: 112px; animation: clBlurIn 1.5s cubic-bezier(.2,.8,.2,1) 1.2s both; }
   .cl-rule { width: 1100px; height: 5px; background: linear-gradient(90deg, transparent, var(--gold, #ffd978), transparent); box-shadow: 0 0 24px var(--gold, #ffd978); animation: clRule 1.1s ease-out 2.3s both; }
@@ -2102,7 +2129,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes iceBreath { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 22px rgba(160,220,255,.8)); } }
   @keyframes iceChar { 0% { opacity: 0; transform: translateY(-30px) scale(1.25); filter: blur(14px) brightness(3); } 100% { opacity: 1; transform: none; filter: none; } }
   html[data-design="winter"] .iv-timer .iv-who { font-family: var(--cond); font-weight: 800; color: var(--ice); -webkit-text-fill-color: var(--ice); background: none; -webkit-text-stroke: 0; text-shadow: 0 0 10px rgba(0,0,0,.8); }
-  .op > .fx-burst { top: 50%; z-index: 0; opacity: .65; }
   #screen > .soft-in { animation: softIn .8s ease both !important; }
   @keyframes softIn { from { opacity: 0; } to { opacity: 1; } }
   #screen > .rv { transition: opacity .55s ease; }
@@ -2657,7 +2683,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var b = el("div", "sq" + (cls ? " " + cls : "") + (item ? " used" : "") + (item && k !== undefined && item.s === k ? " pop" : ""));
     b.style.left = x + "px"; b.style.top = y + "px";
     if (item && k !== undefined && item.s === k && replay) b.style.setProperty("--el", Math.max(0, (NOW() - replay.start - stepStart(replay.lv, item.s)) / 1000).toFixed(2) + "s");      // このBANが出てからの経過：画面を描き直しても、演出が最初からやり直しにならない
-    if (item) art(item, b); else b.appendChild(el("div", "lock", "🔒"));
+    if (item) { art(item, b); faceCard(b); } else b.appendChild(el("div", "lock", "🔒"));
     return b;
   }
   function renderBpStage(lv, k) {
@@ -2754,7 +2780,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   // ═══ flow：スマホなど狭い画面のBAN/PICKの画面 ═══
   function fsq(item, k) {
     var b = el("div", "fsq" + (item ? " used" : "") + (item && k !== undefined && item.s === k ? " pop" : ""));
-    if (item) art(item, b); else b.appendChild(el("div", "lock", "🔒"));
+    if (item) { art(item, b); faceCard(b); } else b.appendChild(el("div", "lock", "🔒"));
     return b;
   }
   function smalls(list, k) {
@@ -3243,7 +3269,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     wrap.setAttribute("data-gala", key); wrap.setAttribute("data-mode", "champion");
     if (okColor(ts[0].color)) wrap.style.setProperty("--ic", ts[0].color);
     wrap.appendChild(el("div", "gala-beam l")); wrap.appendChild(el("div", "gala-beam r"));
-    wrap.appendChild(fxBurst(.5, "big"));
+    wrap.appendChild(ghostLogo(ts[0], "gl-g"));
+    wrap.appendChild(marquee(title, "b"));
     wrap.appendChild(fxRain());
     var tt = el("div", "gala-title");
     Array.from(title).forEach(function (ch, k) { var s = el("i", "", ch); s.style.setProperty("--i", k); tt.appendChild(s); });
@@ -3266,7 +3293,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function victoryScene(res, team) {
     var w = opBase("vic");
     if (okColor(team.color)) w.style.setProperty("--ic", team.color);
-    w.appendChild(fxBurst(.75, "big"));
+    w.appendChild(ghostLogo(team, "vc-g"));
+    w.appendChild(marquee("WINNER", "t"));
+    w.appendChild(marquee(team.name || "", "b"));
     w.appendChild(fxRain());
     var c = el("div", "vic-c");
     var word = el("div", "vic-w");
@@ -3324,7 +3353,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (arr(res.gbans).length && kind === "stage") wrap.appendChild(gbPanel(res.gbans));
     if (!again && kind === "stage") {                                              // 戦績の入り：光の帯が横切って、チームが叩きつけられ、点が弾ける
       var won = winnerOf(res); if (won && okColor(won.color)) wrap.style.setProperty("--ic", won.color);
-      wrap.appendChild(fxBurst(.9)); wrap.appendChild(fxWipe()); wrap.appendChild(el("div", "vs-flash rs-flash"));
+      wrap.appendChild(fxWipe()); wrap.appendChild(el("div", "vs-flash rs-flash"));
     }
     screenEl.replaceChildren(wrap);
     fitAll(wrap);
@@ -3981,13 +4010,42 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   // ── 場面の切り替わりの演出：光の帯が横切る／輪と光と粒が弾ける（形と色は、CSSで、デザインごとに変える） ──
   function fxWipe() { var w = el("div", "fx-wipe"); for (var i = 0; i < 3; i++) w.appendChild(el("i")); return w; }
-  function fxBurst(delay, cls) {
-    var b = el("div", "fx-burst" + (cls ? " " + cls : ""));
-    b.style.setProperty("--bd", delay + "s");
-    b.appendChild(el("b"));
-    for (var i = 0; i < 3; i++) { var r = el("i"); r.style.setProperty("--k", i); b.appendChild(r); }
-    for (var k = 0; k < 22; k++) { var s = el("s"); s.style.setProperty("--a", (k * 360 / 22 + (k % 3) * 6) + "deg"); s.style.setProperty("--r", (420 + (k * 137) % 460) + "px"); b.appendChild(s); }
-    return b;
+  // ── チーム紹介の構図：左に、半透明の大きなロゴ／右に、ふつうの大きさのロゴとチーム名。カメラは、画面全体（.tm-world）を動かす ──
+  function ghostLogo(c, cls) { var g = el("div", "tm-ghost" + (cls ? " " + cls : "")); g.appendChild(finLogo(c || {})); return g; }
+  function marquee(text, cls) { var s = String(text || ""), one = s + "\u3000\u3000", n = Math.max(2, Math.ceil(40 / (s.length + 2))), all = ""; while (n--) all += one; return el("div", "tm-mq " + cls, all + all); }
+  function teamBig(name) {
+    var u = 0;
+    Array.prototype.forEach.call(name || "", function (ch) { u += /[\x00-\x7f]/.test(ch) ? 0.6 : 1; });
+    var fs = Math.max(84, Math.min(136, Math.floor(940 / ((u + 0.4) * 1.08))));
+    var d = lineEl("tm-nm", "", fs);
+    d.textContent = u * fs * 1.08 > 960 ? jpLines(name || "", 940 / (fs * 1.06)).join("\n") : (name || "");
+    d.style.fontSize = fs + "px";
+    return d;
+  }
+  function teamStage(tm, label, players, cam) {
+    var w = el("div", "tm-world" + (cam ? " cam" : ""));
+    w.appendChild(marquee(tm.abbr || tm.name, "t"));
+    w.appendChild(marquee(tm.name || tm.abbr, "b"));
+    w.appendChild(el("div", "tm-cut"));
+    w.appendChild(ghostLogo(tm));
+    var m = el("div", "tm-main");
+    m.appendChild(el("div", "tm-label", label));
+    m.appendChild(finLogo(tm));
+    m.appendChild(teamBig(tm.name));
+    if (tm.reading) m.appendChild(el("div", "tm-rd", tm.reading));
+    m.appendChild(el("div", "tm-bar"));
+    if (arr(players).length) {
+      var mem = el("div", "tm-mem");
+      arr(players).slice(0, 5).forEach(function (pl, k) {
+        var one = el("div", "tm-m"), pic = el("div", "pic");
+        one.style.setProperty("--n", k);
+        if (pl.avatar) { var im = new Image(); im.src = pl.avatar; im.alt = ""; pic.appendChild(im); } else pic.textContent = (pl.name || "").slice(0, 1);
+        one.appendChild(pic); one.appendChild(el("span", "", pl.name || "")); mem.appendChild(one);
+      });
+      m.appendChild(mem);
+    }
+    w.appendChild(m);
+    return w;
   }
   function introAvatar(p, withDeco) {
     var av = el("div", "in-av"), pic = el("div", "pic");
@@ -4057,6 +4115,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (ph.kind === "caster") {
       w = introBase("");
       if (ph.idx === 0) w.classList.add("t-hero2");
+      w.appendChild(marquee("CASTER", "t"));
+      w.appendChild(marquee("CASTER", "b"));
       w.appendChild(introTag("キャスター自己紹介", ph.idx === 0));
       row = el("div", "in-row");
       row.appendChild(introAvatar(ph.p, true));
@@ -4075,14 +4135,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       w.classList.add("t-hero");
       var sideTag = introTag(ph.side === "survivor" ? "サバイバーチーム" : "ハンターチーム");          // 真ん中に、どーんと出て、左上へ移る（どちらのチームか、すぐ分かる）
       sideTag.classList.add("hero", ph.side === "survivor" ? "sv" : "hn");
-      w.appendChild(sideTag);
       w.appendChild(fxWipe());
-      w.appendChild(fxBurst(2.65));                                    // チームのロゴが、大きく現れる瞬間に弾ける
-      var box = el("div", "in-team");
-      box.appendChild(finLogo(tm));
-      box.appendChild(el("div", "tnm", tm.name || ""));
-      if (tm.reading) box.appendChild(el("div", "trd", tm.reading));
-      w.appendChild(box);
+      w.appendChild(teamStage(tm, ph.side === "survivor" ? "SURVIVOR TEAM" : "HUNTER TEAM", tm.players, true));
+      w.appendChild(sideTag);                                          // 場面の名前は、カメラの外（いつも手前）
       w.appendChild(introTimerBox(""));
       return w;
     }
@@ -4092,13 +4147,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       w.classList.add("pl-scene");
       if (ph.first) { w.classList.add("t-hero2"); w.appendChild(fxWipe()); }
       w.appendChild(introTag("選手紹介", ph.first));
+      w.appendChild(ghostLogo(p, "pl-g"));                              // 左に、半透明の大きなチームロゴ（選手紹介の最中は、動かさない）
       row = el("div", "in-row");
       row.appendChild(introAvatar(p, false));
       var inf = el("div", "in-info");
-      var pill = el("div", "in-pill in-teamtag");                       // チーム名（ロゴつき）は、場面の名前「選手紹介」の近くに
+      var pill = el("div", "in-pill in-teamtag");                       // チーム名（ロゴつき）は、名前のすぐ上に（場面の名前「選手紹介」と重ならない）
       pill.appendChild(finLogo(p));
       pill.appendChild(el("span", "tn2", p.team || ""));
-      w.appendChild(pill);
+      inf.appendChild(pill);
       inf.appendChild(el("div", "in-nm", p.name || ""));
       if (p.reading) inf.appendChild(el("div", "in-rd", p.reading));
       if (p.fav) inf.appendChild(kvRow("得意キャラ", p.fav));
@@ -4120,6 +4176,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     [["sv", s, "SURVIVOR"], ["hn", h, "HUNTER"]].forEach(function (x) {                // 選手のアイコンは、真ん中寄りに（サバイバー4人・ハンター1人は、大きめ）
       var half = el("div", "in-half " + x[0]);
       half.appendChild(el("div", "bgc"));
+      half.appendChild(ghostLogo(x[1]));
       var bx = el("div", "box");
       bx.appendChild(el("div", "side", x[2]));
       var hd = el("div", "hd");
@@ -4141,7 +4198,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     });
     ambient(w);
     crackRandom(w); w.appendChild(el("div", "in-slash"));
-    var emb = el("div", "vs-emb"); emb.appendChild(fxBurst(1.95)); emb.appendChild(el("div", "vs-t", "VS")); w.appendChild(emb);
+    var emb = el("div", "vs-emb"); emb.appendChild(el("div", "vs-t", "VS")); w.appendChild(emb);
     w.appendChild(el("div", "vs-flash"));
     w.appendChild(el("div", "in-cd"));                                  // 10秒前から、大きなカウントダウンを、上から被せる
     w.appendChild(introTimerBox(iv.confirmed ? "試合開始まで" : "試合予定時刻まで"));       // 予定の時刻は、ただの予定。確認が済んだら、本当の開始までを数える
@@ -4175,11 +4232,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function openScene(ph, op) {
     var w, c;
     if (ph.kind === "title") {
-      w = opBase(); c = el("div", "op-c");
+      w = opBase("op-ttl"); c = el("div", "op-c");
       c.appendChild(el("div", "op-sub", "TOURNAMENT"));
       c.appendChild(lineEl("op-title", op.title || "", 170));
       c.appendChild(el("div", "op-line"));
-      w.appendChild(c); w.appendChild(fxBurst(.5, "big")); return w;
+      w.insertBefore(marquee("IDENTITY V TOURNAMENT", "t"), w.firstChild.nextSibling);
+      w.appendChild(marquee(op.title || "", "b"));
+      w.appendChild(el("i", "op-slab l")); w.appendChild(el("i", "op-slab r"));
+      w.appendChild(c); return w;
     }
     if (ph.kind === "organizer") {
       w = opBase("op-org"); c = el("div", "op-c");
@@ -4190,10 +4250,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (ph.kind === "team") {
       var tm = arr(op.teams)[ph.i] || {};
       w = opBase("op-team"); if (okColor(tm.color)) w.style.setProperty("--ic", tm.color);
-      w.appendChild(el("div", "op-tun"));
       c = el("div", "op-c");
-      c.appendChild(finLogo(tm));
-      c.appendChild(lineEl("op-nm", tm.name || "", 110));
+      c.appendChild(teamStage(tm, "TEAM " + (ph.i < 9 ? "0" : "") + (ph.i + 1), tm.players, false));
       w.appendChild(c); return w;
     }
     if (ph.kind === "tagline") {
@@ -4531,9 +4589,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
             c.appendChild(tr);
           }
           c.appendChild(el("div", "cl-thx1", "進出したチームのさらなる活躍をお見逃しなく"));
-          w.appendChild(fxBurst(.6, "big")); w.appendChild(fxWipe());
+          w.appendChild(marquee("THANK YOU FOR WATCHING", "b")); w.appendChild(fxWipe());
         } else {
-          w.appendChild(fxBurst(.6, "big")); w.appendChild(fxWipe());
+          w.appendChild(marquee("THANK YOU FOR WATCHING", "b")); w.appendChild(fxWipe());
           c.appendChild(el("div", "cl-end", "大会終了"));
           c.appendChild(el("div", "cl-rule"));
           c.appendChild(lineEl("cl-title", cl.title || "", 92));
