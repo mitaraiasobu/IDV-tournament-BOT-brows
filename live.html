@@ -20,6 +20,8 @@
                unicode-range: U+3005-3006, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF; font-display: swap; }
   /* ウィンターの見出し用（インクがたれたような明朝・OFL）。公開サイトの Winter フォルダ。大会名・チーム名・選手名には使わない */
   @font-face { font-family: "WinterTitle"; src: url("Winter/FeelingOfFear_v1.0b/FeelingOfFear.ttf") format("truetype"); font-display: swap; }
+  /* 細い明朝（漢字も、かなと同じ太さ）：「決勝戦へ進出」の画面の文字 */
+  @font-face { font-family: "GLite"; src: url("Fantasy/ki_kokumin/font_1_kokumr_1.00_rls.ttf") format("truetype"); font-display: swap; }
   @font-face { font-family: "Hangyaku"; src: url("Fantasy/hangyaku-font/Hangyaku-0vRGR.ttf") format("truetype"); font-display: swap; }
   :root {
     --bg: #0b1230; --panel: #121a3d; --panel2: #1a2450; --text: #eceff6; --sub: #98a1b5;
@@ -2162,6 +2164,50 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.flow .gala-soft, html.flow .gala .vic-rain { display: none; }
   html.flow .gala-title { font-size: 2.4em; white-space: normal; flex-wrap: wrap; } html.flow .gala-teams { flex-wrap: wrap; gap: 1em; }
   html.flow .gala-lg, html.flow .gala-lg .fin-logo { width: 9em; height: 9em; } html.flow .gala-name { font-size: 1.8em !important; } html.flow .gala-sub { font-size: 1em; }
+  /* 決勝戦へ進出：紹介のVSと同じ装い（左右の色・亀裂・大きな半透明のロゴ）を、夜の暗さにして、スポットライトで照らす。奥から迫ってくる */
+  html:has(.adv-face) #bg { filter: brightness(.3) saturate(.85); }
+  .intro.vsx.adv-face { animation: none; perspective: 1800px; perspective-origin: 50% 50%; background: #02060f; }
+  .adv-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .adv-cam::before { content: ""; position: absolute; left: -900px; right: -900px; top: -700px; bottom: -700px; background: #030a17; }
+  .intro.adv-face .in-half.sv { --fx: 1; --on: .7s; } .intro.adv-face .in-half.hn { --fx: -1; --on: 5.3s; }       /* ロゴと名前は、まん中の側が奥へ下がる角度で、向かい合う。--on＝そのチームの灯りが点く時刻 */
+  .intro.adv-face .in-half.sv { clip-path: none; }                                     /* 左右の色は、亀裂の線を入れず、まん中で静かに混ざる */
+  .intro.adv-face .in-half.hn { clip-path: none; }
+  .intro.adv-face .in-half .bgc { left: -900px; right: -900px; }                       /* カメラが寄っても、端の切れ目が見えないように、色は外まで広げる */
+  .intro.adv-face .in-half.hn .bgc { -webkit-mask-image: linear-gradient(90deg, transparent 46.4%, #000 53.6%); mask-image: linear-gradient(90deg, transparent 46.4%, #000 53.6%); }
+  html[data-design] .intro.enter.adv-face .in-half .bgc { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 42%, #061a30), color-mix(in srgb, var(--ic) 20%, #020b16) 75%, color-mix(in srgb, var(--ic) 12%, #020b16)); animation: advRoom 1.4s ease var(--on) both; }
+  @keyframes advRoom { from { filter: brightness(.05); } to { filter: brightness(.37) saturate(1.22) contrast(1.1); } }
+  .intro.adv-face .gt-dust { opacity: .25; }
+  .intro.adv-face .in-half .tm-ghost { z-index: 0; margin-top: 90px; animation: advGhost 2.85s cubic-bezier(.16,.8,.18,1) calc(var(--on) + .4s) both; }       /* 後ろの大きなロゴは、滑り込んで、チーム名が出きるときに止まる。そのあとは単独では動かさない */
+  .intro.adv-face .in-half.sv .tm-ghost { margin-left: -90px; }
+  .intro.adv-face .in-half .tm-ghost .fin-logo { opacity: .45; }
+  @keyframes advGhost { from { opacity: 0; transform: translateX(calc(var(--fx) * -340px)) scale(2.1); } to { opacity: .2; transform: translateX(calc(var(--fx) * 60px)) scale(1.4); } }
+  .intro.enter.adv-face .in-half .box { position: absolute; left: 0; right: 0; top: 292px; bottom: auto; width: auto; height: 640px; transform: none; display: block; padding: 0; margin: 0; animation: none; }
+  .intro.vsx.enter.adv-face .in-half .hd { position: absolute; top: 0; width: 660px; display: flex; flex-direction: column; align-items: center; gap: 44px; margin: 0; transform: perspective(1100px) rotateY(calc(var(--fx) * 13deg)); animation: none; }
+  .intro.vsx.enter.adv-face .in-half.sv .hd { left: 40px; right: auto; } .intro.vsx.enter.adv-face .in-half.hn .hd { right: 40px; left: auto; }
+  .intro.adv-face .in-half .hd .fin-logo { width: 400px !important; height: 330px !important; display: flex !important; align-items: center; justify-content: center; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; animation: advLogo 1.6s cubic-bezier(.16,.8,.18,1) calc(var(--on) + .15s) both !important; }
+  @keyframes advLogo { from { opacity: 0; filter: brightness(.05) blur(8px); scale: .82; } 35% { opacity: 1; } to { opacity: 1; filter: brightness(1) blur(0px); scale: 1; } }
+  .intro.adv-face .in-half .hd .fin-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 0 !important; }
+  .intro.adv-face .in-half .hd .fin-logo.auto { font-family: "GLite", var(--cond) !important; font-weight: 400; font-size: var(--afs, 210px) !important; line-height: 1 !important; white-space: nowrap; color: #f2fbff !important; text-shadow: 0 0 24px rgba(170,215,255,.9), 0 0 90px rgba(95,176,230,.6), 8px 12px 0 rgba(3,16,34,.7) !important; }
+  .intro.adv-face .in-half .hd .tnm { position: static; max-width: 660px; margin: 0; padding: 14px 20px; text-align: center; white-space: pre-line; transform: none; background: none; -webkit-text-stroke: 0; font-family: "GLite", var(--cond); font-weight: 400; font-size: var(--nfs, 66px) !important; line-height: 1.25; color: #fff; -webkit-text-fill-color: #fff; text-shadow: 0 0 16px rgba(120,190,255,.55), 0 4px 6px #021022, 0 8px 28px #000; animation: advName 1.3s cubic-bezier(.16,.8,.18,1) calc(var(--on) + 1.95s) both; }
+  html[data-design="winter"] .intro.adv-face .in-half .hd .tnm { font-family: "GLite", var(--wf); font-weight: 400; }
+  @keyframes advName { from { opacity: 0; translate: 0 70px; filter: blur(14px); letter-spacing: .3em; } to { opacity: 1; translate: 0 0; filter: blur(0px); letter-spacing: 0em; } }
+  html[data-design="fantasy"] .intro.adv-face .in-half .hd .fin-logo.auto, html[data-design="gothic"] .intro.adv-face .in-half .hd .fin-logo.auto, html[data-design="fantasy"] .intro.adv-face .in-half .hd .tnm, html[data-design="gothic"] .intro.adv-face .in-half .hd .tnm { color: var(--gold) !important; -webkit-text-fill-color: var(--gold); }
+  .adv-vig, .adv-spot, .adv-snow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .adv-vig { z-index: 22; background: radial-gradient(ellipse 75% 62% at 50% 46%, transparent 40%, rgba(0,2,9,.55) 78%, rgba(0,1,6,.88) 100%), linear-gradient(180deg, rgba(0,1,8,.55), transparent 26%, transparent 80%, rgba(0,2,10,.28)); }
+  .adv-spot { z-index: 23; mix-blend-mode: screen; animation: advLight .9s linear both; }
+  .adv-spot svg { display: block; overflow: visible; }
+  @keyframes advLight { 0% { opacity: 0; } 12% { opacity: .9; } 22% { opacity: .2; } 50%, 100% { opacity: 1; } }
+  .adv-snow { z-index: 27; }
+  .adv-mid { position: absolute; left: 680px; top: 382px; width: 560px; z-index: 30; pointer-events: none; }
+  .adv-mid::before { content: ""; position: absolute; left: -60px; right: -60px; top: -70px; bottom: -80px; z-index: -1; background: radial-gradient(closest-side, rgba(1,6,18,.82), rgba(1,6,18,0)); animation: advFade 1.2s ease 10.1s both; }
+  .adv-mid svg { display: block; overflow: visible; }
+  .adv-ttl { animation: advIn 1.5s cubic-bezier(.16,.8,.18,1) 10.4s both; }
+  .adv-rule { width: 380px; height: 2px; margin: 6px auto 16px; background: linear-gradient(90deg, transparent, #bfe2ff, transparent); animation: advFade 1s ease 10.9s both; }
+  .adv-rule.low { margin: 10px auto 0; animation-delay: 12s; }
+  .adv-date { animation: advIn 1.5s cubic-bezier(.16,.8,.18,1) 11.6s both; }
+  html[data-design="fantasy"] .adv-rule, html[data-design="gothic"] .adv-rule { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  @keyframes advIn { from { opacity: 0; transform: perspective(900px) translateZ(-700px); filter: blur(10px); } to { opacity: 1; transform: perspective(900px) translateZ(0px); filter: blur(0px); } }
+  @keyframes advFade { from { opacity: 0; } to { opacity: 1; } }
   /* 英字（Anton など、太さが1つのフォント）を、無理に太くしない：小さい文字がつぶれないように */
   html { font-synthesis-weight: none; }
   .fin.prize, .fin.mvp_prize, .fin.mvp { padding-bottom: 90px; }
@@ -3330,10 +3376,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function renderChampion(data) {
     var f = data.finale, c = f.champion || {}, ts = f.advance && arr(f.teams).length ? arr(f.teams) : [c];
     var title = f.advance ? (f.advance_title || "決勝戦へ進出") : "CHAMPION";
+    var when = f.advance ? advWhen(f.next) : "";
     var none = !f.advance && (f.interview || {}).none;
-    var key = JSON.stringify([title, ts.map(function (t) { return [t.name, logoSrc(t)]; }), !!none]);
+    var key = JSON.stringify([title, ts.map(function (t) { return [t.name, logoSrc(t)]; }), !!none, when]);
     var cur = screenEl.firstChild;
     if (cur && cur.getAttribute && cur.getAttribute("data-gala") === key) return;     // データの更新では、やり直さない
+    if (f.advance && ts.length === 2 && kind === "stage") { screenEl.replaceChildren(faceOff(title, ts, key, f.next)); return; }     // 進出する2チーム：厳かな、にらみ合いの画面
     var wrap = el("div", "fin champion gala enter" + (f.advance ? " adv" : "") + " n" + Math.min(4, ts.length));
     wrap.setAttribute("data-gala", key); wrap.setAttribute("data-mode", "champion");
     if (okColor(ts[0].color)) wrap.style.setProperty("--ic", ts[0].color);
@@ -3358,11 +3406,167 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       row.appendChild(one);
     });
     wrap.appendChild(row);
-    wrap.appendChild(el("div", "gala-sub", f.advance ? "おめでとうございます" : "優勝おめでとうございます"));
+    if (when) wrap.appendChild(el("div", "gala-sub", ((f.next || {}).round || "次のラウンド") + "　" + when));      // 次の配信の日時
+    if (!f.advance) wrap.appendChild(el("div", "gala-sub", "優勝おめでとうございます"));          // お祝いの言葉は、優勝のときだけ（進出は、何も添えない）
     if (none) wrap.appendChild(el("div", "gala-sub fin-none", "今回このチームはインタビューを行わないことになりました。"));
     wrap.appendChild(fxWipe());
     wrap.appendChild(el("div", "vs-flash vic-flash"));
     screenEl.replaceChildren(wrap);
+  }
+  function advDate(nx) {                                                               // 次の配信の日時：{d:「12月10日」, t:「20:00」}（決まっていなければ null）。当日は「本日」、次の日は「明日」。それより先は日付
+    if (!nx || !nx.at) return null;
+    var d = new Date(nx.at * 1000), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var left = Math.round((day(d) - day(new Date())) / 86400000);
+    return { d: left === 0 ? "本日" : left === 1 ? "明日" : (d.getMonth() + 1) + "月" + d.getDate() + "日", t: two(d.getHours()) + ":" + two(d.getMinutes()) };
+  }
+  function advWhen(nx) { var w = advDate(nx); return w ? w.d + (w.d.length > 2 ? " " : "") + w.t + "から" : ""; }
+  var advIceNo = 0;
+  function iceText(text, fs, w, sp, bright) {                                           // 暗い氷の文字：深い青の氷。上と下の端が白く光り、中に割れ目と反射。bright＝明るい氷（日時）
+    var id = "advIce" + (advIceNo++), h = Math.round(fs * 1.5), cy = h / 2, design = document.documentElement.getAttribute("data-design");
+    var gold = design === "fantasy" || design === "gothic";
+    var safe = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    var seed = 5 + advIceNo * 31 + safe.length, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var t = function (extra) { return '<text x="' + (w / 2 + sp / 2) + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" font-family="GLite, serif" font-size="' + fs + '" letter-spacing="' + sp + '" ' + extra + '>' + safe + '</text>'; };
+    var st = gold ? (bright ? [["0", "#fffaf0"], [".45", "#ffeab8"], [".55", "#e8c168"], ["1", "#fff3d0"]] : [["0", "#fff0c8"], [".16", "#d3a94e"], [".48", "#8a6420"], [".53", "#4a3310"], [".82", "#80591c"], ["1", "#f0cf80"]])
+      : (bright ? [["0", "#ffffff"], [".45", "#e4f4ff"], [".55", "#a9d2f2"], ["1", "#ffffff"]] : [["0", "#d6efff"], [".16", "#7fa9d0"], [".48", "#31567f"], [".53", "#12294a"], [".82", "#2b5380"], ["1", "#9fcdf0"]]);
+    var fac = "", i, k;
+    for (i = 0; i < Math.round(w / 38); i++) { var x = R() * w, y = R() * h, q = 14 + R() * 46; fac += '<polygon points="' + x + ',' + y + ' ' + (x + q) + ',' + (y - q * .7) + ' ' + (x + q * 1.5) + ',' + (y + q * .2) + ' ' + (x + q * .4) + ',' + (y + q * .8) + '" fill="' + (R() < .6 ? "#cfeaff" : "#02101f") + '" opacity="' + (bright ? .08 + R() * .14 : .1 + R() * .24) + '"/>'; }
+    for (i = 0; i < Math.round(w / 70); i++) { var px = R() * w, py = h * .1 + R() * h * .8, path = "M" + px + " " + py; for (k = 0; k < 4; k++) { px += (R() - .3) * 34; py += (R() - .5) * 30; path += " L" + px + " " + py; } fac += '<path d="' + path + '" fill="none" stroke="#eaf8ff" stroke-width="' + (.6 + R() * 1.1) + '" opacity="' + (.2 + R() * .35) + '"/>'; }
+    for (i = 0; i < w / 5; i++) fac += '<circle cx="' + R() * w + '" cy="' + R() * h + '" r="' + (.5 + R() * 1.3) + '" fill="#fff" opacity="' + (.15 + R() * .5) + '"/>';
+    return '<svg width="' + w + '" height="' + h + '" role="img" aria-label="' + safe.replace(/"/g, "&quot;") + '"><defs><linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="' + (cy - fs * .52) + '" x2="0" y2="' + (cy + fs * .52) + '">'
+      + st.map(function (c) { return '<stop offset="' + c[0] + '" stop-color="' + c[1] + '"/>'; }).join("") + '</linearGradient><clipPath id="' + id + 'c">' + t("") + '</clipPath></defs>'
+      + t('fill="none" stroke="' + (gold ? "#c9922c" : "#3f8fd6") + '" stroke-width="' + (fs * .12) + '" opacity="' + (bright ? .55 : .6) + '" style="filter:blur(' + (fs * .13) + 'px)"')
+      + '<g transform="translate(' + (fs * .04) + ',' + (fs * .07) + ')">' + t('fill="#010713"') + '</g>'
+      + t('fill="url(#' + id + 'g)"') + '<g clip-path="url(#' + id + 'c)">' + fac + '</g>'
+      + t('fill="none" stroke="' + (gold ? "#fff2cc" : "#dff3ff") + '" stroke-width="' + (bright ? .8 : 1.5) + '" opacity="' + (bright ? .7 : .85) + '"') + '</svg>';
+  }
+  var ADV_ON = [700, 5300], ADV_BACK = 9400;                                            // 1チーム目の灯りが点く時刻・2チーム目の灯りが点く時刻・全体へ引き始める時刻（ミリ秒）
+  function advCamera(cam) {                                                            // 1チーム目を大きく → 名前 → 2チーム目へ振る → 名前 → 全体へ引く
+    var T = 10900, f = function (ms, fx, fy, sc, rz, ry, ease) { return { offset: ms / T, easing: ease || "cubic-bezier(.45,.05,.25,1)", transform: "translate(960px, 540px) rotateY(" + ry + "deg) rotate(" + rz + "deg) scale(" + sc + ") translate(" + (-fx) + "px, " + (-fy) + "px)" }; };
+    if (!cam.animate) return;
+    cam.animate([
+      f(0, 330, 560, 3.1, -8, 30), f(700, 330, 560, 3.1, -8, 30, "cubic-bezier(.15,.7,.25,1)"), f(2500, 385, 455, 2.2, -1.5, 8, "linear"), f(2700, 385, 460, 2.22, -1, 6),
+      f(3800, 420, 590, 1.62, 0, -7, "linear"), f(4600, 430, 592, 1.68, 0, -9, "cubic-bezier(.7,0,.2,1)"),
+      f(5300, 1590, 560, 3.1, 8, -30, "cubic-bezier(.15,.7,.25,1)"), f(7100, 1535, 455, 2.2, 1.5, -8, "linear"), f(7300, 1535, 460, 2.22, 1, -6),
+      f(8400, 1500, 590, 1.62, 0, 7, "linear"), f(ADV_BACK, 1490, 592, 1.68, 0, 9, "cubic-bezier(.6,0,.15,1)"),
+      f(T, 960, 540, 1, 0, 0)
+    ], { duration: T, fill: "both" });
+    cam.animate([{ scale: "1" }, { scale: "1.05" }], { duration: 24000, delay: T, fill: "forwards", easing: "linear" });
+  }
+  function faceSpots(cols, wrap) {                                                    // スポットライト：上の外側から、それぞれのチームへ斜めに落ちる。やわらかい光の筒と、雪の上の光だまり
+    var L = [{ sx: 150, tx: 400, on: ADV_ON[0], col: cols[0] }, { sx: 1770, tx: 1520, on: ADV_ON[1], col: cols[1] }];     // はじめは、まっ暗。チームの番が来たら、点く
+    L.forEach(function (s, k) {
+      var d = el("div", "adv-spot"), g = "advG" + k, p = "advP" + k, c = s.col;
+      d.style.animationDelay = (s.on / 1000) + "s";
+      var cone = function (top, bot, blur, op) { return '<polygon points="' + (s.sx - top) + ',-80 ' + (s.sx + top) + ',-80 ' + (s.tx + bot) + ',960 ' + (s.tx - bot) + ',960" fill="url(#' + g + ')" opacity="' + op + '" style="filter:blur(' + blur + 'px)"/>'; };
+      d.innerHTML = '<svg viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true"><defs><linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" x1="' + s.sx + '" y1="-80" x2="' + s.tx + '" y2="960">'
+        + '<stop offset="0" stop-color="#f0f8ff" stop-opacity=".95"/><stop offset=".35" style="stop-color:' + c + '" stop-opacity=".42"/><stop offset=".75" style="stop-color:' + c + '" stop-opacity=".2"/><stop offset="1" style="stop-color:' + c + '" stop-opacity=".04"/></linearGradient>'
+        + '<radialGradient id="' + p + '"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" style="stop-color:' + c + '" stop-opacity=".45"/><stop offset="1" style="stop-color:' + c + '" stop-opacity="0"/></radialGradient></defs>'
+        + cone(46, 390, 34, .62) + cone(22, 250, 16, .45) + cone(8, 130, 10, .28)
+        + '<ellipse cx="' + s.tx + '" cy="955" rx="480" ry="105" fill="url(#' + p + ')" opacity=".72" style="filter:blur(14px)"/>'
+        + '<ellipse cx="' + s.tx + '" cy="400" rx="400" ry="330" fill="url(#' + p + ')" opacity=".2"/>'
+        + '<ellipse cx="' + s.sx + '" cy="-6" rx="190" ry="70" fill="url(#' + p + ')"/></svg>';
+      wrap.appendChild(d);
+    });
+    return L;
+  }
+  function sparkleSnow(L) {                                                            // きらめく雪：光の中の粒は明るく、ときどき十字にまたたく。手前の粒は大きくぼける。絵は先に1枚だけ作って、使い回す（OBSを重くしない）
+    var cv = el("canvas", "adv-snow"); cv.width = 1920; cv.height = 1080;
+    var x = cv.getContext && cv.getContext("2d");
+    if (!x) return cv;
+    var sprite = function (mid) {
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var q = c.getContext("2d"), g = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(240,249,255,1)"); g.addColorStop(mid, "rgba(190,222,255,.5)"); g.addColorStop(1, "rgba(160,200,255,0)");
+      q.fillStyle = g; q.fillRect(0, 0, 64, 64); return c;
+    };
+    var dot = sprite(.45), soft = sprite(.6), star = document.createElement("canvas");
+    star.width = star.height = 64;
+    var q = star.getContext("2d");
+    [0, Math.PI / 2].forEach(function (an) {
+      q.save(); q.translate(32, 32); q.rotate(an);
+      var g = q.createLinearGradient(-32, 0, 32, 0); g.addColorStop(0, "rgba(180,220,255,0)"); g.addColorStop(.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(180,220,255,0)");
+      q.fillStyle = g; q.fillRect(-32, -1.2, 64, 2.4); q.restore();
+    });
+    q.drawImage(dot, 24, 24, 16, 16);
+    var seed = 99, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, F = [];
+    for (var i = 0; i < 520; i++) F.push({ x: R() * 2100 - 90, y: R() * 1200, z: Math.pow(R(), 1.6), s: R(), p: R() * 6.28, g: R() < .24 });
+    function lit(px, py, ms) {
+      var v = 0;
+      if (ms < ADV_BACK + 700) {                                                       // 1チームずつ寄っている間：画面のまん中が、照らされている
+        var on = ms >= L[1].on ? L[1].on : L[0].on, m = Math.min(1, Math.max(0, (ms - on - 200) / 600)), d0 = Math.abs(px - 960) / 640;
+        return d0 < 1 ? (1 - d0 * d0) * m : 0;
+      }
+      L.forEach(function (s) {
+        var k = Math.min(1, Math.max(0, (ms - s.on - 200) / 600)); if (!k) return;
+        var u = (py + 80) / 1040, dd = Math.abs(px - (s.sx + (s.tx - s.sx) * u)) / (46 + 344 * u);
+        if (dd < 1) v = Math.max(v, (1 - dd * dd) * k);
+      });
+      return v;
+    }
+    function draw(ms) {
+      var t = ms / 1000;
+      x.clearRect(0, 0, 1920, 1080); x.globalCompositeOperation = "lighter";
+      F.forEach(function (f) {
+        var near = f.z > .9, py = ((f.y + t * (16 + f.z * 70)) % 1200) - 60, px = f.x + Math.sin(t * (.4 + f.s * .5) + f.p) * (14 + f.z * 30), l = lit(px, py, ms);
+        var r = near ? 7 + f.s * 9 : .7 + f.z * 2.6;
+        x.globalAlpha = Math.min(1, near ? .07 + .18 * l : .16 + .24 * f.z + .6 * l);
+        x.drawImage(near ? soft : dot, px - r * 2, py - r * 2, r * 4, r * 4);
+        if (f.g && !near) {
+          var k = Math.pow(.5 + .5 * Math.sin(t * (1.6 + f.s * 3) + f.p * 3), 4) * (.45 + .55 * l), len = 9 + f.s * 22 * (.5 + l);
+          if (k > .06) { x.globalAlpha = Math.min(1, k); x.drawImage(star, px - len, py - len, len * 2, len * 2); }
+        }
+      });
+    }
+    var start = null, last = 0, seen = false;
+    (function frame(now) {
+      if (cv.isConnected) seen = true; else if (seen) return;                         // 画面が切りかわったら、描くのを止める
+      if (now !== undefined && !cv.advFrozen) { if (start === null) start = now; if (now - last >= 32) { last = now; draw(now - start); } }
+      requestAnimationFrame(frame);
+    })();
+    cv.advDraw = draw;
+    return cv;
+  }
+  function faceOff(title, ts, key, next) {                                            // 決勝戦へ進出：まっ暗な中で、1チームずつ灯りが点いて紹介する。そのあと、まん中に「決勝戦へ進出」と日時。お祝いの言葉は添えない
+    var wrap = el("div", "intro enter vsx adv-face");
+    wrap.setAttribute("data-gala", key); wrap.setAttribute("data-mode", "champion");
+    var two = okColor(ts[0].color) && okColor(ts[1].color) && ts[0].color.toLowerCase() !== ts[1].color.toLowerCase();   // 左右は、かならず色を分ける（同じ色なら、はじめの色）
+    if (two) { wrap.style.setProperty("--sc", ts[0].color); wrap.style.setProperty("--hc", ts[1].color); }
+    var cam = el("div", "adv-cam");                                                     // カメラで動かすのは、チームと灯り。中央の文字と雪は、動かさない
+    ["sv", "hn"].forEach(function (cls, k) {
+      var t = ts[k], half = el("div", "in-half " + cls);
+      half.appendChild(el("div", "bgc"));
+      half.appendChild(ghostLogo(t));
+      var bx = el("div", "box"), hd = el("div", "hd"), mark = finLogo(t);
+      if (mark.classList.contains("auto")) {                                            // ロゴの画像が無いチーム：略称の文字を、大きく（枠は付けない）
+        var mu = 0; Array.prototype.forEach.call(mark.textContent, function (ch) { mu += /[ -~]/.test(ch) ? .66 : 1; });
+        mark.style.setProperty("--afs", Math.floor(Math.min(210, 440 / Math.max(mu, .66))) + "px");
+      }
+      hd.appendChild(mark);
+      var u = 0; Array.prototype.forEach.call(t.name || "", function (ch) { u += /[\x00-\x7f]/.test(ch) ? .56 : 1; });
+      var nm = el("div", "tnm", u * 80 > 660 ? jpLines(t.name || "", 8.6).join("\n") : (t.name || ""));
+      if (u > 18) nm.style.setProperty("--nfs", "52px");
+      hd.appendChild(nm); bx.appendChild(hd); half.appendChild(bx);
+      cam.appendChild(half);
+    });
+    ambient(cam);
+    wrap.appendChild(cam);
+    var L = faceSpots(two ? [ts[0].color, ts[1].color].map(function (c) { return "color-mix(in srgb, " + c + " 55%, #fff)"; }) : ["#96c4ff", "#ffaab4"], cam);
+    advCamera(cam);
+    wrap.appendChild(el("div", "adv-vig"));
+    if (document.documentElement.getAttribute("data-design") === "winter") wrap.appendChild(sparkleSnow(L));
+    var mid = el("div", "adv-mid"), when = advDate(next);                                // 中央：「決勝戦へ進出」→ 日時。2チームを見せ終わってから出る
+    var part = function (cls, html) { var p = el("div", cls); if (html) p.innerHTML = html; mid.appendChild(p); return p; };
+    part("adv-ttl", iceText(title, 50, 560, 10, false));
+    part("adv-rule");
+    if (when) {
+      var dt = part("adv-date", iceText(when.d, 72, 560, 4, true) + iceText(when.t, 88, 560, 6, true));
+      dt.setAttribute("data-when", when.d + " " + when.t);
+      part("adv-rule low");
+    }
+    wrap.appendChild(mid);
+    return wrap;
   }
   function victoryScene(res, team) {
     var w = opBase("vic");
@@ -4957,6 +5161,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     stopIvTimer();
     clearNext();                                                                    // 次のシーンまでの残り時間：シーンごとに、付け直す
     stopIntroTimer();
+    if (data.finale && data.finale.advance && document.fonts && document.fonts.load) document.fonts.load("66px GLite", "決勝戦へ進出");      // 進出の画面の文字は、出番の前に読み込んでおく（途中で字体が変わらないように）
     var fm = finaleMode(data);                                // 優勝画面・インタビュー画面にするか（成績の画面を先に見せる間は、null）
     lastFm = fm;
     updateMusic(data, fm);
