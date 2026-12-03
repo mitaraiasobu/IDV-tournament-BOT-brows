@@ -1893,8 +1893,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     100% { opacity: 1; clip-path: inset(-30% -5% -30% -5%); filter: none; letter-spacing: .06em; } }
   /* 選手紹介：チーム名は、場面の名前の下（左上にグローバルBANがあるときは、右上の場面の名前の下） */
   .intro.pl-scene .in-row { top: 240px; bottom: 200px; }
-  /* ═══ チーム紹介の構図とカメラ：上にロゴとチーム名を横に並べ、真ん中より下にメンバー。ロゴは傾けない・大きくしすぎない ═══ */
+  /* ═══ チーム紹介の構図とカメラ：左に半透明の大きなロゴ（傾けない）、右はロゴとチーム名を横に並べ、その下にメンバー。画面の中央の集中線は使わない ═══ */
   .tm-world { position: absolute; inset: 0; z-index: 2; transform-origin: 0 0; text-align: left; }
+  .tm-cut { position: absolute; top: -30%; bottom: -30%; left: 820px; right: -420px; transform: skewX(-14deg); border-left: 12px solid var(--ic);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 30%, rgba(2,4,9,.86)), rgba(3,5,10,.8) 62%); box-shadow: -34px 0 0 -16px color-mix(in srgb, var(--ic) 55%, transparent), -80px 0 0 -52px color-mix(in srgb, var(--ic) 40%, transparent); }
   .tm-ghost { position: absolute; left: -250px; top: -85px; width: 1250px; height: 1250px; opacity: .2; pointer-events: none; animation: tmGhost 22s linear both; }
   .tm-ghost .fin-logo { width: 100% !important; height: 100% !important; font-size: 420px !important; border-width: 22px !important; box-shadow: none !important; animation: none !important; margin: 0 !important; }
   @keyframes tmGhost { from { scale: 1; } to { scale: 1.1; } }
@@ -1903,52 +1905,55 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .tm-mq.b { bottom: -70px; animation: tmMqR 50s linear both; }
   @keyframes tmMqL { from { translate: 0 0; } to { translate: -50% 0; } }
   @keyframes tmMqR { from { translate: -50% 0; } to { translate: 0 0; } }
-  .tm-band { position: absolute; left: 0; right: 0; top: 196px; height: 388px; z-index: 1; border-top: 4px solid var(--ic); border-bottom: 4px solid var(--ic);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 46%, rgba(2,5,12,.86)), rgba(3,6,14,.84) 55%, color-mix(in srgb, var(--ic) 18%, rgba(2,5,12,.82))); }
-  .tm-main { position: absolute; left: 150px; right: 80px; top: 196px; height: 388px; z-index: 2; display: flex; align-items: center; gap: 56px; }
-  .tm-lw { position: relative; width: 320px; height: 320px; flex: none; }
-  .tm-lw > .fin-logo { width: 320px; height: 320px; font-size: 112px; border-width: 9px; margin: 0; box-shadow: 0 0 60px color-mix(in srgb, var(--ic) 60%, transparent), 0 18px 36px rgba(0,0,0,.55); }
-  html .tm-lw > .fin-logo.auto, html .rso-c .fin-logo.auto { border-radius: 50% !important; border: 9px solid rgba(255,255,255,.88) !important; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--lgbg, var(--ic)) 78%, #fff), var(--lgbg, var(--ic)) 52%, color-mix(in srgb, var(--lgbg, var(--ic)) 45%, #000)) !important; clip-path: none !important; }
-  .tm-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; flex: 1; }
-  .tm-label { font-family: var(--cond); font-weight: 800; font-size: 34px; letter-spacing: .34em; color: #fff; padding: 3px 80px 5px 20px; border-left: 10px solid #fff; background: linear-gradient(90deg, var(--ic), transparent); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
-  .tm-nm { font-family: var(--cond); font-weight: 800; line-height: 1.12; max-width: 100%; white-space: pre-line; text-shadow: 0 0 16px rgba(0,0,0,.85), 5px 6px 0 rgba(0,0,0,.5); }
-  .tm-rd { font-family: var(--cond); font-size: 38px; line-height: 1.15; letter-spacing: .14em; color: var(--sub); }
-  .tm-mem { position: absolute; left: 120px; right: 120px; top: 628px; z-index: 2; display: flex; justify-content: center; gap: 30px; }
-  .tm-m { width: 304px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 10px 18px; background: rgba(2,6,14,.74); border-top: 6px solid var(--ic); box-shadow: 0 16px 30px rgba(0,0,0,.45); font-family: var(--cond); font-weight: 800; font-size: 36px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-  .tm-m .pic { width: 150px; height: 150px; flex: none; border-radius: 50%; overflow: hidden; background: var(--ic); border: 5px solid rgba(255,255,255,.85); box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 58px; }
+  .tm-main { position: absolute; left: 910px; right: 20px; top: 190px; bottom: 210px; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 30px; }
+  .tm-head { display: flex; align-items: center; gap: 24px; width: 100%; }
+  .tm-lw { position: relative; width: 200px; height: 200px; flex: none; }
+  .tm-lw > .fin-logo.auto { font-size: 124px !important; }
+  .tm-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+  .tm-lw > .fin-logo { width: 200px; height: 200px; font-size: 76px; border-width: 9px; margin: 0; box-shadow: 0 0 60px color-mix(in srgb, var(--ic) 60%, transparent), 0 18px 36px rgba(0,0,0,.6); }
+  .tm-label { font-family: var(--cond); font-weight: 800; font-size: 40px; letter-spacing: .34em; color: #fff; padding: 4px 90px 6px 22px; border-left: 12px solid #fff; background: linear-gradient(90deg, var(--ic), transparent); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+  .tm-nm { font-family: var(--cond); font-weight: 800; line-height: 1.1; max-width: 100%; white-space: pre-line; text-shadow: 0 0 16px rgba(0,0,0,.85), 6px 7px 0 rgba(0,0,0,.5); }
+  .tm-rd { font-family: var(--cond); font-size: 42px; line-height: 1.15; letter-spacing: .14em; color: var(--sub); }
+  .tm-bar { width: 820px; height: 8px; flex: none; background: linear-gradient(90deg, var(--ic), color-mix(in srgb, var(--ic) 40%, #fff) 40%, transparent); }
+  .tm-mem { display: flex; flex-wrap: wrap; gap: 12px 14px; max-width: 100%; }
+  .tm-m { display: flex; align-items: center; gap: 12px; padding: 5px 24px 5px 5px; border-radius: 50px; background: rgba(0,0,0,.6); border: 2px solid color-mix(in srgb, var(--ic) 60%, transparent); font-family: var(--cond); font-weight: 700; font-size: 30px; }
+  .tm-m .pic { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--ic); display: flex; align-items: center; justify-content: center; }
   .tm-m .pic img { width: 100%; height: 100%; object-fit: cover; }
-  .tm-world.nomem .tm-band, .tm-world.nomem .tm-main { top: 346px; }
   html[data-design="rock"] .tm-nm { font-family: var(--disp); letter-spacing: .03em; }
   html[data-design="winter"] .tm-nm { font-family: "WinterTitle", var(--wf); font-weight: 400; color: var(--ice); letter-spacing: .06em; }
   html[data-design="fantasy"] .tm-nm, html[data-design="gothic"] .tm-nm { font-family: var(--fa); font-weight: 400; color: var(--gold); }
-  html[data-design="fantasy"] .tm-band, html[data-design="gothic"] .tm-band { border-color: var(--gold); }
-  /* チーム紹介のカメラ：ロゴに寄る → チーム名へ振る → メンバーへ下りる → 引いて全体 → ゆっくり寄る */
+  html[data-design="fantasy"] .tm-cut, html[data-design="gothic"] .tm-cut { border-left-color: var(--gold); }
+  /* チーム紹介のカメラ：大きなロゴに寄る → 右のロゴへ一気に振る → 名前へ下りる → 引いて全体 → ゆっくり寄る */
   .tm-world.cam { animation: tmCam 6.4s cubic-bezier(.65,0,.25,1) 2s both, tmDolly 14s linear 8.4s forwards; }
   @keyframes tmCam {
-    0%   { opacity: 0; transform: translate(309px, -279px) scale(2.1); }
+    0%   { opacity: 0; transform: translate(240px, -330px) scale(1.7); }
     6%   { opacity: 1; }
-    24%  { opacity: 1; transform: translate(371px, -201px) scale(1.9); }
-    42%  { transform: translate(-602px, -84px) scale(1.6); }
-    56%  { transform: translate(-563px, -68px) scale(1.56); }
-    71%  { transform: translate(-336px, -378px) scale(1.35); }
-    82%  { transform: translate(-307px, -346px) scale(1.32); }
+    22%  { opacity: 1; transform: translate(430px, -190px) scale(1.34); }
+    38%  { transform: translate(-766px, -139px) scale(1.74); }
+    52%  { transform: translate(-1056px, -64px) scale(1.55); }
+    66%  { transform: translate(-768px, -400px) scale(1.4); }
+    78%  { transform: translate(-744px, -378px) scale(1.37); }
     100% { opacity: 1; transform: translate(0, 0) scale(1); }
   }
   @keyframes tmDolly { to { scale: 1.045; translate: -43px -24px; } }
-  .tm-world.cam .tm-band { animation: tmBand .7s cubic-bezier(.2,.9,.2,1) 2.1s both; }
-  @keyframes tmBand { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  .tm-world.cam .tm-lw > .fin-logo { animation: tmLogoIn .8s cubic-bezier(.2,1.4,.3,1) 2.4s both; }
-  @keyframes tmLogoIn { from { opacity: 0; scale: 2.1; filter: brightness(3); } to { opacity: 1; scale: 1; filter: none; } }
+  .tm-world.cam .tm-ghost { animation: tmGhost 22s linear both, tmGhostIn 4.4s ease-in-out 2s both; }
+  @keyframes tmGhostIn { 0%, 30% { opacity: .92; } 70%, 100% { opacity: .2; } }
+  .tm-world.cam .tm-cut { animation: tmCut 1s cubic-bezier(.2,.9,.2,1) 2.9s both; }
+  @keyframes tmCut { from { translate: 1300px 0; } to { translate: 0 0; } }
   .tm-world.cam .tm-label { animation: tnmRock .8s cubic-bezier(.2,.9,.2,1) 3.7s both; }
-  .tm-world.cam .tm-nm { animation: tnmRock .9s cubic-bezier(.2,.9,.2,1) 4.1s both; }
-  html[data-design="winter"] .tm-world.cam .tm-nm { animation: tnmIce 1.3s cubic-bezier(.3,.7,.2,1) 4.1s both; }
-  html[data-design="simple"] .tm-world.cam .tm-nm { animation: inInSoft 1s ease-out 4.1s both; }
-  html[data-design="fantasy"] .tm-world.cam .tm-nm { animation: opReveal 1.6s ease-out 4.1s both; }
-  html[data-design="gothic"] .tm-world.cam .tm-nm { animation: opMist 1.8s ease-out 4.1s both; }
-  .tm-world.cam .tm-rd { animation: inInSoft .8s ease-out 4.8s both; }
-  .tm-world.cam .tm-m { animation: tnmRock .7s cubic-bezier(.2,.9,.2,1) calc(6.1s + var(--n) * .16s) both; }
+  .tm-world.cam .tm-lw > .fin-logo { animation: tmLogoIn 1s cubic-bezier(.2,1.4,.3,1) 3.9s both; }
+  @keyframes tmLogoIn { from { opacity: 0; scale: 2.1; rotate: -18deg; filter: brightness(3); } to { opacity: 1; scale: 1; rotate: 0deg; filter: none; } }
+  .tm-world.cam .tm-nm { animation: tnmRock .9s cubic-bezier(.2,.9,.2,1) 4.8s both; }
+  html[data-design="winter"] .tm-world.cam .tm-nm { animation: tnmIce 1.3s cubic-bezier(.3,.7,.2,1) 4.8s both; }
+  html[data-design="simple"] .tm-world.cam .tm-nm { animation: inInSoft 1s ease-out 4.8s both; }
+  html[data-design="fantasy"] .tm-world.cam .tm-nm { animation: opReveal 1.6s ease-out 4.8s both; }
+  html[data-design="gothic"] .tm-world.cam .tm-nm { animation: opMist 1.8s ease-out 4.8s both; }
+  .tm-world.cam .tm-rd { animation: inInSoft .8s ease-out 5.4s both; }
+  .tm-world.cam .tm-bar { animation: tmBar .9s cubic-bezier(.2,.9,.2,1) 5.7s both; }
+  @keyframes tmBar { from { width: 0; } }
+  .tm-world.cam .tm-m { animation: tnmRock .7s cubic-bezier(.2,.9,.2,1) calc(6.3s + var(--n) * .16s) both; }
   .intro.leave .tm-world { animation: tmOut .85s cubic-bezier(.6,0,.9,.5) both; }
-  @keyframes tmOut { 0% { opacity: 1; transform: none; filter: blur(0); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 0; transform: translate(-384px, -216px) scale(1.4); filter: blur(10px); } }
+  @keyframes tmOut { 0% { opacity: 1; transform: none; filter: blur(0); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 0; transform: translate(-620px, -250px) scale(1.65); filter: blur(10px); } }
   /* ウィンター：ロゴが現れる瞬間に、雪の結晶がはじける。いつもロゴと文字の下の層。場面の名前の帯が消えてから */
   .fx-snow { display: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   html[data-design="winter"] .fx-snow { display: block; }
@@ -2061,6 +2066,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .rso-h.a .rso-c { left: 40px; animation: rsoPush 3.2s cubic-bezier(.2,.7,.3,1) both; } .rso-h.b .rso-c { right: 40px; animation: rsoPush 3.2s cubic-bezier(.2,.7,.3,1) both; }
   @keyframes rsoPush { 0% { scale: 1.45; opacity: 0; } 14% { opacity: 1; } 28% { scale: 1.02; } 100% { scale: 1.12; opacity: 1; } }
   .rso-c .fin-logo { width: 300px !important; height: 300px !important; font-size: 108px !important; border-width: 9px; margin: 0 !important; flex: none; box-shadow: 0 0 70px color-mix(in srgb, var(--ic) 60%, transparent), 0 22px 44px rgba(0,0,0,.6); }
+  html .rso-c .fin-logo.auto { border-radius: 50% !important; border: 9px solid rgba(255,255,255,.88) !important; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--lgbg, var(--ic)) 78%, #fff), var(--lgbg, var(--ic)) 52%, color-mix(in srgb, var(--lgbg, var(--ic)) 45%, #000)) !important; clip-path: none !important; }
   .rso-n { max-width: 840px; font-family: var(--cond); font-weight: 800; line-height: 1.15; text-shadow: 0 0 16px rgba(0,0,0,.85), 5px 6px 0 rgba(0,0,0,.5); }
   .rso-t { position: absolute; left: 0; right: 0; top: 820px; z-index: 3; padding: 14px 0 20px; font-family: var(--cond); font-weight: 800; font-size: 104px; line-height: 1.1; letter-spacing: .12em; background: linear-gradient(90deg, transparent, rgba(2,6,14,.94) 18%, rgba(2,6,14,.94) 82%, transparent); border-top: 3px solid rgba(255,255,255,.55); border-bottom: 3px solid rgba(255,255,255,.55);
     animation: rsoTitle .7s cubic-bezier(.2,1.2,.3,1) .55s both, rsoTitleOut .6s ease-in 2.4s forwards; }
@@ -4132,25 +4138,26 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function teamBig(name) {
     var u = 0;
     Array.prototype.forEach.call(name || "", function (ch) { u += /[\x00-\x7f]/.test(ch) ? 0.6 : 1; });
-    var fs = Math.max(84, Math.min(144, Math.floor(1260 / ((u + 0.4) * 1.08))));
+    var fs = Math.max(66, Math.min(124, Math.floor(750 / ((u + 0.4) * 1.08))));
     var d = lineEl("tm-nm", "", fs);
-    d.textContent = u * fs * 1.08 > 1280 ? jpLines(name || "", 1260 / (fs * 1.06)).join("\n") : (name || "");
+    d.textContent = u * fs * 1.08 > 770 ? jpLines(name || "", 750 / (fs * 1.06)).join("\n") : (name || "");
     d.style.fontSize = fs + "px";
     return d;
   }
   function teamStage(tm, label, players, cam) {
-    var w = el("div", "tm-world" + (cam ? " cam" : "") + (arr(players).length ? "" : " nomem"));
+    var w = el("div", "tm-world" + (cam ? " cam" : ""));
     w.appendChild(marquee(tm.abbr || tm.name, "t"));
     w.appendChild(marquee(tm.name || tm.abbr, "b"));
-    w.appendChild(el("div", "tm-band"));
-    var m = el("div", "tm-main"), lw = el("div", "tm-lw"), tx = el("div", "tm-txt");
-    lw.appendChild(snowBurst(cam ? 2.8 : .3));
+    w.appendChild(el("div", "tm-cut"));
+    w.appendChild(ghostLogo(tm));
+    var m = el("div", "tm-main"), head = el("div", "tm-head"), lw = el("div", "tm-lw"), tx = el("div", "tm-txt");
+    lw.appendChild(snowBurst(cam ? 4.4 : .3));
     lw.appendChild(finLogo(tm));
     tx.appendChild(el("div", "tm-label", label));
     tx.appendChild(teamBig(tm.name));
     if (tm.reading) tx.appendChild(el("div", "tm-rd", tm.reading));
-    m.appendChild(lw); m.appendChild(tx);
-    w.appendChild(m);
+    head.appendChild(lw); head.appendChild(tx); m.appendChild(head);
+    m.appendChild(el("div", "tm-bar"));
     if (arr(players).length) {
       var mem = el("div", "tm-mem");
       arr(players).slice(0, 5).forEach(function (pl, k) {
@@ -4159,8 +4166,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         if (pl.avatar) { var im = new Image(); im.src = pl.avatar; im.alt = ""; pic.appendChild(im); } else pic.textContent = (pl.name || "").slice(0, 1);
         one.appendChild(pic); one.appendChild(el("span", "", pl.name || "")); mem.appendChild(one);
       });
-      w.appendChild(mem);
+      m.appendChild(mem);
     }
+    w.appendChild(m);
     return w;
   }
   function snowBurst(delay) {
