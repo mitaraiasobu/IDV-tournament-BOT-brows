@@ -4003,6 +4003,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     r.appendChild(el("div", "v", v));
     return r;
   }
+  // データが更新されると場面を作り直すので、「キャスター交代」の動きは、場面が始まってからの時間の続きから（作り直すたびに、交代先の人が消えて、出直していた）
+  function swapSync(w, since) {
+    var e = Math.max(0, since || 0);
+    [[".op-title", 0], [".op-sub", 0], [".sw-thanks", .6], [".sw-grp.from", .5], [".sw-arrow", 1.4], [".sw-grp.to", 2.2]].forEach(function (x) {
+      var n = w.querySelector(x[0]); if (n) n.style.animationDelay = (x[1] - e).toFixed(2) + "s";
+    });
+    return w;
+  }
   function rswapScene(sw) {                                                             // ラウンドの切り替え：前のキャスター → 次のキャスター
     var w = opBase("op-swap"), c = el("div", "op-c");
     c.appendChild(el("div", "op-sub", "CASTER CHANGE"));
@@ -4045,7 +4053,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   function introSceneBody(ph, iv) {
     var w, row;
-    if (ph.kind === "rswap") return rswapScene(iv.swap || {});
+    if (ph.kind === "rswap") return swapSync(rswapScene(iv.swap || {}), NOW() / 1000 - ph.start);
     if (ph.kind === "caster") {
       w = introBase("");
       if (ph.idx === 0) w.classList.add("t-hero2");
@@ -4198,7 +4206,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     if (ph.kind === "greet") return greetScene("OPENING", "開会のごあいさつ", op.title, op.greeters);
     if (ph.kind === "rules") return rulesScene(op, ph);
-    if (ph.kind === "swap") return swapScene(op);
+    if (ph.kind === "swap") return swapSync(swapScene(op), NOW() / 1000 - ph.start);
     return bracketScene(op);
   }
   function faceBox(item, cls) {                                                         // キャラの顔（丸いアイコン）。顔の位置のデータ（face_positions.json）があれば、頭の円を、アイコンの中央にぴったり合わせる
