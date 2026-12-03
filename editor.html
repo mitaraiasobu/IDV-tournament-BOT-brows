@@ -1566,6 +1566,14 @@
     pop.appendChild(inner);
   }
   function it0help(list) { return (list[0] && list[0].help) || ""; }
+  function helpBox(text) {                                                          // 設定の説明。中の https のURLは、押せるリンクにする
+    var d = el("div", "hint");
+    String(text).split(/(https:\/\/[A-Za-z0-9._~:\/?#@!$&'*+,;=%-]+)/).forEach(function (part, i) {
+      if (i % 2 === 0) { if (part) d.appendChild(document.createTextNode(part)); return; }
+      var a = el("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.wordBreak = "break-all"; d.appendChild(a);
+    });
+    return d;
+  }
   var PROB = {};
   function renderSettings() {
     var f = $("setform"); if (!f) return; f.textContent = "";
@@ -1582,7 +1590,7 @@
         var row = el("div", "srow" + (JSON.stringify(ST[it.key]) !== JSON.stringify(ST0[it.key]) ? " changed" : "") + (off ? " dim" : "") + (unset ? " unset" : "") + (PROB[it.key] ? " problem" : "")); row.setAttribute("data-key", it.key);
         var left = el("div"); left.appendChild(el("label", "", it.label));
         if (off) left.appendChild(el("div", "hint", "（「" + ((set.items.filter(function (x) { return x.key === it.depends; })[0] || {}).label || "") + "」がオンのときだけ、使います）"));
-        if (it.help) left.appendChild(el("div", "hint", it.help));
+        if (it.help) left.appendChild(helpBox(it.help));
         var right = el("div"), v = ST[it.key];
         function put(val) { ST[it.key] = val; renderSettings(); refreshDirty(); }
         if (it.type === "bool") right.appendChild(sseg([[true, "オン"], [false, "オフ"]], !!v, put));
