@@ -159,6 +159,7 @@
   .mem { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); } .mem span { flex: 1; }
   .prev { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid var(--line); } .badtxt { color: var(--ng); font-size: 12px; font-weight: 700; }
   @media (max-width: 640px) { .frm { grid-template-columns: 1fr; } .frm .hint, .frm .cau { grid-column: 1; } .kv { grid-template-columns: 1fr; } .kv b { margin-top: 4px; } }
+  .offbox { opacity: .4; pointer-events: none; filter: grayscale(.6); user-select: none; }
 </style>
 </head>
 <body>
@@ -469,7 +470,7 @@
   }
   function tutHL() {                                                                   // 古い点滅を全部消してから、いまの段階のものだけを点滅させ、映る場所までスクロール
     Array.prototype.forEach.call(document.querySelectorAll(".tutblink"), function (e) { e.classList.remove("tutblink"); });
-    if (!me || TUT === "done" || document.getElementById("tutpop")) return;           // ポップアップが出ている間は、そちらが主役
+    if (!me || TUT === "done" || (D && D.locked) || document.getElementById("tutpop")) return;           // ポップアップが出ている間は、そちらが主役
     var t = tutHLTarget(); if (!t || t.hidden) return;
     t.classList.add("tutblink");
     var key = TUT + "|" + PAGE + "|" + (MENU_OPEN ? 1 : 0);
@@ -496,6 +497,7 @@
     }]]);
   }
   function tutStep() {                                                                 // 描くたびに：いまの段階のポップアップ・点滅
+    if (D && D.locked) { var lk = document.getElementById("tutpop"); if (lk) lk.remove(); return; }     // 期間が終わったあとは、エントリーの案内を出さない
     if (!me || TUT === "done") return;
     var ex = document.getElementById("tutpop");
     if (ex) {                                                                           // 「読み込んでいます…」は、読み込みが終わったら消して、次の画面を出す（固まらない）
@@ -1074,6 +1076,13 @@
   window.addEventListener("popstate", function () {                                    // ブラウザの「戻る」「進む」：ひとつ前のタブに戻る（前に開いていた別のサイトには戻らない）
     var p0 = new URLSearchParams(location.search).get("p") || "home"; PAGE = /^[a-z_]{1,20}$/.test(p0) ? (p0 === "apps" ? "recruit" : p0) : "home"; MENU_OPEN = false; POPPING = true; window.scrollTo(0, 0); render();
   });
+  var OFF_TEXT = "エントリー・情報編集期間は終了しました。";
+  function offPages(u, list) {                                                       // 期間が終わったら：選手の項目は暗くする。キャスター・モデレーター・マネージャー・問い合わせは、いつでも
+    if (!(D && D.locked)) return list;
+    var keep = { manager: 1, caster: 1, moderator: 1, inquiry: 1 };
+    if (u && u.leader) keep.team = 1;                                                 // リーダーの交代は、いつでも
+    return list.map(function (p) { return keep[p[0]] ? p : [p[0], p[1], false, OFF_TEXT]; });
+  }
   function pages(u) {                                                                // ☰ メニュー：だれにも同じ項目。いま使えないページは、暗くして押せない（4つ目＝使えない理由）
     if (!me) {                                                                         // 公開用のURL：チーム一覧と大会ルールだけ（ほかは、本人用のURLで）
       var nm = "Discordのエントリーボタンから開くと使えます";
@@ -1089,15 +1098,15 @@
       inTeam ? ["team", "🏷 チーム情報", true] : ["create", "🆕 チーム作成", ok && !mgr && !isMgr(), "先に「🪪 あなたの選手情報」を登録してください"]];
     out.push(lead ? ["recruit", "📝 募集投稿・届いた応募" + (pend ? "（" + pend + "）" : ""), true]            // リーダー：募集投稿（届いた応募も、ここ）／そうでない人：あなたの応募
                   : ["wishes", "📨 あなたの応募", !!(u && arr(u.wishes).length), "まだ、どのチームにも応募していません"]);
-    return out.concat([
+    return offPages(u, out.concat([
       ["manager", "🧑‍💼 マネージャー登録", !lead && !member, "チームのリーダー・選手は、マネージャーになれません"],
       ["caster", "🎙 キャスター", !!(D && D.staff && D.staff.caster), "この大会では、いま募集していません"],
       ["moderator", "🛡 モデレーター", !!(D && D.staff && D.staff.moderator), "この大会では、いま募集していません"],
       ["inquiry", "💬 お問い合わせ", true],
-    ]);
+    ]));
   }
   function needsAttention(u, key) {                                                  // メニューの赤い❗：チーム情報に未登録のものがある／返事待ちの応募が届いている
-    if (!u) return false;
+    if (!u || D.locked) return false;
     if (key === "team") return !!(u.leader && ((D.logo_on && u.logo === "no") || !u.color));
     if (key === "recruit") return !!(u.leader && arr(u.apps).some(function (a) { return a.status === "pending"; }));
     return false;
@@ -1146,8 +1155,9 @@
     ni.addEventListener("input", function () { MGRN = ni.value; }); f.appendChild(ni); c.appendChild(f); decorateRules(f);
     var r = el("div", "row"), sv = el("button", "go", BUSY ? "⏳ 保存中…" : "💾 マネージャーとして保存"); sv.type = "button"; sv.disabled = BUSY;
     sv.addEventListener("click", function () { var v = (MGRN != null ? MGRN : ni.value).trim(); if (!v) { setMsg("ng", "⚠ マネージャー名を入れてください。"); return; } PEND = { kind: "mgr" }; send({ act: "manager_profile", name: v }, "保存しています…"); });
-    var sw = el("button", "", "🎮 選手として登録する に切り替える"); sw.type = "button"; sw.addEventListener("click", function () { KIND = "player"; PF = null; openProfile(); });
-    r.appendChild(sv); r.appendChild(sw); c.appendChild(r); c.appendChild(liveMsg());
+    r.appendChild(sv);
+    if (!D.locked) { var sw = el("button", "", "🎮 選手として登録する に切り替える"); sw.type = "button"; sw.addEventListener("click", function () { KIND = "player"; PF = null; openProfile(); }); r.appendChild(sw); }
+    c.appendChild(r); c.appendChild(liveMsg());
     box.appendChild(c);
   }
   var MGRN = null, SKIND = null, SF = {};
@@ -1440,7 +1450,8 @@
         lab("希望"); sel("role", S.roles);
         lab("身体的性別"); sel("sex", S.sexes);
         lab("異性とのペア"); sel("pair", S.pairs);
-        if (arr(S.decos).length) { lab("🎀 アイコンの装飾（キャスター演出ブラウザで、あなたのアイコンにつきます）"); var ds = el("select"), d0 = el("option", "", "装飾なし"); d0.value = ""; ds.appendChild(d0);
+        if (arr(S.decos).length) { lab("🎀 アイコンの装飾（キャスター演出ブラウザで、あなたのアイコンにつきます）"); var ds = el("select");
+          if (!arr(S.decos).some(function (x) { return x[0] === SF.deco; })) SF.deco = arr(S.decos)[0][0];      // 装飾なしは、えらべない。はじめは、1つめ
           arr(S.decos).forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; if (SF.deco === x[0]) o.selected = true; ds.appendChild(o); });
           ds.addEventListener("change", function () { SF.deco = ds.value; }); f.appendChild(ds); }
         // 参加できるラウンド（1つ以上）は、キャスター日程ブラウザができるまで、聞かない（機能は残してある）
@@ -1478,7 +1489,7 @@
     ov.addEventListener("click", function (e) { if (e.target === ov && !BUSY) { ov.remove(); PROFOPEN = false; BACK_TO = null; } });
     if (BACK_TO != null) d.appendChild(el("div", "ask", "直したら「💾 選手情報を保存」を押してください。保存すると、応募の確認の画面に戻ります。"));
     var u0 = U() || {};
-    if ((KIND || u0.kind) === "manager") mgrForm(d);
+    if (D.locked || (KIND || u0.kind) === "manager") mgrForm(d);
     else {
       profForm(d, false);
       if (!u0.leader && !u0.team && !u0.mteam) { var swm = el("button", "", "🧑‍💼 マネージャーとして登録する に切り替える"); swm.type = "button"; swm.addEventListener("click", function () { KIND = "manager"; openProfile(); }); var swr0 = el("div", "row"); swr0.appendChild(swm); d.appendChild(swr0); }
@@ -1784,20 +1795,7 @@
       }
       c.appendChild(r);
     });
-    var others = roster.filter(function (m) { return !m.me; });
-    c.appendChild(el("h2", "", "👑 リーダーを譲る"));
-    if (!others.length) c.appendChild(el("div", "lead", "譲れるメンバーが、まだいません。"));
-    else {
-      var tr = el("div", "row"), ts = el("select"); var o0 = el("option", "", "新しいリーダーを選ぶ"); o0.value = ""; ts.appendChild(o0);
-      others.forEach(function (m) { var o = el("option", "", m.name); o.value = String(m.pid); ts.appendChild(o); });
-      var tb = el("button", "danger", "リーダーを譲る"); tb.type = "button";
-      tb.addEventListener("click", function () {
-        if (!ts.value) { setMsg("ng", "⚠ 新しいリーダーを選んでください。"); return; }
-        var nm = ts.options[ts.selectedIndex].textContent;
-        if (confirm(nm + " さんに、リーダーを譲ります。応募への返事や募集の内容は、新しいリーダーが行うようになり、あなたはふつうのメンバーになります。よろしいですか？")) send({ act: "transfer_leader", team: u.leader, pid: Number(ts.value) }, "リーダーを譲っています…");
-      });
-      tr.appendChild(ts); tr.appendChild(tb); c.appendChild(tr);
-    }
+    transferPart(c, u);
     var row = el("div", "row");
     if (u.recruiting) {
       var en = el("button", "go", "この内容でエントリー"); en.type = "button"; en.disabled = !u.can_enter || BUSY;
@@ -1811,6 +1809,45 @@
     c.appendChild(liveMsg());
     box.appendChild(c);
   }
+  function transferPart(c, u) {                                                      // リーダーを譲る
+    var others = arr(u.roster).filter(function (m) { return !m.me; });
+    c.appendChild(el("h2", "", "👑 リーダーを譲る"));
+    if (!others.length) c.appendChild(el("div", "lead", "譲れるメンバーが、まだいません。"));
+    else {
+      var tr = el("div", "row"), ts = el("select"); var o0 = el("option", "", "新しいリーダーを選ぶ"); o0.value = ""; ts.appendChild(o0);
+      others.forEach(function (m) { var o = el("option", "", m.name); o.value = String(m.pid); ts.appendChild(o); });
+      var tb = el("button", "danger", "リーダーを譲る"); tb.type = "button";
+      tb.addEventListener("click", function () {
+        if (!ts.value) { setMsg("ng", "⚠ 新しいリーダーを選んでください。"); return; }
+        var nm = ts.options[ts.selectedIndex].textContent;
+        if (confirm(nm + " さんに、リーダーを譲ります。応募への返事や募集の内容は、新しいリーダーが行うようになり、あなたはふつうのメンバーになります。よろしいですか？")) send({ act: "transfer_leader", team: u.leader, pid: Number(ts.value) }, "リーダーを譲っています…");
+      });
+      tr.appendChild(ts); tr.appendChild(tb); c.appendChild(tr);
+    }
+  }
+  function offTeamView(box, u) {                                                     // 期間が終わったあとのチーム情報（リーダー）：使えるところは上に。ほかは暗くする
+    var c = el("div", "card"); transferPart(c, u); c.appendChild(liveMsg()); box.appendChild(c);
+    box.appendChild(el("div", "subwarn", "🔒 " + OFF_TEXT));
+    var off = el("div", "offbox"); off.setAttribute("inert", ""); teamInfoView(off, u); box.appendChild(off);
+  }
+  function mgrApplyPart(c, u) {                                                      // マネージャーとして、チームに応募（いつでも）
+    var ts0 = arr(D.mgr_teams);
+    c.appendChild(el("h2", "", "🏠 チームを選んで応募"));
+    if (!ts0.length) { c.appendChild(el("div", "lead", "応募できるチームがありません。マネージャーは、応募パスワードのある募集のチームにだけ応募できます。")); return; }
+    var s = el("select"); var o0 = el("option", "", "チームを選ぶ"); o0.value = ""; s.appendChild(o0);
+    ts0.forEach(function (t) { var o = el("option", "", t.name); o.value = String(t.id); if (MTEAM === String(t.id)) o.selected = true; s.appendChild(o); });
+    s.addEventListener("change", function () { MTEAM = s.value; });
+    var p = el("input"); p.type = "text"; p.maxLength = 20; p.autocomplete = "off"; p.placeholder = "応募パスワード"; p.value = MPASS; p.style.width = "12em";
+    p.addEventListener("input", function () { MPASS = p.value; });
+    var b = el("button", "go", "🧑‍💼 マネージャーとして応募する"); b.type = "button"; b.disabled = BUSY;
+    b.addEventListener("click", function () {
+      if (!MTEAM) { setMsg("ng", "⚠ チームを選んでください。"); return; }
+      if (!MPASS.trim()) { setMsg("ng", "⚠ 応募パスワードを入れてください。"); return; }
+      send({ act: "manager_apply", team: Number(MTEAM), password: MPASS.trim() }, "応募しています…");
+    });
+    var r = el("div", "row"); r.appendChild(s); r.appendChild(p); r.appendChild(b); c.appendChild(r); c.appendChild(liveMsg());
+  }
+  var MTEAM = "", MPASS = "";
   function appsView(box, u) {                                                         // このチームへの応募（承認・否認）
     var c = el("div", "card");
     c.appendChild(el("h2", "", "📨 このチームへの応募"));
@@ -1929,7 +1966,7 @@
     if (me && me.wait) { mine.appendChild(el("div", "lead", "あなたの選手情報を読み込んでいます…")); }
     else if (me && me.old) {                                                               // 更新の前のURL：選手情報が入っていないので、開き直してもらう（登録し直しは要らない）
       mine.appendChild(el("div", "notice", "このURLは古いため、あなたの選手情報を読み込めません。エントリーパネルの「エントリー」を押して、新しいURLから開き直してください（Discordで登録した内容は、そのまま使えます）。"));
-    } else if (me && !(u && u.pf_ok && (me.prof || u.kind === "manager")) && !(u && (u.leader || u.team || u.mteam))) {   // 選手情報がまだ・自動で入っただけで確かめていない人：まず登録してもらう（自動で入っていても、同じ）
+    } else if (me && !D.locked && !(u && u.pf_ok && (me.prof || u.kind === "manager")) && !(u && (u.leader || u.team || u.mteam))) {   // 選手情報がまだ・自動で入っただけで確かめていない人：まず登録してもらう（自動で入っていても、同じ）
       mine.appendChild(el("div", "notice", "まずはあなたの選手情報を登録してください！"));
       if (!me.prof) mine.appendChild(el("div", "lead", "※ Discordで選手登録したことがある方は、エントリーパネルの「エントリー」をもう一度押して、新しいURLから開くと、登録済みの内容が入ります。"));
       var go = el("button", "go", "🎮 選手として登録"); go.type = "button"; go.addEventListener("click", function () { KIND = "player"; PROFOPEN = true; PF = null; openProfile(); });
@@ -1944,7 +1981,10 @@
       var jt = el("button", "", "🆕 チーム作成"); jt.type = "button"; jt.addEventListener("click", joinPrompt); jr.appendChild(jt);
       jc.appendChild(jr); mine.appendChild(jc);
     }
-    if (me && D.locked) mine.appendChild(el("div", "subwarn", "🔒 エントリー締切を過ぎたため、この大会の情報（チーム・募集・応募・この大会の登録内容）は変更できません。基本の選手情報は変えられますが、この大会の登録には反映しません。"));
+    if (D.locked && (!me || PAGE === "home" || !pages(u).some(function (pg) { return pg[0] === PAGE && pg[2]; }))) {
+      mine.appendChild(el("div", "subwarn", "🔒 " + OFF_TEXT));
+      if (me) mine.appendChild(el("div", "lead", "キャスター・モデレーター・マネージャーは、右上の「☰ メニュー」から、いつでも使えます。"));
+    }
     if (u && u.cool && u.cool * 1000 > Date.now()) {
       var lm = Math.ceil((u.cool * 1000 - Date.now()) / 60000);
       mine.appendChild(el("div", "subwarn", "⚠ 短い間に加入・脱退をくり返したため、クールタイム中です（あと約" + Math.floor(lm / 60) + "時間" + (lm % 60) + "分）。そのあいだは、応募・チーム作りはできません。"));
@@ -1953,7 +1993,7 @@
     var PG = me ? PAGE : "home"; var params0 = new URLSearchParams(location.search);
     try { var su = new URL(location.href); if (PG === "home") su.searchParams.delete("p"); else su.searchParams.set("p", PG); su.searchParams.delete("go"); if (su.href !== location.href) { if (su.searchParams.get("p") !== params0.get("p") && !POPPING) history.pushState(null, "", su.href); else history.replaceState(null, "", su.href); } POPPING = false; } catch (e) { /* そのまま */ }          // いま開いているタブを、URLに残す（?p=caster）
     var pgName = (pages(u).filter(function (pg) { return pg[0] === PG; })[0] || [])[1];
-    if (PG === "team") { if (u && u.leader) teamInfoView(mine, u); else if (u && u.team) memberView(mine, u); }
+    if (PG === "team") { if (u && u.leader) { if (D.locked) offTeamView(mine, u); else teamInfoView(mine, u); } else if (u && u.team) memberView(mine, u); }
     if (PG === "recruit" && u && u.leader) { leaderView(mine, u.leader); appsView(mine, u); }          // 募集投稿に、届いた応募を合体
     if (PG === "caster" || PG === "moderator") {                                  // 応募は、ポップアップにしないで、そのまま表示（キャスターは、その下に日程）
       SKIND = PG; var scd = el("div", "card"); staffDialog(scd); mine.appendChild(scd);
@@ -1968,7 +2008,9 @@
       if (arr(u.wishes).some(function (w) { return w.status === "pending" || w.status === "approved"; })) mine.appendChild(el("div", "notice", "応募中のチームがあるあいだは、チームを作れません（「📨 あなたの応募」で取り消してから作ってください）。"));
       else createTeamView(mine);
     }
-    if (me && PG === "home" && u && u.leader && arr(u.apps).some(function (a) { return a.status === "pending"; })) {     // リーダー：返事待ちの応募があれば、最初のページで知らせる
+    grid.classList.toggle("offbox", !!D.locked && PG === "home");                       // 期間が終わった：募集の一覧は、見えるけれど暗くして押せない
+    if (D.locked) grid.setAttribute("inert", ""); else grid.removeAttribute("inert");
+    if (me && !D.locked && PG === "home" && u && u.leader && arr(u.apps).some(function (a) { return a.status === "pending"; })) {     // リーダー：返事待ちの応募があれば、最初のページで知らせる
       var na = el("button", "go", "📨 返事待ちの応募があります（届いた応募を見る）"); na.type = "button"; na.addEventListener("click", function () { PAGE = "recruit"; render(); });
       var nr0 = el("div", "row"); nr0.appendChild(na); mine.appendChild(nr0);
     }
@@ -1986,14 +2028,14 @@
     if (PG === "manager" && !(u && u.mteam)) {                                          // マネージャー登録（まだ）：名前を登録して、応募パスワードのあるチームへ応募
       var mg0 = el("div", "card"); mg0.appendChild(el("h2", "", "🧑‍💼 マネージャー登録"));
       mgrNote(mg0);
-      if (u && u.kind === "manager" && u.mgr) mg0.appendChild(el("div", "notice", "マネージャー名：" + u.mgr + "。「🏠 チームへ応募」で、応募パスワードのあるチームを選んで、応募してください。"));
+      if (u && u.kind === "manager" && u.mgr) mg0.appendChild(el("div", "notice", "マネージャー名：" + u.mgr + "。下でチームを選んで、応募してください。"));
       if (u && (u.leader || u.team)) mg0.appendChild(el("div", "msg ng", "あなたは、この大会にチームのリーダー・選手として登録しているため、マネージャーには登録できません。"));
       else {
         var mgb = el("button", "go", u && u.kind === "manager" ? "マネージャー名を変える" : "マネージャーとして登録する"); mgb.type = "button";
         mgb.addEventListener("click", function () { KIND = "manager"; PROFOPEN = true; PF = null; openProfile(); });
         var mgr0 = el("div", "row"); mgr0.appendChild(mgb);
-        if (u && u.kind === "manager") { var mgh = el("button", "", "🏠 チームへ応募 へ"); mgh.type = "button"; mgh.addEventListener("click", function () { PAGE = "home"; render(); }); mgr0.appendChild(mgh); }
         mg0.appendChild(mgr0);
+        if (u && u.kind === "manager" && u.mgr) mgrApplyPart(mg0, u);
       }
       mine.appendChild(mg0);
     }
@@ -2012,7 +2054,7 @@
       mb.style.color = attnAll ? "var(--ng)" : ""; }
     drawMenu(u);
     if (me && UNLOCKED) setTimeout(tutRun, 0);                                         // チュートリアル（ポップアップと、点滅・スクロール）
-    document.getElementById("lead").textContent = !me && INV ? "募集中のチームを見られます（このページでは、応募・チーム作りはできません）。"
+    document.getElementById("lead").textContent = D.locked ? "" : !me && INV ? "募集中のチームを見られます（このページでは、応募・チーム作りはできません）。"
       : !me ? "募集中のチームです。応募するときは、Discordのエントリーパネルの「📝 エントリー」から開いてください。"
       : !(me.prof && u && u.pf_ok) && !(u && (u.leader || u.team)) ? "応募やチーム作りの前に、あなたの選手情報を確かめて、保存してください。"
       : u && u.leader ? "あなたはチームリーダーです。"

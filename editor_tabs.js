@@ -677,7 +677,7 @@
           var t = el("div", "", d.name); t.style.cssText = "font-weight:700;margin:6px 0;word-break:break-all"; cell.appendChild(t);
           var br = el("div", "row"), ed = el("button", "", "✏ 直す"), x = el("button", "", "🗑"); ed.type = x.type = "button"; x.style.color = "#ff7070";
           ed.addEventListener("click", function () { DE.id = d.id; DE.name = d.name; DE.url = d.url; K.redraw(); });
-          x.addEventListener("click", function () { if (confirm("装飾「" + d.name + "」を消します（選んでいたキャスターは、装飾なしになります）。よろしいですか？")) K.send([{ op: "deco_remove", id: d.id }], "消しています…"); });
+          x.addEventListener("click", function () { if (confirm("装飾「" + d.name + "」を消します（選んでいたキャスターは、出番の5分前までに選び直さないと、ランダムでつきます）。よろしいですか？")) K.send([{ op: "deco_remove", id: d.id }], "消しています…"); });
           br.appendChild(ed); br.appendChild(x); cell.appendChild(br);
         }
         gal.appendChild(cell);
@@ -1065,12 +1065,47 @@
     }
   });
 
+  function rankPick(el, code, onChange) {                                            // 段位：段（1〜6段はⅠ〜Ⅴ、7段・最高峰は星の数）
+    var m = /^([1-6])-([1-5])$/.exec(code || ""), s = /^([7P])\*(\d+)$/.exec(code || "");
+    var kind = m ? m[1] : s ? s[1] : "", sub = m ? m[2] : s ? s[2] : "";
+    var w = el("div", "row"); w.style.cssText = "gap:6px;flex-wrap:wrap;align-items:center";
+    function emit() { onChange(!kind ? "" : /^[1-6]$/.test(kind) ? kind + "-" + (sub || "3") : kind + "*" + (sub || (kind === "P" ? "25" : "0"))); }
+    function draw() {
+      w.textContent = "";
+      w.appendChild(sel(el, [["", "なし"], ["1", "1段"], ["2", "2段"], ["3", "3段"], ["4", "4段"], ["5", "5段"], ["6", "6段"], ["7", "7段"], ["P", "最高峰"]], kind, function (v) { kind = v; sub = /^[1-6]$/.test(v) ? "3" : v === "7" ? "0" : v === "P" ? "25" : ""; emit(); draw(); }));
+      if (/^[1-6]$/.test(kind)) w.appendChild(sel(el, [["5", "Ⅴ"], ["4", "Ⅳ"], ["3", "Ⅲ"], ["2", "Ⅱ"], ["1", "Ⅰ"]], sub, function (v) { sub = v; emit(); }));
+      else if (kind) { w.appendChild(el("span", "", "★")); var i = inp(el, sub, 4, "星の数"); i.style.width = "6em"; i.addEventListener("input", function () { sub = i.value.trim(); emit(); }); w.appendChild(i); }
+    }
+    draw(); return w;
+  }
+  function playerForm(el, K, P, PS, p) {                                             // 選手の情報を直す
+    var f = el("div", "card"); f.style.margin = "6px 0 8px 12px";
+    function text(label, k, max, ph) { var i = inp(el, PS.ed[k], max, ph); i.addEventListener("input", function () { PS.ed[k] = i.value; }); f.appendChild(field(el, label, i)); }
+    text("選手名", "name", 40, "選手名");
+    text("読み方（ひらがな。かなだけの名前なら空でよい）", "reading", 60, "");
+    f.appendChild(field(el, "出場する陣営", sel(el, P.factions || [], PS.ed.faction, function (v) { PS.ed.faction = v; })));
+    f.appendChild(field(el, "サバイバーの過去最高段位", rankPick(el, PS.ed.survivor_rank, function (v) { PS.ed.survivor_rank = v; })));
+    f.appendChild(field(el, "ハンターの過去最高段位", rankPick(el, PS.ed.hunter_rank, function (v) { PS.ed.hunter_rank = v; })));
+    text("得意キャラ（「、」で区切る）", "fav", 200, "");
+    text("一言メッセージ", "message", 200, "");
+    var g = inp(el, PS.gid, 20, "変えるときだけ入力（数字）"); g.addEventListener("input", function () { PS.gid = g.value; }); f.appendChild(field(el, "ゲーム内ID（いまの番号は出しません）", g));
+    var r = el("div", "row"); r.style.gap = "6px";
+    r.appendChild(btnx(el, "primary", "💾 この内容で直す", function () {
+      var ch = {}, old = p.edit || {};
+      Object.keys(PS.ed).forEach(function (k) { if (PS.ed[k] !== old[k]) ch[k] = PS.ed[k]; });
+      if (!Object.keys(ch).length && !(PS.gid || "").trim()) { K.msg("ok", "変わったところはありません。"); return; }
+      K.send([{ op: "pl_player_edit", player: p.id, changes: ch, game_id: (PS.gid || "").trim() }], "保存中…"); PS.edit = null;
+    }));
+    r.appendChild(btnx(el, "", "やめる", function () { PS.edit = null; K.redraw(); }));
+    f.appendChild(r); return f;
+  }
+
   // ───── 👥 選手・チーム ─────
   TABS.push({
     id: "pl", label: "👥 選手・チーム",
     intro: "Discordの「📋 チーム・選手設定」の「👥 チーム内選手を一括表示」「🔀 まとめてチーム移動」「🗑 チーム・選手削除」と、管理者メニューの「📌 現在の大会を選ぶ」「🔀 大会の選び方」「🎙 選手・チーム情報」と同じです。ゲーム内IDとプロフィール画像は、Discordの「🎙 選手・チーム情報」で見てください（ブラウザには出しません）。1人ずつの移動は「📣 チームとメンバー募集」でもできます。",
     render: function (root, K) {
-      var el = K.el, P = (K.data() || {}).players || {}, PS = K.state("pl", { from: "", to: "", pick: [], open: {} });
+      var el = K.el, P = (K.data() || {}).players || {}, PS = K.state("pl", { from: "", to: "", pick: [], open: {}, edit: null, ed: {}, gid: "" });
       // 現在の大会・選び方
       var ac = box(el, "📌 現在の大会・大会の選び方", "現在の大会：参加者の画面・配信画面に出る大会です（ニックネームは、切り替えても変わりません）。");
       var cur = (P.tournaments || []).filter(function (t) { return t.active; })[0];
@@ -1096,8 +1131,15 @@
           var w = el("div", ""); w.style.cssText = "margin:6px 0;padding-top:6px;border-top:1px dashed var(--line)";
           var hd = el("div", "row"); hd.style.cssText = "align-items:center;gap:6px;flex-wrap:wrap";
           var nm = el("span", "", (p.leader ? "👑 " : "") + p.name + (p.reading ? "（" + p.reading + "）" : "") + "　" + p.faction + (p.pending ? "　※承認待ち" : "")); nm.style.cssText = "flex:1;font-weight:700"; hd.appendChild(nm);
-          if (!P.locked) hd.appendChild(btnx(el, "", "🗑 選手を削除", function () { if (confirm("「" + p.name + "」の登録を削除しますか？（ロールも外れます。取り消せません）")) K.send([{ op: "pl_player_delete", player: p.id }], "削除中…"); }));
+          if (!P.locked) hd.appendChild(btnx(el, "", "✏ 編集", function () { PS.edit = PS.edit === p.id ? null : p.id; PS.ed = JSON.parse(JSON.stringify(p.edit || {})); PS.gid = ""; K.redraw(); }));
+          if (!P.locked) hd.appendChild(btnx(el, "", "🗑 選手を削除", function () {
+            var v = prompt("「" + p.name + "」の登録を削除します。ロールも外れます。取り消せません。\n直すだけなら「✏ 編集」を使ってください。\n\n削除するときは、確認のため、大会名「" + P.title + "」を入力してください。");
+            if (v === null) return;
+            if (v.trim() !== String(P.title || "").trim()) { K.msg("ng", "⚠ 入力された大会名が一致しません。削除はしていません。"); return; }
+            K.send([{ op: "pl_player_delete", player: p.id, confirm: v.trim() }], "削除中…");
+          }));
           w.appendChild(hd);
+          if (!P.locked && PS.edit === p.id) w.appendChild(playerForm(el, K, P, PS, p));
           var inf = el("div", ""); inf.style.cssText = "white-space:pre-wrap;font-size:14px"; inf.textContent = p.info; w.appendChild(inf);
           d.appendChild(w);
         });
