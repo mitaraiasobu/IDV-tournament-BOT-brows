@@ -89,7 +89,6 @@
   .round.xdense .team { padding: 2px 10px; font-size: 15px; line-height: 1.15; gap: 6px; }
   .round.xdense .team .score { font-size: 16px; min-width: 18px; }
   .round.xdense .abbr { display: none; }
-  .round.xdense .team.win .tname::after { content: ""; }
   /* 17試合以上（33チーム〜）：さらに小さく */
   .round.xxdense .slot { padding: 1px 0; }
   .round.xxdense .team { padding: 0 6px; font-size: 10px; line-height: 1.1; gap: 4px; }
@@ -390,7 +389,7 @@
   var tab = params.get("tab") === "plan" ? "plan" : "reg";      // チーム登録受付中（抽選前）の表示：reg＝登録状況／plan＝予定のトーナメント表
   var curData = null;
   var BADGE = { pending: "対戦相手待ち", ready: "未試合", in_progress: "試合中", extension: "延長戦",
-                undecided: "判断待ち", finished: "勝敗確定" };
+                undecided: "判断待ち" };
   var ROUNDS = 3;   // 現在の大会のラウンド数（render で更新）
 
   function el(tag, cls, text) {
@@ -621,7 +620,7 @@
       head.appendChild(tspan);
     }
     else head.appendChild(el("span", null, m.bye ? label : label + " · " + m.format));            // 時間が決まっていない試合だけ、ラウンド名・試合形式を書く
-    head.appendChild(el("span", "badge", m.bye && m.status === "finished" ? "不戦勝" : BADGE[m.status]));        // 失格で決まった試合も、ふつうの終了と同じ表示
+    if (m.status !== "finished") head.appendChild(el("span", "badge", BADGE[m.status]));        // 終わった試合は、勝ったチームの✔だけで分かる（文字は書かない）
     card.appendChild(head);
     card.appendChild(teamRow(m, "a"));
     card.appendChild(teamRow(m, "b"));
@@ -734,7 +733,7 @@
     var c = el("div", "dcard");
     var head = el("div", "dhead");
     head.appendChild(el("span", "dtitle", m.round_name + "　" + sideName(m, "a") + " vs " + sideName(m, "b")));
-    head.appendChild(el("span", "dsub", m.format + " · " + m.status_label));
+    head.appendChild(el("span", "dsub", [m.format, m.status_label].filter(Boolean).join(" · ")));
     if (m.winner) head.appendChild(el("span", "dsub", "勝者：" + sideName(m, m.winner) + (m.reason && !m.by_dq ? "（" + m.reason + "）" : "")));
     var cast = casterLine(m);
     if (cast) { var cs = el("span", "dsub"); cs.appendChild(cast); head.appendChild(cs); }

@@ -1752,6 +1752,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .op-card .tr .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .op-card .tr .sc { margin-left: auto; padding-left: 8px; font-size: 38px; font-variant-numeric: tabular-nums; }
   .op-card .tr.lose > * { opacity: .38; filter: saturate(.35); }                       /* 負けは、チームの欄を暗くするだけで表す */
+  .op-card .tr .ok { flex: none; color: #2ecc71; }
   .op-card .tr.tbd, .op-card .tr.seed { color: var(--sub); font-weight: 400; }
   .op-card.bye { background: rgba(14,20,44,.86); }
   .op-card .ft { display: flex; gap: 8px; align-items: center; height: 34px; border-top: 1px solid rgba(255,255,255,.14); font-family: var(--cond); font-size: 19px; white-space: nowrap; overflow: hidden; }
@@ -4761,7 +4762,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return w;
   }
   var brInfo = null;
-  var OP_BADGE = { pending: "対戦相手待ち", ready: "未試合", in_progress: "試合中", extension: "延長戦", undecided: "判断待ち", finished: "勝敗確定" };
+  var OP_BADGE = { pending: "対戦相手待ち", ready: "未試合", in_progress: "試合中", extension: "延長戦", undecided: "判断待ち" };
   function opWhen(iso) { return iso ? String(iso).replace("T", " ").slice(5, 16).replace("-", "/") : ""; }
   function opCard(m) {                                                                  // 表の1試合：日時・状態／2チーム（得点。負けは暗く）／セットの得点か、担当のキャスター
     var d = el("div", "op-card" + (m.bye ? " bye" : ""));
@@ -4776,6 +4777,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var row = el("div", cls);
       if (t && !t.bye && t.id != null) row.appendChild(finLogo(t));
       row.appendChild(el("span", "nm", t ? t.name : "未定"));
+      if (t && !t.bye && m.winner === s) row.appendChild(el("span", "ok", "✔"));
       var show = t && !t.bye && m.a && m.b && !m.bye, notYet = m.status === "ready" || m.status === "pending";
       row.appendChild(el("span", "sc", show ? (notYet ? "-" : String(arr(m.wins)[k] || 0)) : ""));
       d.appendChild(row);
