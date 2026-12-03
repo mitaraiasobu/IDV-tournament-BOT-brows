@@ -1366,6 +1366,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .in-streak.s2 { width: 80px; animation-delay: 1.5s; } .in-streak.s3 { width: 250px; animation-delay: 3s; }
   @keyframes inStreak { 0% { left: -20%; opacity: 0; } 12% { opacity: .85; } 88% { opacity: .85; } 100% { left: 112%; opacity: 0; } }
   .in-tag { z-index: 3; }
+  .iv-tag .tx .co { font-family: var(--cond); font-weight: 800; }
   .intro .iv-tag.hero, .op .iv-tag.hero { animation: inSideTag 5s cubic-bezier(.3, .8, .2, 1) both; }
   /* 場面の名前（キャスター自己紹介・選手紹介・VS・ルール紹介・トーナメント表）：切り替わりに、中央にどーんと出して（約1.2秒）、左上へ移る（約1.7秒で到着）。場面の中身は、その少しあとに出る */
   .intro .iv-tag.hero.fast, .op .iv-tag.hero.fast { animation-duration: 2.8s; }
@@ -1601,11 +1602,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .op-ln { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)); stroke-dasharray: 9999; stroke-dashoffset: 9999; }
   .op-troph { position: absolute; width: 300px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; opacity: 0; transform: scale(.4); transition: opacity 1s ease, transform 1.3s cubic-bezier(.2, 1.4, .3, 1); }
   .op-troph.on { opacity: 1; transform: none; }
-  .op-troph .rays { position: absolute; left: 50%; top: 220px; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; opacity: .9;
-                    background: repeating-conic-gradient(from 0deg, rgba(255, 210, 63, .30) 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(circle, #000 0 28%, transparent 70%); mask: radial-gradient(circle, #000 0 28%, transparent 70%); animation: opSpin 16s linear infinite; }
+  .op-troph .glow { position: absolute; left: 50%; top: 220px; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 210, 63, .45), transparent 65%); }
   .op-troph .cup { position: relative; font-size: 190px; line-height: 1; filter: drop-shadow(0 0 34px rgba(255, 210, 63, .95)); animation: opGlow 1.7s ease-in-out infinite; }
   .op-troph .lbl { position: relative; font-family: var(--cond); font-weight: 800; font-size: 40px; letter-spacing: .4em; color: #ffd23f; text-shadow: 0 0 18px rgba(255, 210, 63, .8); margin-top: 8px; }
-  @keyframes opSpin { to { transform: rotate(360deg); } }
   @keyframes opGlow { 0%, 100% { filter: drop-shadow(0 0 22px rgba(255, 210, 63, .7)) brightness(1); transform: scale(1); } 50% { filter: drop-shadow(0 0 52px rgba(255, 230, 120, 1)) brightness(1.25); transform: scale(1.06); } }
   /* ルール紹介（キャラに関することだけ） */
   .rl-cam { position: absolute; inset: 0; z-index: 2; animation: rlCam 12s ease-in-out both; transform-origin: 50% 45%; }
@@ -1671,7 +1670,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .wt .wt-team.a { animation: wtFromL .9s .15s cubic-bezier(.2,.9,.2,1) both; }
   .wt .wt-team.b { animation: wtFromR .9s .15s cubic-bezier(.2,.9,.2,1) both; }
   .wt .wt-p { animation: wtUp .7s cubic-bezier(.2,.9,.2,1) calc(.55s + var(--n, 0) * .12s) both; }
-  .wt .wt-p .pic { animation: wtFloat 4.6s ease-in-out calc(var(--n, 0) * -.7s) infinite, wtRing 3.2s ease-in-out calc(var(--n, 0) * -.5s) infinite; }
+  .wt .wt-p .pic { animation: wtFloat 4.6s ease-in-out calc(var(--n, 0) * -.7s) infinite; }
   .wt .wt-vs b { animation: wtVs 2.4s ease-in-out infinite; }
   .wt .wt-vs i { background-size: 100% 220%; animation: wtLine 2.6s linear infinite; }
   .wt .wt-team { position: relative; overflow: hidden; }
@@ -1683,7 +1682,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes wtFromR { from { opacity: 0; transform: translateX(120px); } to { opacity: 1; transform: none; } }
   @keyframes wtUp { from { opacity: 0; transform: translateY(26px) scale(.8); } to { opacity: 1; transform: none; } }
   @keyframes wtFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
-  @keyframes wtRing { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,.14), 0 10px 24px rgba(0,0,0,.4); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--tc) 40%, transparent), 0 0 30px color-mix(in srgb, var(--tc) 70%, transparent); } }
   @keyframes wtVs { 0%, 100% { scale: 1; filter: brightness(1); } 50% { scale: 1.14; filter: brightness(1.35); } }
   @keyframes wtLine { from { background-position: 0 220%; } to { background-position: 0 0; } }
   @keyframes wtGlint { 0%, 55% { left: -40%; } 85%, 100% { left: 130%; } }
@@ -1943,9 +1941,18 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .tm-world.cam .tm-m { animation: tnmRock .7s cubic-bezier(.2,.9,.2,1) calc(7.2s + var(--n) * .16s) both; }
   .intro.leave .tm-world { animation: tmOut .85s cubic-bezier(.6,0,.9,.5) both; }
   @keyframes tmOut { 0% { opacity: 1; transform: none; filter: blur(0); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 0; transform: translate(-620px, -250px) scale(1.65); filter: blur(10px); } }
-  /* 選手紹介：左の大きなロゴ（動かさない）。チーム名は、名前のすぐ上 */
-  .tm-ghost.pl-g { left: -330px; top: -40px; width: 1160px; height: 1160px; opacity: .14; rotate: -9deg; animation: plGhost .9s ease both; }
-  @keyframes plGhost { from { opacity: 0; } to { opacity: .14; } }
+  /* ウィンター：ロゴが現れる瞬間に、雪の結晶がはじける。いつもロゴと文字の下の層。左上のチーム表記が、移り終わってから */
+  .fx-snow { display: none; position: relative; width: 270px; height: 270px; margin-bottom: -286px; flex: none; z-index: -1; pointer-events: none; }
+  html[data-design="winter"] .fx-snow { display: block; }
+  html.flow .fx-snow { display: none !important; }
+  .fx-snow i { position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border: 5px solid #bfe8ff; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); box-shadow: inset 0 0 46px #bfe8ff; opacity: 0;
+    animation: snRing 1.5s cubic-bezier(.1,.8,.3,1) calc(var(--bd) + var(--k) * .2s) forwards, snFade 1.5s cubic-bezier(.5,0,.8,.6) calc(var(--bd) + var(--k) * .2s) forwards; }
+  .fx-snow s { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; background: #eaf8ff; text-decoration: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0;
+    animation: snSpark 1.8s cubic-bezier(.1,.8,.3,1) var(--bd) forwards, snFade 1.8s cubic-bezier(.5,0,.8,.6) var(--bd) forwards; }
+  @keyframes snRing { from { transform: scale(.4); } to { transform: scale(2.7); } }
+  @keyframes snSpark { from { transform: rotate(var(--a)) translateX(60px) scale(1.5); } to { transform: rotate(var(--a)) translateX(var(--r)) scale(.4); } }
+  @keyframes snFade { from { opacity: 1; } to { opacity: 0; } }
+  /* 選手紹介：チーム名は、名前のすぐ上 */
   .in-info .in-teamtag { flex: none; }
   .intro.pl-scene .in-info { gap: 12px; }
   .intro .in-row { z-index: 2; }
@@ -3945,9 +3952,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var sv = iv.survivor, hn = iv.hunter;
     if (sv && hn && iv.team_start != null) {
       var segs = [{ kind: "team", side: "survivor", team: sv, dur: T }];
-      arr(sv.players).forEach(function (p) { segs.push({ kind: "player", p: p, dur: P }); });
+      arr(sv.players).forEach(function (p) { segs.push({ kind: "player", side: "survivor", p: p, dur: P }); });
       segs.push({ kind: "team", side: "hunter", team: hn, dur: T });
-      arr(hn.players).slice(0, 1).forEach(function (p) { segs.push({ kind: "player", p: p, dur: P }); });          // ハンター側は、出席するハンター1人だけ
+      arr(hn.players).slice(0, 1).forEach(function (p) { segs.push({ kind: "player", side: "hunter", p: p, dur: P }); });          // ハンター側は、出席するハンター1人だけ
       var at = iv.team_start;
       for (var k = 0; k < segs.length; k++) {
         if (nowS >= at && nowS < at + segs[k].dur) return { kind: segs[k].kind, side: segs[k].side, team: segs[k].team, p: segs[k].p, idx: k, start: at, dur: segs[k].dur, first: k > 0 && segs[k - 1].kind === "team" };
@@ -3962,6 +3969,21 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var tag = el("div", "iv-tag in-tag" + (hero ? " hero fast" : ""));
     tag.appendChild(el("span", "dot"));
     tag.appendChild(el("span", "tx", text));
+    return tag;
+  }
+  function playerTag(side, team, hero) {                                              // 選手紹介の左上：「サバイバー：チーム名選手紹介」
+    var head = side === "hunter" ? "ハンター" : "サバイバー", text = head + (team ? "：" + team : "") + "選手紹介", u = 0;
+    Array.prototype.forEach.call(text, function (ch) { u += /[\x00-\x7f]/.test(ch) ? .6 : 1; });
+    var tag = introTag(text, hero);
+    tag.classList.add("pl-tag", side === "hunter" ? "hn" : "sv");
+    tag.lastChild.style.fontSize = Math.min(56, Math.floor(1000 / (u * 1.08))) + "px";   // 長いチーム名は、小さくして、画面に収める
+    tag.lastChild.style.whiteSpace = "nowrap";
+    if (team) {                                                                         // 「：」は、飾りの文字だと「；」に見えるので、ふつうの文字で
+      var tx = tag.lastChild;
+      tx.textContent = head;
+      tx.appendChild(el("span", "co", "："));
+      tx.appendChild(document.createTextNode(team + "選手紹介"));
+    }
     return tag;
   }
   function fitHero() {                                                                 // 中央に大きく出る場面の名前：長い名前は、倍率を下げて、画面の横にはみ出さないようにする
@@ -4030,6 +4052,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     w.appendChild(ghostLogo(tm));
     var m = el("div", "tm-main");
     m.appendChild(el("div", "tm-label", label));
+    m.appendChild(snowBurst(cam ? 4.4 : .3));
     m.appendChild(finLogo(tm));
     m.appendChild(teamBig(tm.name));
     if (tm.reading) m.appendChild(el("div", "tm-rd", tm.reading));
@@ -4046,6 +4069,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     w.appendChild(m);
     return w;
+  }
+  function snowBurst(delay) {
+    var b = el("div", "fx-snow");
+    b.style.setProperty("--bd", delay + "s");
+    for (var i = 0; i < 3; i++) { var r = el("i"); r.style.setProperty("--k", i); b.appendChild(r); }
+    for (var k = 0; k < 22; k++) { var s = el("s"); s.style.setProperty("--a", (k * 360 / 22 + (k % 3) * 6) + "deg"); s.style.setProperty("--r", (260 + (k * 137) % 330) + "px"); b.appendChild(s); }
+    return b;
   }
   function introAvatar(p, withDeco) {
     var av = el("div", "in-av"), pic = el("div", "pic");
@@ -4146,8 +4176,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       w = introBase(p.color);
       w.classList.add("pl-scene");
       if (ph.first) { w.classList.add("t-hero2"); w.appendChild(fxWipe()); }
-      w.appendChild(introTag("選手紹介", ph.first));
-      w.appendChild(ghostLogo(p, "pl-g"));                              // 左に、半透明の大きなチームロゴ（選手紹介の最中は、動かさない）
+      w.appendChild(playerTag(ph.side, p.team, ph.first));
       row = el("div", "in-row");
       row.appendChild(introAvatar(p, false));
       var inf = el("div", "in-info");
@@ -4466,7 +4495,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var pEls = paths.map(function (p) { var pe = document.createElementNS(NS, "path"); pe.setAttribute("d", p.d); pe.setAttribute("class", "op-ln"); svg.appendChild(pe); return { el: pe, lv: p.lv }; });
     box.insertBefore(svg, box.firstChild);
     var tr = el("div", "op-troph"); tr.style.left = (tx - 150) + "px"; tr.style.top = (ty - 190) + "px";
-    tr.appendChild(el("div", "rays")); tr.appendChild(el("div", "cup", "🏆")); tr.appendChild(el("div", "lbl", "CHAMPION"));
+    tr.appendChild(el("div", "glow")); tr.appendChild(el("div", "cup", "🏆")); tr.appendChild(el("div", "lbl", "CHAMPION"));
     box.appendChild(tr);
     box.style.width = W + "px"; box.style.height = H + "px";
     var fitS = Math.min(1800 / Math.max(1, W), 840 / Math.max(1, H), 1);
