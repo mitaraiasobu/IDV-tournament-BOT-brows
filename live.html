@@ -2136,12 +2136,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 優勝・決勝戦へ進出 */
   .fin.gala { overflow: hidden; gap: 16px; padding-bottom: 64px; --ic: var(--accent); }
   .gala .vic-rain { z-index: 1; }
-  .gala-beam { position: absolute; top: -80px; width: 520px; height: 1250px; z-index: 0; pointer-events: none; transform-origin: 50% 0;
-        background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 88%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
-  .gala-beam.l { left: 40px; animation: galaBeamL 6s ease-in-out .3s infinite alternate both; }
-  .gala-beam.r { right: 40px; animation: galaBeamR 7s ease-in-out .5s infinite alternate both; }
-  @keyframes galaBeamL { from { transform: rotate(-52deg); opacity: .25; } to { transform: rotate(-16deg); opacity: .95; } }
-  @keyframes galaBeamR { from { transform: rotate(52deg); opacity: .25; } to { transform: rotate(16deg); opacity: .95; } }
+  .gala-soft { position: absolute; left: 50%; top: 520px; width: 1700px; height: 820px; margin: -410px 0 0 -850px; z-index: 0; pointer-events: none; border-radius: 50%;
+        background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent); }          /* うしろの、やわらかい明かり（光の筋は、使わない） */
   .gala-title, .gala-teams, .gala-sub { position: relative; z-index: 3; }
   .gala-title { display: flex; justify-content: center; font-family: var(--disp); font-size: 200px; line-height: 1.05; letter-spacing: .08em; color: #fff; white-space: nowrap;
         text-shadow: 0 0 30px var(--accent), 0 0 80px var(--accent), 7px 9px 0 rgba(0,0,0,.55); }
@@ -2151,9 +2147,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .gala.n3 .gala-teams, .gala.n4 .gala-teams { gap: 50px; }
   .gala-team { display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0; }
   .gala-lg { position: relative; width: 430px; height: 430px; display: flex; align-items: center; justify-content: center; animation: vicLogo 1.2s cubic-bezier(.2,1.3,.3,1) calc(1.5s + var(--n) * .35s) both; }
-  .gala-lg .fin-logo { width: 340px; height: 340px; position: relative; box-shadow: 0 0 90px color-mix(in srgb, var(--ic) 75%, transparent); animation: wtFloat 3.8s ease-in-out 3s infinite; }
-  .gala-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--ic) 55%, #9fd8ff) 12%, #fff 18%, transparent 34%, transparent 50%, color-mix(in srgb, var(--ic) 55%, #9fd8ff) 62%, #fff 68%, transparent 84%);
-        -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 97%, transparent 99%); mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 97%, transparent 99%); animation: opSpin 7s linear infinite; }
+  .gala-lg .fin-logo { width: 340px; height: 340px; position: relative; animation: wtFloat 3.8s ease-in-out 3s infinite; }
   .gala.n2 .gala-lg { width: 360px; height: 360px; } .gala.n2 .gala-lg .fin-logo { width: 285px; height: 285px; font-size: 100px; }
   .gala.n3 .gala-lg, .gala.n4 .gala-lg { width: 280px; height: 280px; } .gala.n3 .gala-lg .fin-logo, .gala.n4 .gala-lg .fin-logo { width: 220px; height: 220px; font-size: 78px; }
   .gala-name { font-family: var(--cond); font-weight: 800; font-size: 120px; line-height: 1.12; max-width: 1600px; text-align: center; padding: 0 44px; text-shadow: 0 0 22px rgba(0,0,0,.85), 5px 6px 0 rgba(0,0,0,.45);
@@ -2165,7 +2159,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"] .gala-title i { color: #eaf8ff; text-shadow: 0 0 18px #9fd8ff, 0 0 70px #4aa3dd, 6px 8px 0 rgba(5,30,60,.75); }
   html[data-design="fantasy"] .gala-title, html[data-design="gothic"] .gala-title, html[data-design="fantasy"] .gala-name, html[data-design="gothic"] .gala-name { font-family: var(--fa); font-weight: 400; color: var(--gold); }
   html[data-design="fantasy"] .gala, html[data-design="gothic"] .gala { --accent: var(--gold); }
-  html.flow .gala-beam, html.flow .gala .vic-rain { display: none; }
+  html.flow .gala-soft, html.flow .gala .vic-rain { display: none; }
   html.flow .gala-title { font-size: 2.4em; white-space: normal; flex-wrap: wrap; } html.flow .gala-teams { flex-wrap: wrap; gap: 1em; }
   html.flow .gala-lg, html.flow .gala-lg .fin-logo { width: 9em; height: 9em; } html.flow .gala-name { font-size: 1.8em !important; } html.flow .gala-sub { font-size: 1em; }
   /* 英字（Anton など、太さが1つのフォント）を、無理に太くしない：小さい文字がつぶれないように */
@@ -3343,7 +3337,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var wrap = el("div", "fin champion gala enter" + (f.advance ? " adv" : "") + " n" + Math.min(4, ts.length));
     wrap.setAttribute("data-gala", key); wrap.setAttribute("data-mode", "champion");
     if (okColor(ts[0].color)) wrap.style.setProperty("--ic", ts[0].color);
-    wrap.appendChild(el("div", "gala-beam l")); wrap.appendChild(el("div", "gala-beam r"));
+    wrap.appendChild(el("div", "gala-soft"));
     wrap.appendChild(ghostLogo(ts[0], "gl-g"));
     wrap.appendChild(marquee(title, "b"));
     wrap.appendChild(fxRain());
@@ -3354,7 +3348,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     ts.slice(0, 4).forEach(function (t, k) {
       var one = el("div", "gala-team"); one.style.setProperty("--n", k);
       if (okColor(t.color)) one.style.setProperty("--ic", t.color);
-      var lg = el("div", "gala-lg"); lg.appendChild(el("div", "gala-ring")); lg.appendChild(finLogo(t)); one.appendChild(lg);
+      var lg = el("div", "gala-lg"), mark = finLogo(t); lg.appendChild(mark);
+      if (mark.classList.contains("auto")) {                                              // ロゴの画像が無いチーム：略称の文字を、大きく（枠は付けない）
+        var mu = 0; Array.prototype.forEach.call(mark.textContent, function (ch) { mu += /[ -~]/.test(ch) ? .66 : 1; });
+        var box = ts.length > 2 ? 230 : ts.length > 1 ? 300 : 360;
+        mark.style.setProperty("font-size", Math.floor(Math.min(box * .76, box / Math.max(mu, .66))) + "px", "important");
+      } one.appendChild(lg);
       one.appendChild(lineEl("gala-name", t.name || "", ts.length > 1 ? 80 : 130));
       row.appendChild(one);
     });
