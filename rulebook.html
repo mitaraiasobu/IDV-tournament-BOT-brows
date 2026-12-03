@@ -357,6 +357,7 @@
     try { var b = localStorage.getItem("rb_back:" + key); if (!b) return ""; var u = new URL(b, location.href); return u.origin === location.origin && /\/recruit\.html$/.test(u.pathname) ? u.href : ""; } catch (e) { return ""; }
   }
   function showReady() {                                                              // 全部読み終わった：エントリーできる状態になりました！
+    if (D && D.entry_closed) return;
     var old = document.getElementById("ready"); if (old) old.remove();
     var w = el("div"); w.id = "ready"; var b = el("div", "bx");
     b.appendChild(el("div", "big", "🎉 エントリーできる状態になりました！"));
@@ -369,7 +370,7 @@
   function allBar() {                                                                 // 全体の読み終わり具合（エントリーの条件）
     var p = allProg(), box = el("div", "allbar");
     var none = document.createDocumentFragment();                                     // 出すものが無いときは、枠ごと出さない（中身の無い棒を残さない）
-    if (!p.total) return none;
+    if (!p.total || (D && D.entry_closed)) return none;                                // エントリーが終わった大会：エントリーの条件は出さない
     if (p.read >= p.total && !RBF.quizDone(key, D)) {                                // 全部読んだ：あとは、最後の確認テスト
       box.appendChild(el("div", "t", "📝 最後に、ルールの確認テストに答えてください（最後のページ「📝 ルールの確認テスト」にあります）。"));
       if (TAB !== lastTab()) { var tq = el("button", "go", "テストへ"); tq.type = "button"; tq.addEventListener("click", function () { goTab(lastTab()); }); box.appendChild(tq); }
