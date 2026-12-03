@@ -82,7 +82,6 @@
   .round.dense .team { padding: 3px 12px; font-size: 19px; }
   .round.dense .team .score { font-size: 22px; }
   .round.dense .mfoot { display: none; }
-  .round.dense .dqtag { font-size: 11px; }
   /* ラウンド1が9試合以上（17〜32チーム）：カード1枚を約45pxにする（試合ヘッダーは省く） */
   .round.xdense .slot { padding: 2px 0; }
   .round.xdense .match { border-width: 1px; border-radius: 8px; }
@@ -113,7 +112,6 @@
   .st-extension .badge { background: rgba(179,136,255,.2); color: var(--ext); }
   .st-undecided .badge { background: rgba(255,176,32,.2); color: var(--warn); }
   .st-finished .badge { background: rgba(46,204,113,.18); color: var(--win); }
-  .by-dq .badge { background: rgba(255,92,122,.2); color: var(--hot); }
   @keyframes blink { 50% { opacity: .2; } }
 
   .team { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-top: 1px solid var(--line);
@@ -125,12 +123,10 @@
   .team.win .tname::after { content: " ✔"; color: var(--win); }
   .team.lose { color: var(--lose); opacity: .5; }
   .team.tbd .tname { color: var(--sub); font-weight: 400; font-style: italic; }
-  .team.dq .tname { text-decoration: line-through; }
   .team.bye .tname { color: var(--sub); font-weight: 400; font-style: italic; }
   .st-finished.is-bye { border-style: dashed; }
   .match.is-empty { border-style: dashed; opacity: .35; }
   .abbr { font-size: .62em; font-weight: 600; color: var(--sub); letter-spacing: .06em; margin-left: 6px; }
-  .dqtag { font-size: 15px; font-weight: 700; background: var(--hot); color: #fff; padding: 1px 10px; border-radius: 6px; }
   .mfoot { min-height: 34px; padding: 6px 16px 8px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
            border-top: 1px dashed var(--line); font-size: 15px; color: var(--sub); }
   .chip { padding: 1px 9px; border-radius: 6px; background: var(--chip); color: var(--sub); font-variant-numeric: tabular-nums; }
@@ -235,7 +231,6 @@
   html.flow .round .team .score { font-size: 1.3em !important; min-width: 1.2em !important; }
   html.flow .round .team .tname { white-space: normal; overflow-wrap: anywhere; }
   html.flow .round .abbr { display: inline !important; }
-  html.flow .round .dqtag { font-size: .7em !important; }
   html.flow .round .mfoot { display: flex !important; padding: .4em .8em !important; min-height: 0; font-size: .8em !important; }
   html.flow .champ .box { padding: 1em; }
   html.flow .champ .box .trophy { font-size: 3em; }
@@ -278,7 +273,7 @@
   html[data-design="rock"] .st-extension { box-shadow: inset 5px 0 0 var(--ext); }
   html[data-design="rock"] .st-finished { box-shadow: inset 5px 0 0 var(--win); }
   html[data-design="rock"] .mhead { background: color-mix(in srgb, var(--accent) 20%, var(--ink)); font-family: var(--cond); font-weight: 800; }
-  html[data-design="rock"] .badge, html[data-design="rock"] .chip, html[data-design="rock"] .dqtag { border-radius: 0; }
+  html[data-design="rock"] .badge, html[data-design="rock"] .chip { border-radius: 0; }
   html[data-design="rock"] .team .score, html[data-design="rock"] .regboard .count b { font-family: var(--cond); font-weight: 400; }
   html[data-design="rock"] .champ .box .cname { font-family: var(--disp); font-weight: 400; }
   /* ═══════════════ ファンタジー：トーナメント表（画像の背景・背景の枠。見出し・数字＝反逆、名前の表示＝黒薔薇ゴシック＋刻明朝。選手・チーム名は読みやすいまま） ═══════════════ */
@@ -561,16 +556,14 @@
     else if (t.bye) cls += " bye";
     else if (m.winner === side) cls += " win";
     else if (m.winner) cls += " lose";
-    if (t && t.dq) cls += " dq";
     var row = el("div", cls);
     var nm = mark(el("span", "tname", t ? t.name : "未定"), (m.chg || {}).teams);                // 対戦カード（誰と当たるか）が変わったら、チーム名に
     if (t && !t.bye && t.abbr) nm.appendChild(el("span", "abbr", t.abbr));
     var lsrc = t && !t.bye ? logoSrc(t) : null;                       // 承認されたロゴがあれば、チーム名の左に（文字と同じ大きさで）出す
     if (lsrc) { var li = el("img", "tlogo"); li.src = lsrc; li.alt = ""; row.appendChild(li); }
     row.appendChild(nm);
-    if (t && t.dq) row.appendChild(el("span", "dqtag", "不戦敗"));
     var showScore = t && !t.bye && m.team_a && m.team_b && !m.bye;
-    var notYet = m.status === "ready" || m.status === "pending";                       // まだ行っていない試合：「0」ではなく、「-」だけ
+    var notYet = m.status === "ready" || m.status === "pending" || (m.by_dq && !m.sets.length);                       // まだ行っていない試合：「0」ではなく、「-」だけ
     row.appendChild(el("span", "score", showScore ? (notYet ? "-" : String(m.set_wins[side])) : ""));
     return row;
   }
@@ -616,7 +609,7 @@
       ec.appendChild(eh); ec.appendChild(el("div", "team tbd", "—")); ec.appendChild(el("div", "team tbd", "—"));
       return ec;
     }
-    var card = el("div", "match st-" + m.status + (m.by_dq ? " by-dq" : "") + (m.bye ? " is-bye" : ""));
+    var card = el("div", "match st-" + m.status + (m.bye ? " is-bye" : ""));
     card.appendChild(el("span", "orn", "✧"));                       // ゴシックのデザインのときだけ見える飾り
     var head = el("div", "mhead");
     var label = m.round === ROUNDS ? "決勝" : m.round_name + " #" + (m.index + 1);
@@ -628,8 +621,7 @@
       head.appendChild(tspan);
     }
     else head.appendChild(el("span", null, m.bye ? label : label + " · " + m.format));            // 時間が決まっていない試合だけ、ラウンド名・試合形式を書く
-    head.appendChild(el("span", "badge", m.bye && m.status === "finished" ? "不戦勝" :
-                                         m.by_dq && m.status === "finished" ? "相手が不戦敗" : BADGE[m.status]));
+    head.appendChild(el("span", "badge", m.bye && m.status === "finished" ? "不戦勝" : BADGE[m.status]));        // 失格で決まった試合も、ふつうの終了と同じ表示
     card.appendChild(head);
     card.appendChild(teamRow(m, "a"));
     card.appendChild(teamRow(m, "b"));
@@ -743,7 +735,7 @@
     var head = el("div", "dhead");
     head.appendChild(el("span", "dtitle", m.round_name + "　" + sideName(m, "a") + " vs " + sideName(m, "b")));
     head.appendChild(el("span", "dsub", m.format + " · " + m.status_label));
-    if (m.winner) head.appendChild(el("span", "dsub", "勝者：" + sideName(m, m.winner) + "（" + m.reason + "）"));
+    if (m.winner) head.appendChild(el("span", "dsub", "勝者：" + sideName(m, m.winner) + (m.reason && !m.by_dq ? "（" + m.reason + "）" : "")));
     var cast = casterLine(m);
     if (cast) { var cs = el("span", "dsub"); cs.appendChild(cast); head.appendChild(cs); }
     c.appendChild(head);
@@ -773,7 +765,7 @@
       if (m.extension.reason) eb.appendChild(el("div", "reason", m.extension.reason));
       body.appendChild(eb);
     }
-    if (!m.sets.length && !m.extension) body.appendChild(el("div", "none", m.by_dq ? "不戦敗により確定（結果の登録なし）" : "まだ結果は登録されていません。"));
+    if (!m.sets.length && !m.extension) body.appendChild(el("div", "none", "まだ結果は登録されていません。"));
     c.appendChild(body);
     return c;
   }
@@ -913,7 +905,7 @@
     var any = false;
     data.matches.forEach(function (m) {
       if (m.bye) return;
-      if (m.sets.length || m.extension || m.by_dq) { det.appendChild(detailCard(m)); any = true; }
+      if (m.sets.length || m.extension) { det.appendChild(detailCard(m)); any = true; }
     });
     if (!any) det.appendChild(el("div", "none", "まだ登録された結果はありません。"));
   }
