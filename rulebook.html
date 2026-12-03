@@ -515,6 +515,11 @@
     }
     return gd;
   }
+  function streamSoon(h) {                                                            // エントリーが終わって、生配信まで1週間以内（始まって12時間まで）
+    var now = new Date(), dl = pLocal((h.entry || {}).deadline);
+    if (!(D.entry_closed || (dl && now >= dl))) return false;
+    return arr0(h.streams).some(function (x) { var t = pLocal(x.at); return !!t && now >= t - 7 * 86400000 && now - t < 12 * 3600000; });
+  }
   function drawHome(box, h) {
     h = h || {};
     var w = el("div", "hm"), hero = el("div", "hm-hero"), tt = el("div", "hm-title");
@@ -526,6 +531,9 @@
     if (h.text) { var tx = el("div", "hm-text"); tx.appendChild(mdRender(h.text)); hero.appendChild(tx); }
     w.appendChild(hero);
     var e = h.entry || {}, L = h.links || {};
+    var soon = streamSoon(h);
+    function addStreams() { if (!arr0(h.streams).length) return; var gs = el("div", "embs" + (h.streams.length === 1 ? " one" : "")); h.streams.forEach(function (x) { gs.appendChild(embedCard(x, x.label)); }); w.appendChild(hmSec("生配信", gs)); }
+    if (soon) addStreams();                                                           // 生配信が近い：紹介動画より先に
     if (h.intro) { var gi = el("div", "embs one"); gi.appendChild(embedCard(h.intro, "")); w.appendChild(hmSec("大会紹介動画", gi)); }
     // ① 大会日時：「受付」（エントリー・キャスター/モデレーターの締め切り）と、「ラウンド」（日付ごとに、縦の線でつなぐ。同じ日は同じところに並べる）
     var dts = arr0(h.dates);
@@ -544,7 +552,7 @@
       w.appendChild(hmSec("トーナメント表", kw));
       if (bi >= 0) w.lastChild.appendChild(el("div", "bkhint", "タップすると、大きく見られます"));
     }
-    if (arr0(h.streams).length) { var gs = el("div", "embs" + (h.streams.length === 1 ? " one" : "")); h.streams.forEach(function (x) { gs.appendChild(embedCard(x, x.label)); }); w.appendChild(hmSec("生配信", gs)); }
+    if (!soon) addStreams();
     // ④ エントリー/メンバー募集
     var p = el("div", "hm-panel"), dl = el("dl");
     function row(k, v) { if (!v) return; dl.appendChild(el("dt", "", k)); dl.appendChild(el("dd", "", v)); }
