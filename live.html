@@ -2051,7 +2051,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes wlSlam { from { opacity: 0; scale: 2.8; } to { opacity: 1; scale: 1; } }
   html.stage .rs.enter.seq .rs-next { animation-delay: 7.9s !important; }
   @keyframes rsFade { from { opacity: 0; } to { opacity: 1; } }
-  .rso { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; color: #fff; text-align: center; animation: rsoGone .1s linear 3.5s forwards; }
+  .rso { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; color: #fff; text-align: center; animation: rsoGone .1s linear 3.6s forwards; }
   @keyframes rsoGone { to { visibility: hidden; } }
   .rso-h { position: absolute; top: 0; bottom: 0; width: 1056px; overflow: hidden; --ic: #3d7bff; }
   .rso-h.a { left: 0; clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%); background: linear-gradient(115deg, color-mix(in srgb, var(--ic) 62%, #020a16), #030b18 85%); animation: rsoInL .5s cubic-bezier(.2,.9,.2,1) both, rsoOutL .75s cubic-bezier(.7,0,.8,.4) 2.35s forwards; }
@@ -2072,6 +2072,25 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     animation: rsoTitle .7s cubic-bezier(.2,1.2,.3,1) .55s both, rsoTitleOut .6s ease-in 2.4s forwards; }
   @keyframes rsoTitle { from { opacity: 0; transform: scaleY(.05); letter-spacing: .6em; } to { opacity: 1; transform: none; } }
   @keyframes rsoTitleOut { from { transform: none; opacity: 1; } to { transform: translateY(130px); opacity: 0; } }
+  /* ウィンターの扉：氷の板（ひし形のひび・つや）・ぎざぎざの氷の割れ目・足もとの雪山・降る雪・ロゴの後ろではじける雪の結晶 */
+  .rso-lw { position: relative; width: 300px; height: 300px; flex: none; }
+  .rso-m, .rso-snow { display: none; }
+  html[data-design="winter"] .rso-h { background: linear-gradient(180deg, color-mix(in srgb, #cfeeff 52%, var(--ic)) 0%, color-mix(in srgb, var(--ic) 52%, #0b2a48) 42%, #06182e 100%); }
+  html[data-design="winter"] .rso-h::before { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+      linear-gradient(118deg, rgba(255,255,255,.34) 0 11%, transparent 11% 19%, rgba(255,255,255,.14) 19% 23%, transparent 23%),
+      linear-gradient(298deg, rgba(255,255,255,.16) 0 9%, transparent 9%),
+      repeating-linear-gradient(60deg, transparent 0 128px, rgba(214,242,255,.17) 128px 130px),
+      repeating-linear-gradient(-60deg, transparent 0 128px, rgba(214,242,255,.17) 128px 130px); }
+  html[data-design="winter"] .rso-h::after { width: 54px; margin-left: -27px; background: linear-gradient(90deg, #8fd0f8, #fff 45%, #cfeeff 65%, #6fb6ea); box-shadow: none; filter: drop-shadow(0 0 18px #bfe8ff); clip-path: polygon(20% 0.0%, 34% 4.2%, 48% 8.3%, 27% 12.5%, 41% 16.7%, 20% 20.8%, 34% 25.0%, 48% 29.2%, 27% 33.3%, 41% 37.5%, 20% 41.7%, 34% 45.8%, 48% 50.0%, 27% 54.2%, 41% 58.3%, 20% 62.5%, 34% 66.7%, 48% 70.8%, 27% 75.0%, 41% 79.2%, 20% 83.3%, 34% 87.5%, 48% 91.7%, 27% 95.8%, 41% 100.0%, 52% 100.0%, 73% 95.8%, 59% 91.7%, 80% 87.5%, 66% 83.3%, 52% 79.2%, 73% 75.0%, 59% 70.8%, 80% 66.7%, 66% 62.5%, 52% 58.3%, 73% 54.2%, 59% 50.0%, 80% 45.8%, 66% 41.7%, 52% 37.5%, 73% 33.3%, 59% 29.2%, 80% 25.0%, 66% 20.8%, 52% 16.7%, 73% 12.5%, 59% 8.3%, 80% 4.2%, 66% 0.0%); }
+  html[data-design="winter"] .rso-m { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 210px; background: linear-gradient(180deg, #f4fbff, #b9dcf4 55%, #6e9cc4);
+    clip-path: polygon(0 62%, 9% 38%, 17% 56%, 28% 18%, 39% 52%, 47% 40%, 58% 64%, 69% 24%, 80% 55%, 89% 34%, 100% 58%, 100% 100%, 0 100%); }
+  html[data-design="winter"] .rso-c .fin-logo { border-color: var(--ice) !important; box-shadow: 0 0 0 10px rgba(207,238,255,.22), 0 0 80px #9fd8ff, 0 22px 44px rgba(0,0,0,.5); }
+  html[data-design="winter"] .rso-t { background: linear-gradient(90deg, transparent, rgba(8,36,66,.95) 16%, rgba(8,36,66,.95) 84%, transparent); border-top: 6px double var(--ice); border-bottom: 6px double var(--ice); text-shadow: 0 0 18px rgba(159,216,255,.9); }
+  html[data-design="winter"] .rso-t::before, html[data-design="winter"] .rso-t::after { content: "\2726"; display: inline-block; margin: 0 46px; font-size: 56px; vertical-align: middle; color: #cfeeff; }
+  html[data-design="winter"] .rso-snow { display: block; position: absolute; inset: 0; z-index: 4; animation: rsoSnowOut .8s ease-in 2.5s forwards; }
+  @keyframes rsoSnowOut { to { opacity: 0; } }
+  .rso-snow i { position: absolute; top: -40px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 30%, rgba(220,244,255,0) 72%); animation: rsoFall var(--t) linear var(--d) infinite; }
+  @keyframes rsoFall { from { translate: 0 0; } to { translate: -90px 1160px; } }
   html[data-design="winter"] .rso-n, html[data-design="winter"] .rso-t { font-family: "WinterTitle", var(--wf); font-weight: 400; color: var(--ice); }
   html[data-design="fantasy"] .rso-n, html[data-design="gothic"] .rso-n, html[data-design="fantasy"] .rso-t, html[data-design="gothic"] .rso-t { font-family: var(--fa); font-weight: 400; color: var(--gold); }
   html[data-design="fantasy"] .rso-h::after, html[data-design="gothic"] .rso-h::after { background: var(--gold); }
@@ -3379,8 +3398,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     [["a", res.a || {}], ["b", res.b || {}]].forEach(function (x) {
       var h = el("div", "rso-h " + x[0]);
       if (okColor(x[1].color)) h.style.setProperty("--ic", x[1].color);
-      var c = el("div", "rso-c");
-      c.appendChild(finLogo(x[1]));
+      h.appendChild(el("div", "rso-m"));
+      var c = el("div", "rso-c"), lw = el("div", "rso-lw");
+      lw.appendChild(snowBurst(.5));
+      lw.appendChild(finLogo(x[1]));
+      c.appendChild(lw);
       var name = x[1].name || "", u = 0;
       Array.prototype.forEach.call(name, function (ch) { u += /[\x00-\x7f]/.test(ch) ? .6 : 1; });
       var n = el("div", "rso-n", name);
@@ -3390,6 +3412,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       o.appendChild(h);
     });
     o.appendChild(el("div", "rso-t", res.title || ((res.round || "") + " RESULT")));
+    var snow = el("div", "rso-snow");
+    for (var k = 0; k < 54; k++) {                                                     // 雪の粒：位置・大きさ・速さは、番号から決める（毎回同じ）
+      var f = el("i");
+      f.style.setProperty("--x", ((k * 197) % 2040) + "px");
+      f.style.setProperty("--s", (8 + (k * 7) % 17) + "px");
+      f.style.setProperty("--t", (3.2 + ((k * 13) % 22) / 10) + "s");
+      f.style.setProperty("--d", (-((k * 29) % 50) / 10) + "s");
+      snow.appendChild(f);
+    }
+    o.appendChild(snow);
     return o;
   }
   function resultCamera(wrap) {                                                        // カメラが寄る先：左右のチームのパネルの中心（デザインごとに位置が違うので、測る）。画面の外は、映さない
