@@ -1952,8 +1952,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes snRing { from { transform: scale(.4); } to { transform: scale(2.7); } }
   @keyframes snSpark { from { transform: rotate(var(--a)) translateX(60px) scale(1.5); } to { transform: rotate(var(--a)) translateX(var(--r)) scale(.4); } }
   @keyframes snFade { from { opacity: 1; } to { opacity: 0; } }
-  /* 選手紹介：チーム名は、名前のすぐ上 */
-  .in-info .in-teamtag { flex: none; }
+  /* 選手紹介：チーム名は、左上の場面の名前に入れる */
   .intro.pl-scene .in-info { gap: 12px; }
   .intro .in-row { z-index: 2; }
   /* VS：それぞれの側に、半透明の大きなロゴ */
@@ -4180,10 +4179,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       row = el("div", "in-row");
       row.appendChild(introAvatar(p, false));
       var inf = el("div", "in-info");
-      var pill = el("div", "in-pill in-teamtag");                       // チーム名（ロゴつき）は、名前のすぐ上に（場面の名前「選手紹介」と重ならない）
-      pill.appendChild(finLogo(p));
-      pill.appendChild(el("span", "tn2", p.team || ""));
-      inf.appendChild(pill);
       inf.appendChild(el("div", "in-nm", p.name || ""));
       if (p.reading) inf.appendChild(el("div", "in-rd", p.reading));
       if (p.fav) inf.appendChild(kvRow("得意キャラ", p.fav));
