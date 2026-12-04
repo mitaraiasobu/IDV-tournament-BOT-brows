@@ -6198,7 +6198,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var t = m[s], cls = "fbx-t";
       if (!t) cls += " tbd"; else if (t.bye) cls += " bye"; else if (m.winner === s) cls += " win"; else if (m.winner) cls += " lose";
       var row = el("div", cls);
-      if (t && !t.bye && t.id != null) row.appendChild(finLogo(t));
+      if (t && !t.bye) row.appendChild(finLogo(t));                                          // 見せるだけのチーム（体験会のC・D）も、文字のロゴ
       row.appendChild(el("span", "nm", t ? t.name : ""));                                    // まだ決まっていない枠は、何も書かない
       var played = t && !t.bye && m.a && m.b && !m.bye && m.status !== "ready" && m.status !== "pending";
       if (played) row.appendChild(el("span", "sc", String(arr(m.wins)[k] || 0)));
