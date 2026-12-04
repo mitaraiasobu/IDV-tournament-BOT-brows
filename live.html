@@ -645,7 +645,7 @@
   html[data-design="winter"] .op-line { background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 26px #9fd8ff; height: 3px; }
   html[data-design="winter"] .iv-tag { border-bottom-color: var(--ice); } html[data-design="winter"] .iv-timer { border-right-color: var(--ice); }
   html[data-design="winter"] .iv-ring { background: conic-gradient(from 0deg, #fff, #8fd0f8, #e4f5ff, #4c8fc0, #fff); }
-  html[data-design="winter"] .op-card, html[data-design="winter"] .in-kv { border-left-color: var(--ice); }
+  html[data-design="winter"] .in-kv { border-left-color: var(--ice); }
   html[data-design="winter"].stage .rs-title .big, html[data-design="winter"].stage .rs-title .small { letter-spacing: .08em; font-size: 104px; }
   html[data-design="winter"].stage .rs-row .sc { font-size: 96px; } html[data-design="winter"].stage .rs-team .pt { font-size: 150px; }
   /* BAN/PICK：見出し・中央・BANのマスは、角を落とした氷の板。チームの枠は、クリスタル */
@@ -1809,26 +1809,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes swArrow { 0% { opacity: 0; transform: translateX(-30px); } 40%, 100% { opacity: 1; transform: none; } }
   /* トーナメント表：ラウンド1を1カードずつ、ふわっと出る。カメラが、出たカードを追いかけて、最後に、全体へ引く */
   .op-br { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.45,0,.2,1); z-index: 2; will-change: transform; }
-  .op-card { position: absolute; width: 440px; height: 188px; box-sizing: border-box; padding: 6px 14px 8px; background: rgba(6,10,28,.92); border-left: 10px solid var(--accent);
-             opacity: 0; transform: translateY(34px) scale(.92); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.9,.2,1); box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+  .op-card { position: absolute; width: 440px; height: 188px; display: flex; flex-direction: column; opacity: 0; transform: translateY(34px) scale(.92); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.9,.2,1); }
   .op-card.on { opacity: 1; transform: none; }
-  .op-card .hd { display: flex; justify-content: space-between; align-items: center; height: 32px; font-family: var(--cond); font-size: 22px; letter-spacing: .06em; color: var(--sub); }
-  .op-card .bd { font-size: 18px; padding: 1px 10px; border: 1px solid currentColor; border-radius: 20px; }
-  .op-card .tr { display: flex; align-items: center; gap: 10px; height: 52px; font-family: var(--cond); font-weight: 700; font-size: 32px; white-space: nowrap; overflow: hidden; border-top: 1px solid rgba(255,255,255,.14); }
-  .op-card .tr .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .op-card .tr .sc { margin-left: auto; padding-left: 8px; font-size: 38px; font-variant-numeric: tabular-nums; }
-  .op-card .tr.lose > * { opacity: .38; filter: saturate(.35); }                       /* 負けは、チームの欄を暗くするだけで表す */
-  .op-card .tr .ok { flex: none; color: #2ecc71; }
-  .op-card .tr.tbd, .op-card .tr.seed { color: var(--sub); font-weight: 400; }
-  .op-card.bye { background: rgba(14,20,44,.86); }
-  .op-card .ft { display: flex; gap: 8px; align-items: center; height: 34px; border-top: 1px solid rgba(255,255,255,.14); font-family: var(--cond); font-size: 19px; white-space: nowrap; overflow: hidden; }
-  .op-card .ft .chip { padding: 0 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; font-variant-numeric: tabular-nums; }
-  .op-card .ft .cs { overflow: hidden; text-overflow: ellipsis; }
-  .op-card .fin-logo { width: 40px; height: 40px; font-size: 14px; border-width: 3px; box-shadow: none; flex: none; }
-  html[data-design="rock"] .op-card { transform: translateY(34px) scale(.92) skewX(-8deg); } html[data-design="rock"] .op-card.on { transform: skewX(-8deg); }
-  html[data-design="simple"] .op-card { border-radius: 14px; backdrop-filter: blur(6px); }
-  html[data-design="fantasy"] .op-card, html[data-design="gothic"] .op-card { border: 2px solid var(--gold); border-left-width: 6px; border-radius: 4px; }
-  html[data-design="fantasy"] .op-card .tr, html[data-design="gothic"] .op-card .tr { font-family: var(--fa); font-weight: 400; color: var(--cream); }
+  .op-card .hd { display: flex; align-items: flex-end; height: 30px; padding: 0 6px 4px; box-sizing: border-box; font-family: var(--cond); font-size: 22px; letter-spacing: .06em; color: var(--sub); }
+  .op-card .fbx-m.op-bx { position: static; flex: none; height: 128px; animation: none; }
+  .op-card .fbx-t .sc { margin-left: auto; padding-left: 8px; font-size: 40px; font-variant-numeric: tabular-nums; }
+  .op-card .ft { display: flex; gap: 8px; align-items: center; height: 30px; padding: 0 6px; font-family: var(--cond); font-size: 19px; white-space: nowrap; overflow: hidden; }
+  .op-card .ft .chip { padding: 0 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; background: rgba(6,10,24,.55); font-variant-numeric: tabular-nums; }
   /* 配信終了：大会終了 → 大会名 → ご参加とご視聴 → ありがとうございました → 暗転 */
   .cl-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; z-index: 2; }
   .cl-end { font-family: var(--disp); font-size: 200px; line-height: 1.05; letter-spacing: .1em; text-shadow: 0 0 40px color-mix(in srgb, var(--ic) 65%, transparent), 9px 11px 0 rgba(0,0,0,.5); animation: opSlam 1.2s cubic-bezier(.2,.9,.2,1) both; }
@@ -1842,22 +1829,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="gothic"] .cl-end { animation: opMist 2.4s ease-out both; }
   html[data-design="fantasy"] .cl-end, html[data-design="gothic"] .cl-end, html[data-design="fantasy"] .cl-title, html[data-design="gothic"] .cl-title,
   html[data-design="fantasy"] .cl-thx1, html[data-design="gothic"] .cl-thx1, html[data-design="fantasy"] .cl-thx2, html[data-design="gothic"] .cl-thx2 { font-family: var(--fa); font-weight: 400; color: var(--cream); }
-  /* 最後のトーナメント表：負けたチームは暗く／優勝チームの欄に、ロゴ・名前・全員の選手名 */
-  /* 最後のトーナメント表（専用）：ラウンドごとに、チームが順に現れて、勝ち上がりの線が引かれ、優勝チームの道のりが光ってから、優勝チーム（全選手の名前つき）が、きらきら輝いて出る。動くのは、1回だけ（ゆっくり点滅する星のほかは、止まる） */
-  .fbx { position: absolute; inset: 0; --g: var(--gold, #ffd24a); }
-  html.flow .fbx { position: relative; width: 1920px; height: 1080px; transform-origin: top left; }
-  .fbx-title { position: absolute; left: 70px; top: 24px; font-family: var(--disp); font-size: 54px; letter-spacing: .14em; color: var(--accent); text-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: fbxIn .8s ease-out both; }
-  .fbx-body { position: absolute; left: 60px; top: 112px; display: flex; gap: 56px; align-items: flex-start; }
-  .fbx-rh { position: relative; height: 40px; margin-bottom: 8px; }
-  .fbx-rh span { position: absolute; top: 0; font-family: var(--cond); font-weight: 800; font-size: 22px; letter-spacing: .1em; color: var(--sub); border-bottom: 3px solid var(--accent); padding-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: fbxIn .6s ease-out both; animation-delay: var(--d); }
-  .fbx-board { position: relative; }
-  .fbx-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-  .fbx-l { fill: none; stroke: rgba(255,255,255,.24); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fbxDraw .6s ease-out both; animation-delay: var(--d); }
-  .fbx-l.on { stroke: color-mix(in srgb, var(--accent) 80%, #fff); stroke-width: 3; }
-  .fbx-l.cp { animation: fbxDraw .6s ease-out both, fbxLg .8s ease-out both; animation-delay: var(--d), var(--cd); }
+  /* 対戦カード（トーナメント表）：2段。勝ちは色の帯、負けは暗く */
   .fbx-m { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; border-radius: 8px; border: 1px solid rgba(255,255,255,.3);
            background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03)), rgba(6,10,24,.55); box-shadow: 0 6px 16px rgba(0,0,0,.4); animation: fbxIn .6s ease-out both; animation-delay: var(--d); }
-  .fbx-m.cp { animation: fbxIn .6s ease-out both, fbxCp .9s ease-out both; animation-delay: var(--d), var(--cd); }
   .fbx-t { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: var(--cond); font-weight: 800; line-height: 1; }
   .fbx-t + .fbx-t { border-top: 1px solid rgba(255,255,255,.16); }
   .fbx-t .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1865,25 +1839,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .fbx-t.win { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 44%, transparent), transparent 92%); }
   .fbx-t.lose { opacity: .4; filter: saturate(.4); }
   .fbx-t.tbd, .fbx-t.bye { opacity: .5; font-style: italic; font-weight: 600; }
-  .fbx-champ { position: relative; width: 440px; align-self: center; margin-top: 56px; padding: 26px 22px 30px; text-align: center; border-radius: 22px; border: 3px solid var(--g); opacity: 0;
-               background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--g) 30%, transparent), transparent 72%), rgba(8,10,24,.72);
-               box-shadow: 0 0 60px color-mix(in srgb, var(--g) 45%, transparent), inset 0 0 40px color-mix(in srgb, var(--g) 12%, transparent); animation: fbxChamp 1s ease-out both; animation-delay: var(--cd); }
-  .fbx-champ .lbl { font-family: var(--disp); font-size: 58px; letter-spacing: .14em; background: linear-gradient(90deg, #fff3b0, #ffd24a, #fff3b0, #ffb81f, #fff3b0); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: fbxShine 7s ease-in-out infinite alternate; }
-  .fbx-champ .fin-logo { width: 170px; height: 170px; font-size: 68px; margin: 12px auto; }
-  .fbx-champ .nm { font-family: var(--cond); font-weight: 800; font-size: 52px; line-height: 1.1; overflow-wrap: anywhere; text-shadow: 0 0 22px color-mix(in srgb, var(--g) 55%, transparent); }
-  .fbx-champ .pls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 18px; }
-  .fbx-champ .pls span { font-family: var(--cond); font-weight: 700; font-size: 28px; padding: 4px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--g) 70%, transparent); background: rgba(255,255,255,.07); text-shadow: 0 0 12px color-mix(in srgb, var(--g) 50%, transparent); }
-  .fbx-sp { position: absolute; width: 18px; height: 18px; background: #fff7c2; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 5px #ffe27a); animation: fbxTw 3s ease-in-out infinite; animation-delay: var(--sd); }
   @keyframes fbxIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
   @keyframes fbxDraw { to { stroke-dashoffset: 0; } }
-  @keyframes fbxLg { to { stroke: var(--g); stroke-width: 4; filter: drop-shadow(0 0 6px var(--g)); } }
-  @keyframes fbxCp { to { border-color: var(--g); box-shadow: 0 0 0 1px var(--g), 0 0 22px color-mix(in srgb, var(--g) 70%, transparent); } }
-  @keyframes fbxChamp { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-  @keyframes fbxShine { to { background-position: 100% 0; } }
-  @keyframes fbxTw { 0%, 100% { opacity: 0; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
-  html[data-design="fantasy"] .fbx-title, html[data-design="gothic"] .fbx-title, html[data-design="fantasy"] .fbx-champ .lbl, html[data-design="gothic"] .fbx-champ .lbl { font-family: var(--fa); font-weight: 400; }
-  html[data-design="fantasy"] .fbx-t, html[data-design="gothic"] .fbx-t, html[data-design="fantasy"] .fbx-champ .nm, html[data-design="gothic"] .fbx-champ .nm,
-  html[data-design="fantasy"] .fbx-rh span, html[data-design="gothic"] .fbx-rh span { font-family: var(--fa); font-weight: 400; }
+  html[data-design="fantasy"] .fbx-t, html[data-design="gothic"] .fbx-t { font-family: var(--fa); font-weight: 400; }
   /* チームの文字・ロゴの見やすさ（色を塗った面の上）。
      ・文字は、白（黒に近い・ふつうの色）か、黒（白に近い色）に統一し、反対の色の、細いぼかしの縁取りを付ける。
      ・ロゴの画像は、透明な部分の形に合わせて、黒い、細いぼかしの縁取りを付ける（白いチームの色の上でも、白いロゴが見えるように）。
@@ -2842,10 +2800,28 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"] .iv-tag.br-tag .tx i { color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(180deg, #ffffff 0%, #e4f6ff 30%, #b5e1fb 49%, #6dbbec 53%, #bfe6fb 76%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.1px rgba(240,252,255,.92); padding: 0 1px; }
   /* 「Interview」の下の文字と、最後のトーナメント表：ほかの場面と同じ書体 */
   html[data-design="fantasy"] .iv-tag .kind, html[data-design="gothic"] .iv-tag .kind { font-family: var(--fa); font-weight: 400; color: var(--cream); }
-  html[data-design="winter"] .iv-tag .kind, html[data-design="winter"] .fbx-t, html[data-design="winter"] .fbx-rh span, html[data-design="winter"] .fbx-champ .nm, html[data-design="winter"] .fbx-champ .pls span { font-family: var(--wf); font-style: normal; font-weight: 700; color: var(--ice); }
+  html[data-design="winter"] .iv-tag .kind, html[data-design="winter"] .fbx-t { font-family: var(--wf); font-style: normal; font-weight: 700; color: var(--ice); }
   html[data-design="winter"] .iv-tag .kind { text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 26px rgba(120,190,255,.7); }
-  html[data-design="winter"] .fbx-title, html[data-design="winter"] .fbx-champ .lbl { font-family: "WinterTitle", var(--wf); font-weight: 400; }
-  html[data-design="winter"] .fbx-title { color: var(--ice); text-shadow: 0 0 10px rgba(150,210,255,.75), 0 0 34px rgba(110,180,255,.5); }
+  /* 最後のトーナメント表（開会の表と同じ作り） */
+  html.flow .op.fb-final { position: relative; width: 1920px; height: 1080px; transform-origin: top left; }
+  .op-bracket .fbx-m { font-size: 36px; border-radius: 10px; }
+  .op-bracket .fbx-t { gap: 16px; padding: 0 16px; }
+  .op-bracket .fbx-t .fin-logo { width: 54px; height: 54px; font-size: 22px; border-width: 3px; box-shadow: none; flex: none; margin: 0; }
+  .op-bracket .fbx-t .fin-logo.auto { width: auto; min-width: 54px; font-size: 40px; }
+  .op-bracket .fb-rh { position: absolute; top: 0; text-align: center; font-family: var(--cond); font-weight: 800; font-size: 34px; letter-spacing: .2em; color: var(--sub); animation: fbxIn .6s ease-out var(--d) both; }
+  .fb-final .fb-ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fbxDraw .8s ease-in-out var(--d) both; }
+  .fb-final .fb-ln.off { opacity: .35; }
+  .fb-final .fb-ln.chp { stroke: #ffd23f; filter: drop-shadow(0 0 10px rgba(255,210,63,.8)); }
+  .fb-final .fb-troph { width: 380px; height: auto; min-height: 380px; justify-content: flex-start; padding-top: 70px; box-sizing: border-box; transition: none; animation: fbTroph 1.3s cubic-bezier(.2,1,.3,1) var(--d) both; }
+  .fb-final .fb-troph .rays, .fb-final .fb-troph .glow { left: 50%; top: 170px; }
+  .fb-final .fb-troph .fin-logo { position: relative; width: 190px; height: 190px; font-size: 74px; margin: 0; }
+  .fb-final .fb-troph .fin-logo.auto { width: auto; min-width: 190px; font-size: 130px; }
+  .fb-final .fb-troph .nm { position: relative; font-family: var(--cond); font-weight: 800; font-size: 52px; line-height: 1.2; text-align: center; text-shadow: 0 3px 12px rgba(0,0,0,.8); }
+  .fb-final .fb-troph .pls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin-top: 12px; width: 440px; }
+  .fb-final .fb-troph .pls span { font-family: var(--cond); font-weight: 700; font-size: 24px; padding: 2px 14px; border-radius: 999px; border: 1px solid rgba(255,210,63,.7); background: rgba(6,10,28,.7); }
+  @keyframes fbTroph { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+  html[data-design="fantasy"] .op-bracket .fb-rh, html[data-design="gothic"] .op-bracket .fb-rh, html[data-design="fantasy"] .fb-final .fb-troph .nm, html[data-design="gothic"] .fb-final .fb-troph .nm, html[data-design="fantasy"] .fb-final .fb-troph .pls span, html[data-design="gothic"] .fb-final .fb-troph .pls span { font-family: var(--fa); font-weight: 400; }
+  html[data-design="winter"] .op-bracket .fb-rh, html[data-design="winter"] .fb-final .fb-troph .nm, html[data-design="winter"] .fb-final .fb-troph .pls span { font-family: var(--wf); font-weight: 700; color: var(--ice); }
 </style>
 </head>
 <body>
@@ -5442,101 +5418,85 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
 
   // ── 最後のトーナメント表（専用）：登録状況などは出さない。ラウンドごとに、チームが順に現れて、勝ち上がりの線が引かれ、優勝チームの道のりが光ってから、優勝チーム（全選手の名前つき）が、きらきら輝いて出る ──
-  function renderBracket(data) {
+  function renderBracket(data) {                                                       // 最後のトーナメント表：開会のトーナメント表と同じ作り（題字・背景・線・優勝のマーク）。対戦カードは、2段の形に、チームロゴ
     var b = (data.finale || {}).bracket || {}, rounds = arr(b.rounds), R = rounds.length, ch = b.champion || null;
-    var wrap = el("div", "fbx");
-    wrap.appendChild(el("div", "fbx-title", "TOURNAMENT"));
-    var AW = 1330, AH = 840, GAP = 52, T_ROUND = 0.8, T0 = 0.3;
-    var M1 = Math.max(1, arr((rounds[0] || {}).matches).length);
-    var cw = Math.min(300, Math.floor((AW - GAP * Math.max(0, R - 1)) / Math.max(1, R)));
-    var chh = Math.max(34, Math.min(84, Math.floor(AH / M1) - 8)), fs = Math.max(14, Math.min(30, Math.floor(chh * 0.36)));
-    var used = cw * R + GAP * Math.max(0, R - 1);
-    var cy = rounds.map(function (r) { return []; });
-    rounds.forEach(function (r, ri) {
-      arr(r.matches).forEach(function (m, j) {
-        if (ri === 0) { cy[ri][j] = (j + 0.5) * AH / M1; return; }
-        var c1 = cy[ri - 1][2 * j], c2 = cy[ri - 1][2 * j + 1];
-        cy[ri][j] = c1 != null && c2 != null ? (c1 + c2) / 2 : c1 != null ? c1 : c2 != null ? c2 : (j + 0.5) * AH / Math.max(1, arr(r.matches).length);
-      });
-    });
-    var chId = ch && ch.id != null ? ch.id : null;                                         // 優勝チームの道のり：決勝から、さかのぼって、優勝チームが出たカードに印をつける
+    var w = opBase("op-bracket fb-final");
+    var bt = introTag("トーナメント表", false); bt.classList.add("br-tag"); w.appendChild(bt);
+    var btx = bt.querySelector(".tx"); btx.textContent = "";
+    Array.from("トーナメント表").forEach(function (c, i) { var n = el("i", "", c); n.style.setProperty("--i", i); btx.appendChild(n); });
+    var CW = 440, CH = 148, GY = 40, STEP = 100, RH = 56, T0 = 0.5, T_ROUND = 0.9;
+    var chId = ch && ch.id != null ? ch.id : null;                                         // 優勝チームの道のり：決勝から、さかのぼって、印をつける
     function plays(m) { return chId != null && m && [m.a, m.b].some(function (t) { return t && !t.bye && t.id === chId; }); }
-    var cp = rounds.map(function (r) { return []; });
+    var cp = rounds.map(function () { return []; });
     if (R && chId != null) {
-      var fin = arr(rounds[R - 1].matches)[0];
-      if (plays(fin)) cp[R - 1][0] = true;
-      for (var ri = R - 1; ri > 0; ri--) {
-        arr(rounds[ri].matches).forEach(function (m, j) {
-          if (!cp[ri][j]) return;
-          [2 * j, 2 * j + 1].forEach(function (k) { if (plays(arr(rounds[ri - 1].matches)[k])) cp[ri - 1][k] = true; });
-        });
-      }
-    }
-    var tCp = T0 + R * T_ROUND + 0.6, tChamp = tCp + R * 0.4 + 0.4;                       // 優勝チームの道のりが光り始める／優勝チームが現れる（秒）
-    var body = el("div", "fbx-body"), left = el("div");
-    var rh = el("div", "fbx-rh"); rh.style.width = used + "px";
-    rounds.forEach(function (r, ri) {
-      var sp = el("span", null, r.name || ""); sp.style.left = ri * (cw + GAP) + "px"; sp.style.width = cw + "px"; sp.style.setProperty("--d", (T0 + ri * T_ROUND) + "s"); rh.appendChild(sp);
-    });
-    left.appendChild(rh);
-    var board = el("div", "fbx-board"); board.style.width = used + "px"; board.style.height = AH + "px";
-    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "fbx-lines"); svg.setAttribute("width", used); svg.setAttribute("height", AH);
-    board.appendChild(svg);
-    rounds.forEach(function (r, ri) {
-      var ms = arr(r.matches);
-      ms.forEach(function (m, j) {
-        var x = ri * (cw + GAP), y = cy[ri][j] - chh / 2, d = T0 + ri * T_ROUND + Math.min(j * 0.05, 0.5);
-        var box = el("div", "fbx-m" + (cp[ri][j] ? " cp" : "") + (m.bye ? " bye" : ""));
-        box.style.cssText = "left:" + x + "px;top:" + y.toFixed(1) + "px;width:" + cw + "px;height:" + chh + "px;font-size:" + fs + "px";
-        box.style.setProperty("--d", d.toFixed(2) + "s"); box.style.setProperty("--cd", (tCp + ri * 0.4).toFixed(2) + "s");
-        ["a", "b"].forEach(function (side) {
-          var t = m[side], win = m.winner === side, lose = m.winner && m.winner !== side && t && !t.bye;
-          var row = el("div", "fbx-t" + (win ? " win" : "") + (lose ? " lose" : "") + (!t ? " tbd" : "") + (t && t.bye ? " bye" : ""));
-          if (t && !t.bye && logoSrc(t)) { var li = new Image(); li.className = "lg"; li.src = logoSrc(t); li.alt = ""; row.appendChild(li); }
-          row.appendChild(el("span", "nm", t ? (t.bye ? "シード" : t.name) : "未定"));
-          box.appendChild(row);
-        });
-        board.appendChild(box);
-        if (ri > 0) {                                                                      // 前のラウンドの2つのカードから、このカードへ、勝ち上がりの線
-          [2 * j, 2 * j + 1].forEach(function (k) {
-            var f = arr(rounds[ri - 1].matches)[k]; if (!f || cy[ri - 1][k] == null) return;
-            var x1 = (ri - 1) * (cw + GAP) + cw, y1 = cy[ri - 1][k], xm = x1 + GAP / 2, y2 = cy[ri][j], x2 = ri * (cw + GAP);
-            var pth = document.createElementNS(NS, "path");
-            pth.setAttribute("d", "M" + x1 + " " + y1.toFixed(1) + " H" + xm + " V" + y2.toFixed(1) + " H" + x2); pth.setAttribute("pathLength", "1");
-            pth.setAttribute("class", "fbx-l" + (f.winner ? " on" : "") + (cp[ri - 1][k] ? " cp" : ""));
-            pth.style.setProperty("--d", (T0 + (ri - 1) * T_ROUND + 0.5).toFixed(2) + "s"); pth.style.setProperty("--cd", (tCp + (ri - 1) * 0.4 + 0.2).toFixed(2) + "s");
-            svg.appendChild(pth);
-          });
-        }
+      if (plays(arr(rounds[R - 1].matches)[0])) cp[R - 1][0] = true;
+      for (var ri = R - 1; ri > 0; ri--) arr(rounds[ri].matches).forEach(function (m, j) {
+        if (cp[ri][j]) [2 * j, 2 * j + 1].forEach(function (k) { if (plays(arr(rounds[ri - 1].matches)[k])) cp[ri - 1][k] = true; });
       });
-    });
-    left.appendChild(board);
-    body.appendChild(left);
-    var cc = el("div", "fbx-champ"); cc.style.setProperty("--cd", tChamp.toFixed(2) + "s");
-    if (ch && okColor(ch.color)) cc.style.setProperty("--g", ch.color);
-    cc.appendChild(el("div", "lbl", "CHAMPION"));
-    if (ch) {
-      cc.appendChild(finLogo(ch));
-      cc.appendChild(el("div", "nm", ch.name || ""));
-      var pl = el("div", "pls");
-      arr(ch.players).forEach(function (n) { pl.appendChild(el("span", null, n)); });        // 優勝チームの、全員の選手名（出場していない選手も）
-      cc.appendChild(pl);
-      for (var i = 0; i < 18; i++) {                                                       // きらきら：ゆっくり点滅する星（位置と間隔は、決まった並び）
-        var st = el("i", "fbx-sp"), u = (i * 0.61803) % 1, v = (i * 0.38197 + 0.17) % 1, sz = 12 + (i % 4) * 5;
-        st.style.cssText = "left:" + (u * 96 - 4).toFixed(1) + "%;top:" + (v * 104 - 6).toFixed(1) + "%;width:" + sz + "px;height:" + sz + "px";
-        st.style.setProperty("--sd", (tChamp + 0.8 + (i % 7) * 0.4).toFixed(2) + "s");
-        cc.appendChild(st);
-      }
-    } else {
-      cc.appendChild(el("div", "nm", "未定"));
     }
-    body.appendChild(cc);
-    wrap.appendChild(body);
-    showScene("bracket", wrap);
+    var box = el("div", "op-br"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "op-lines");
+    function place(m, x, cy, ri, j) {
+      var d = el("div", "fbx-m" + (m.bye ? " bye" : ""));
+      d.style.cssText = "left:" + x + "px;top:" + (cy - CH / 2).toFixed(1) + "px;width:" + CW + "px;height:" + CH + "px";
+      d.style.setProperty("--d", (T0 + ri * T_ROUND + Math.min(j * 0.08, 0.6)).toFixed(2) + "s");
+      ["a", "b"].forEach(function (side) {
+        var t = m[side], win = m.winner === side, lose = m.winner && m.winner !== side && t && !t.bye;
+        var row = el("div", "fbx-t" + (win ? " win" : "") + (lose ? " lose" : "") + (!t ? " tbd" : "") + (t && t.bye ? " bye" : ""));
+        if (t && !t.bye) row.appendChild(finLogo(t));
+        row.appendChild(el("span", "nm", t ? (t.bye ? "シード" : t.name) : ""));                // まだ決まっていない枠は、何も書かない
+        d.appendChild(row);
+      });
+      box.appendChild(d);
+    }
+    var first = arr((rounds[0] || {}).matches), y = RH, level = [], paths = [];
+    first.forEach(function (m, j) { var cy = y + CH / 2; y += CH + GY; place(m, 0, cy, 0, j); level.push({ x: CW, y: cy }); });
+    var H = Math.max(RH + CH, y - GY) + 20, x = CW;
+    for (var r = 1; r < R; r++) {
+      var nx = x + STEP, next = [];
+      arr(rounds[r].matches).forEach(function (m, j) {
+        var a2 = level[2 * j], b2 = level[2 * j + 1];
+        var ny = a2 && b2 ? (a2.y + b2.y) / 2 : a2 ? a2.y : b2 ? b2.y : H / 2;
+        [a2, b2].forEach(function (pt, k) {
+          if (!pt) return;
+          var from = arr(rounds[r - 1].matches)[2 * j + k] || {};
+          paths.push({ d: "M " + pt.x + " " + pt.y + " H " + (x + STEP / 2) + " V " + ny + " H " + nx, lv: r, on: !!from.winner, cp: !!cp[r - 1][2 * j + k] });
+        });
+        place(m, nx, ny, r, j);
+        next.push({ x: nx + CW, y: ny });
+      });
+      level = next; x = nx + CW;
+    }
+    rounds.forEach(function (rd, ri) {
+      var sp = el("div", "fb-rh", rd.name || ""); sp.style.left = ri * (CW + STEP) + "px"; sp.style.width = CW + "px"; sp.style.setProperty("--d", (T0 + ri * T_ROUND) + "s"); box.appendChild(sp);
+    });
+    var last = level[0] || { y: H / 2 }, tx = x + STEP + 190, ty = last.y;                 // 決勝の先：優勝のマーク
+    paths.push({ d: "M " + x + " " + ty + " H " + (tx - 150), lv: R, on: !!ch, cp: !!ch });
+    var W = tx + 230;
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    paths.forEach(function (p) {
+      var pe = document.createElementNS(NS, "path"); pe.setAttribute("d", p.d); pe.setAttribute("pathLength", "1");
+      pe.setAttribute("class", "op-ln fb-ln" + (p.on ? "" : " off") + (p.cp ? " chp" : ""));
+      pe.style.setProperty("--d", (T0 + (p.lv - 1) * T_ROUND + 0.5).toFixed(2) + "s"); svg.appendChild(pe);
+    });
+    box.insertBefore(svg, box.firstChild);
+    var tr = el("div", "op-troph fb-troph" + (ch ? " has" : "")); tr.style.left = (tx - 150) + "px"; tr.style.top = (ty - 250) + "px";
+    tr.style.setProperty("--d", (T0 + R * T_ROUND + 0.4).toFixed(2) + "s");
+    if (ch && okColor(ch.color)) tr.style.setProperty("--g", ch.color);
+    tr.appendChild(el("div", "rays")); tr.appendChild(el("div", "glow"));
+    if (ch) tr.appendChild(finLogo(ch)); else tr.appendChild(el("div", "cup", "🏆"));
+    tr.appendChild(el("div", "lbl", "CHAMPION"));
+    if (ch) tr.appendChild(el("div", "nm", ch.name || ""));
+    if (ch) { var pl = el("div", "pls"); arr(ch.players).forEach(function (n) { pl.appendChild(el("span", null, n)); }); tr.appendChild(pl); }   // 優勝チームの、全員の選手名
+    box.appendChild(tr);
+    box.style.width = W + "px"; box.style.height = H + "px";
+    var fitS = Math.min(1800 / Math.max(1, W), 860 / Math.max(1, H), 1.2);
+    box.style.transform = "translate(" + ((1920 - W * fitS) / 2).toFixed(1) + "px," + ((1080 - H * fitS) / 2 + 60).toFixed(1) + "px) scale(" + fitS.toFixed(4) + ")";
+    box.style.transition = "none";
+    w.appendChild(box);
+    showScene("bracket", w);
     if (kind !== "stage") {                                                                // ステージでないとき：画面に収まるように、全体を縮める
-      var sc = Math.min(1, window.innerWidth / 1920, window.innerHeight / 1080);
-      screenEl.firstChild.style.zoom = sc < 1 ? sc.toFixed(3) : "";
+      screenEl.firstChild.style.zoom = Math.min(1, window.innerWidth / 1920, window.innerHeight / 1080).toFixed(3);
     }
   }
 
@@ -6227,26 +6187,24 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return w;
   }
   var brInfo = null;
-  var OP_BADGE = { pending: "対戦相手待ち", ready: "未試合", in_progress: "試合中", extension: "延長戦", undecided: "判断待ち" };
   function opWhen(iso) { return iso ? String(iso).replace("T", " ").slice(5, 16).replace("-", "/") : ""; }
-  function opCard(m) {                                                                  // 表の1試合：日時・状態／2チーム（得点。負けは暗く）／セットの得点。担当のキャスターは出さない
+  function opCard(m) {                                                                  // 表の1試合：日時／2段の対戦カード（最後の表と同じ形。チームロゴ・名前・得点）／セットの得点。状況の言葉と、担当のキャスターは出さない
     var d = el("div", "op-card" + (m.bye ? " bye" : ""));
     var head = el("div", "hd");
     head.appendChild(el("span", "tm", m.bye ? "" : opWhen(m.time)));
-    var badge = m.bye ? "" : (OP_BADGE[m.status] || "");
-    if (badge) head.appendChild(el("span", "bd", badge));
     d.appendChild(head);
+    var bx = el("div", "fbx-m op-bx");
     ["a", "b"].forEach(function (s, k) {
-      var t = m[s], cls = "tr";
-      if (!t) cls += " tbd"; else if (t.bye) cls += " seed"; else if (m.winner === s) cls += " win"; else if (m.winner) cls += " lose";
+      var t = m[s], cls = "fbx-t";
+      if (!t) cls += " tbd"; else if (t.bye) cls += " bye"; else if (m.winner === s) cls += " win"; else if (m.winner) cls += " lose";
       var row = el("div", cls);
       if (t && !t.bye && t.id != null) row.appendChild(finLogo(t));
-      row.appendChild(el("span", "nm", t ? t.name : "未定"));
-      if (t && !t.bye && m.winner === s) row.appendChild(el("span", "ok", "✔"));
-      var show = t && !t.bye && m.a && m.b && !m.bye, notYet = m.status === "ready" || m.status === "pending";
-      row.appendChild(el("span", "sc", show ? (notYet ? "-" : String(arr(m.wins)[k] || 0)) : ""));
-      d.appendChild(row);
+      row.appendChild(el("span", "nm", t ? t.name : ""));                                    // まだ決まっていない枠は、何も書かない
+      var played = t && !t.bye && m.a && m.b && !m.bye && m.status !== "ready" && m.status !== "pending";
+      if (played) row.appendChild(el("span", "sc", String(arr(m.wins)[k] || 0)));
+      bx.appendChild(row);
     });
+    d.appendChild(bx);
     var ft = el("div", "ft");
     if (arr(m.sets).length) arr(m.sets).forEach(function (x) { ft.appendChild(el("span", "chip", "S" + x.no + "　" + x.a + "-" + x.b)); });
     d.appendChild(ft);
@@ -6257,7 +6215,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var bt = introTag("トーナメント表", false); bt.classList.add("br-tag"); w.appendChild(bt);   // 中央を横切る帯は出さない。左上の見出しは、すぐに出す
     var btx = bt.querySelector(".tx"); btx.textContent = "";                              // 題字は、1文字ずつ、手前から奥へ収まる
     Array.from("トーナメント表").forEach(function (ch, i) { var n = el("i", "", ch); n.style.setProperty("--i", i); btx.appendChild(n); });
-    var CW = 440, CH = 188, GY = 22, STEP = 90, RH = 0;
+    var CW = 440, CH = 188, GY = 22, STEP = 90, RH = 56;
     var rounds = arr(op.table);
     if (!rounds.length) rounds = [{ name: arr(op.rounds)[0] || "", matches: arr(op.cards).filter(function (c) { return c.round === (arr(op.rounds)[0] || c.round); }).map(function (c, i) { return { slot: i, a: c.a, b: c.b, status: "ready" }; }) }];
     var box = el("div", "op-br"), NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), els = [], paths = [], nodes = [];
@@ -6288,6 +6246,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       }
       level = next; x = nx + CW;
     }
+    rounds.forEach(function (rd, ri) {                                                    // ラウンドの見出し（最後の表と同じ）
+      var sp = el("div", "fb-rh", rd.name || ""); sp.style.left = ri * (CW + STEP) + "px"; sp.style.width = CW + "px"; sp.style.setProperty("--d", "0s"); box.appendChild(sp);
+    });
     lv++;
     var last = level[0] || { y: H / 2 }, tx = x + STEP + 150, ty = last.y;                  // 決勝の先：優勝のマーク
     paths.push({ d: "M " + x + " " + ty + " H " + (tx - 110), lv: lv });
