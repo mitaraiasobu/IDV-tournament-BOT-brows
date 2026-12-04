@@ -5307,6 +5307,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     setMedia(media);
     fit();
   }
+  // ── 配信ボタンの「読み込み直す」：BOTのデータの reload の数字が大きくなったら、ページを読み込み直す ──
+  var reloadSeen = null;
+  function wantsReload(d) {
+    if (!d) return false;
+    var v = d.reload || 0;
+    if (reloadSeen === null) { reloadSeen = v; return false; }
+    if (v <= reloadSeen) return false;
+    reloadSeen = v;
+    location.reload();
+    return true;
+  }
   // ── データの読み込み：URLの ?t=（大会ごとの12文字）の大会だけ、数秒おきに読み直す ──
   function load() {
     var base = window.TOURNAMENT_DATA_BASE;
@@ -5320,7 +5331,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     function tick() {
       fetch(base + path + "?t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.json(); })
-        .then(function (d) { render(d); })
+        .then(function (d) { if (!wantsReload(d)) render(d); })
         .catch(function () {
           if (lastSig === null) document.getElementById("msg").textContent = "データを読み込めませんでした。しばらくしてからもう一度開いてください。";
         });
