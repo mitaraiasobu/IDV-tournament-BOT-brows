@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大会設定</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; connect-src https:; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <!--
   大会設定用ブラウザ（管理者だけ。URLは、絶対に誰にも教えない）。
   ・URLの ?t=（設定用の12文字）で、window.TOURNAMENT_DATA_BASE ＋ その12文字 .json（BOTが書いたデータ）を読む。
@@ -550,8 +550,21 @@
       var prevEnd = parseLocal(TM.parts[pi - 1].end), st = parseLocal(pt.start);
       var nm = "第" + pt.no + "部（" + pt.rounds.join("・") + "）";
       if (prevEnd) {
-        add(addSec(prevEnd, -1), "決勝戦へ進出の画面", "", "", { cat: "贈呈", big: "第" + pi + "部の終わり", who: "tc", edit: [E("finale_advance_sec", "紹介のあと", "秒")] });
-        add(prevEnd, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・賞品・「ありがとうございました」は出ません）", "", { cat: "閉会", big: "第" + pi + "部の終わり", who: "c", xcast: "close", edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
+        // 部の終わり：成績 → 決勝戦へ進出 → 進出チームのインタビュー → MVPの発表 → MVPの賞品 → MVPのインタビュー → 本日の配信終了
+        var bg = "第" + pi + "部の終わり", pent = TM.enter_sec || 0, pivs = TM.interview_sec || 0;
+        var piv = opt.interview ? pent + pivs : 0, pmvi = opt.mvp && opt.interview ? pent + pivs : 0;
+        var pm = opt.mvp ? TM.finale_mvp_sec || 0 : 0, pz = opt.mvp ? TM.finale_prize_sec || 0 : 0;
+        var a0 = addSec(prevEnd, TM.final_result_sec || 0), a1 = addSec(a0, TM.finale_advance_sec || TM.finale_champ_sec || 0), a2 = addSec(a1, piv), a3 = addSec(a2, pm), a4 = addSec(a3, pz), a5 = addSec(a4, pmvi);
+        var pEd = [E("enter_sec", "入室のお知らせ", "秒"), E("interview_sec", "1人", "秒")];
+        add(prevEnd, "成績の画面", "", "", { cat: "贈呈", big: bg, who: "", edit: [E("final_result_sec", "", "秒")] });
+        add(a0, "決勝戦へ進出の画面", "", "", { cat: "贈呈", big: bg, who: "tc", edit: [E("finale_advance_sec", "紹介のあと", "秒")] });
+        add(a1, "進出チームのインタビュー", opt.interview ? "" : "なし", "",
+            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(piv), edit: pEd, xcast: "interview" } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
+        add(a2, "MVPの発表", opt.mvp ? "" : "なし", "", opt.mvp ? { cat: "MVP", big: bg, who: "c", edit: [E("finale_mvp_sec", "", "秒")] } : { cat: "MVP", big: bg, off: true, go: ["mvp", "⚙ 使う設定にする"] });
+        if (opt.mvp) add(a3, "賞品の贈呈（MVP）", "", "", { cat: "贈呈", big: bg, who: "tc", dur: msec(pz) + "×ページ数", edit: [E("finale_prize_sec", "1ページ", "秒")] });
+        if (opt.mvp) add(a4, "MVPのインタビュー", opt.interview ? "" : "なし", "",
+            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(pmvi), edit: pEd, xcast: "interview" } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
+        add(a5, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・「ありがとうございました」は出ません）", "", { cat: "閉会", big: bg, who: "c", xcast: "close", edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
       }
       if (st && lead != null && lead !== "") add(addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: "open" });
     });
@@ -1925,7 +1938,7 @@
     b.addEventListener("click", function () { showTab(t.id); });
   });
   // ───── 左の一覧：グループごとに並べる（ボタンは、そのまま。見出しを足すだけ） ─────
-  var NAV = [["大会の基本", ["set", "br", "time", "rl", "rb"]], ["BAN/PICK", ["bp", "bz", "gm"]], ["参加する人", ["rc", "pl", "sf"]], ["演出・賞品", ["dz", "iv", "pz", "ps"]], ["当日と結果", ["lo"]], ["注意が要る操作", ["dg"]]];
+  var NAV = [["大会の基本", ["set", "br", "time", "rl", "rb", "rh"]], ["BAN/PICK", ["bp", "bz", "gm"]], ["参加する人", ["rc", "pl", "sf"]], ["演出・賞品", ["dz", "co", "iv", "pz", "ps"]], ["当日と結果", ["lo"]], ["注意が要る操作", ["dg"]]];
   (function () {
     var box = $("tabs"), seen = {};
     NAV.forEach(function (g) {

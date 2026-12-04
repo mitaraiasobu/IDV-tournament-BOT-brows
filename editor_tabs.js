@@ -1242,6 +1242,34 @@
       if (url && st.built_at) { var a = el("a", "", "▶ リハーサルを見る"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none"; r.appendChild(a); }
       c.appendChild(r);
       root.appendChild(c);
+      var dm = D.dummy;
+      if (dm) {
+        var m = box(el, "🤖 ダミーの試合の進め方", "チームに人がいないBO3体験会で、ダミーが自動で進める試合の中身です。Discordの体験会のパネルのボタンと同じです。");
+        var row = el("div", "row");
+        (dm.modes || []).forEach(function (x) {
+          var b = el("button", x.id === dm.mode ? "primary" : "", (x.id === dm.mode ? "✅ " : "") + x.label); b.type = "button"; b.disabled = !dm.can;
+          b.addEventListener("click", function () { if (x.id !== dm.mode) K.send([{ op: "trial_dummy_mode", mode: x.id }], "変えています…"); });
+          row.appendChild(b);
+        });
+        m.appendChild(row);
+        (dm.modes || []).forEach(function (x) { m.appendChild(el("div", "note", x.label + "：" + x.note)); });
+        if (!dm.can) m.appendChild(el("div", "note", "試合中や、チームに人がいるときは、変えられません。"));
+        root.appendChild(m);
+      }
+    }
+  });
+
+  // ───── 🎙 キャスター表示の調整（キャスター演出ブラウザの位置調整ページを、この中に出す） ─────
+  TABS.push({
+    id: "co", label: "🎙 キャスター表示の調整",
+    intro: "配信に重ねるキャスターのアイコンの、位置・大きさ・並べ方を、場面ごとに決めます。枠をドラッグして決めて、下の画面の中の「💾 保存」を押します。",
+    render: function (root, K) {
+      var el = K.el, url = ((K.data() || {}).pages || {}).overlay_edit || "";
+      var c = box(el, "🎙 位置の調整", "");
+      if (!url) { c.appendChild(el("div", "note", "キャスターの募集を使う大会で、公開ページがあるときに、ここで調整できます。")); root.appendChild(c); return; }
+      var a = el("a", "", "🔗 大きな画面で開く"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;margin-bottom:8px"; c.appendChild(a);
+      var f = document.createElement("iframe"); f.src = url; f.title = "キャスター表示の調整"; f.style.cssText = "display:block;width:100%;height:78vh;min-height:560px;border:1px solid var(--line);border-radius:10px;background:#14171f";
+      c.appendChild(f); root.appendChild(c);
     }
   });
 

@@ -43,6 +43,7 @@
      flow  … ルール表示と、縦長・狭い画面（スマホ）。画面の幅に合わせて文字の大きさ・並びが変わり、はみ出したらスクロールできる */
   html.stage, html.stage body { height: 100%; overflow: hidden; }
   html.flow { font-size: clamp(15px, 1.5vw, 32px); }
+  html.stage.boxed:root:root:root:root { background-color: var(--bg) !important; }
   html.flow, html.flow body { min-height: 100%; overflow-x: hidden; overflow-y: auto; }
   @media (max-width: 900px) { html.flow { font-size: clamp(16px, 4.3vw, 22px); } }
 
@@ -1354,6 +1355,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .iv-tag .tx { font-family: var(--disp); font-size: 80px; line-height: 1; letter-spacing: .08em; color: var(--text);
                 text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent), 4px 4px 0 rgba(0,0,0,.5); }
   .iv-tag .dot { width: 26px; height: 26px; border-radius: 50%; background: #ff3b4e; box-shadow: 0 0 18px #ff3b4e; animation: ivPulse 1.4s ease-in-out infinite; }
+  .iv-tag .kind { position: absolute; left: 48px; top: 100%; margin-top: 16px; white-space: nowrap; font-weight: 900; font-size: 52px; line-height: 1.2;
+                  letter-spacing: .06em; color: var(--text); text-shadow: 0 0 20px rgba(0,0,0,.85), 3px 3px 0 rgba(0,0,0,.55); }
+  html.flow .iv-tag .kind { left: 0; margin-top: .3em; font-size: 1.1em; }
   @keyframes ivPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
   .iv-mid { position: absolute; left: 0; right: 0; top: 120px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
   .iv-ring { position: relative; width: 460px; height: 460px; border-radius: 50%; padding: 12px;
@@ -1440,7 +1444,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .gbp { position: absolute; left: 0; top: 0; z-index: 5; padding: 6px 16px 10px 12px; background: rgba(0,0,0,.62); border-radius: 0 0 16px 0; pointer-events: none; text-align: left; }
   .gbp .h { font-family: var(--cond); font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: .12em; color: #ffd24a; }
   .gbp .r { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-  .gbp .fin-logo { width: 44px !important; height: 44px !important; min-width: 44px; font-size: 17px !important; flex: none; margin: 0 !important; }
+  .gbp .fin-logo { width: 72px !important; height: 72px !important; min-width: 72px; font-size: 34px !important; line-height: 72px !important; flex: none; margin: 0 !important; }
   .gbp .fs { display: flex; flex-wrap: wrap; gap: 4px; max-width: 380px; }
   .gbp .fs.hn { padding-left: 10px; border-left: 2px solid rgba(255,255,255,.35); max-width: 190px; }
   .gbp .rl-face { width: 43px; height: 43px; border-width: 2px; font-size: 20px; box-shadow: none; animation: none !important; border-color: #4f8dff; }
@@ -1448,7 +1452,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 左上にグローバルBANがあるとき：場面の名前は、右上へ */
   .intro.has-gb .iv-tag { left: auto; right: 50px; width: max-content; white-space: nowrap; }
   .intro.has-gb .iv-tag:not(.hero) { animation-name: none; }
-  .intro.has-gb .in-half .box { top: 162px; }
+  .intro.has-gb .in-half .box { top: 218px; }
   /* 選手紹介：この大会の使用キャラ */
   .in-used { padding: 8px 26px 12px; border-left: 9px solid var(--ic); background: rgba(0,0,0,.5); max-width: 1000px; align-self: flex-start; }
   .in-used .k { font-family: var(--cond); font-size: 24px; color: var(--sub); letter-spacing: .14em; margin-bottom: 6px; }
@@ -2192,7 +2196,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes rwPanKeep { 0% { transform: none; } 18.75% { transform: translateX(14px) scale(1.05); } 41.25% { transform: translateX(-12px) scale(1.06); } 56.25% { transform: translateX(-30px) scale(1.07); } 78.75% { transform: translateX(-12px) scale(1.05); } 97.5%, 100% { transform: none; } }
   html.leaving .wvic.keep { translate: 0 -100%; transition: translate 1s cubic-bezier(.55,0,.35,1); }
   html.clear .wvic.keep { display: none; }
-  html[data-design="winter"].stage:has(.wvic.keep) #bg, html[data-design="winter"].stage:has(.wvic.keep) #bgmedia, html[data-design="winter"].stage:has(.wvic.keep) #stage::before { display: none; }
+  html[data-design="winter"].stage:has(.wvic.keep):not(:has(#bgmedia > *)) #bg, html[data-design="winter"].stage:has(.wvic.keep):not(:has(#bgmedia > *)) #bgmedia, html[data-design="winter"].stage:has(.wvic.keep) #stage::before { display: none; }
   html[data-design="winter"].stage:not(.clear):not(.black):not(.pre):has(.rs.wt.enter.fromvic) body::after { animation: snowFront 19s linear infinite; }
   .wv-ab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
   .wv-sky { height: 1300px !important; -webkit-mask: linear-gradient(180deg, #000 0 83.5%, transparent 100%); mask: linear-gradient(180deg, #000 0 83.5%, transparent 100%); animation: wvSky 1.4s cubic-bezier(.45,.05,.2,1) .1s both;
@@ -2238,6 +2242,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes rwIn { from { opacity: 0; } }
   html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bg, html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bgmedia, html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #stage::before,
   html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #stage::after { translate: none; animation-name: auroraW, none; }
+  /* 戦績：背景（画像・動画）を設定してあれば、勝利の夜空から、その背景へ、すっと入れかわる */
+  html[data-design="winter"].stage:has(.rs.wt) #bgmedia:has(> *) { display: block; }
+  html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bgmedia:has(> *) { animation-name: none; }
+  html[data-design="winter"].stage:has(#bgmedia > *) .wvic.keep { opacity: 0; transition: opacity 1.1s ease; }
   /* 左のチームが左からまん中へ大きく → 右のチームが右からまん中へ大きく（左は左へ押し出される）→ 2つが左右の定位置へ。カメラも、少し左右に振る */
   html[data-design="winter"].stage .rs.wt.enter { transform-origin: 50% 50%; animation: rwCam 8s linear both; }
   @keyframes rwCam {
@@ -2263,7 +2271,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"].stage .rs.wt.enter .rs-title { animation: rwTitle 1.1s cubic-bezier(.22,.8,.22,1) 7.5s both; }
   @keyframes rwTitle { from { translate: 0 -460px; scale: 1.5; } to { translate: 0 0; scale: 1; } }
   html[data-design="winter"].stage .rs.wt .rs-team { --dx: 590px; --dy: -40px; }                /* --dx・--dy：定位置から、画面のまん中までの距離 */
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team { --dx: 630px; --dy: 50px; transform-origin: 320px 520px; }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team { --dx: 560px; --dy: 50px; transform-origin: 320px 520px; }
   html[data-design="winter"].stage .rs.wt.enter .rs-team { animation: rwTeam 8s linear both; }
   html[data-design="winter"].stage .rs.wt.enter .rs-team.b { animation-name: rwTeamB; }
   /* 左（rwTeam）・右（rwTeamB）：0.2秒 左が入る → 1.5秒 まん中 → 3.3秒 右へ交代（中ほどで2つが近づく）→ 4.5秒 右がまん中 → 6.3秒 定位置へ → 7.8秒 */
@@ -2383,7 +2391,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* ── ウィンターの戦績の画像（公開サイトの Winter フォルダ。teambanner_color（鎖とランタン）・banner・line・next_banner2）。画像が読めたとき（data-wimg）だけ。配置は、ゴシックと同じ ── */
   html[data-wimg][data-design="winter"].stage .rs.wt { left: 0; right: 0; width: auto; margin-left: 0; margin-right: 0; }          /* 左右対称にする */
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team { top: 0; width: 640px; height: 1080px; padding: 0; display: block; background: none; clip-path: none; box-shadow: none; isolation: isolate; }
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.a { left: 10px; right: auto; } html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b { right: 10px; left: auto; }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.a { left: 80px; right: auto; } html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b { right: 80px; left: auto; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team::before, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team::after { content: none; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team canvas.lant { display: block; position: absolute; left: -58px; top: -1154px; width: 552px; height: 2201px; z-index: 0; pointer-events: none; filter: drop-shadow(0 16px 26px rgba(0,6,20,.65)); }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b canvas.lant { left: 146px; transform: scaleX(-1); }
@@ -2832,6 +2840,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes wcIn { from { opacity: 0; filter: blur(12px); translate: 40px 0; } to { opacity: 1; filter: blur(0); translate: 0 0; } }
   html[data-design="winter"] .iv-tag.br-tag .tx { background: none; -webkit-text-stroke: 0; text-shadow: none; }          /* 題字は、1文字ずつに氷の色をつける */
   html[data-design="winter"] .iv-tag.br-tag .tx i { color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(180deg, #ffffff 0%, #e4f6ff 30%, #b5e1fb 49%, #6dbbec 53%, #bfe6fb 76%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.1px rgba(240,252,255,.92); padding: 0 1px; }
+  /* 「Interview」の下の文字と、最後のトーナメント表：ほかの場面と同じ書体 */
+  html[data-design="fantasy"] .iv-tag .kind, html[data-design="gothic"] .iv-tag .kind { font-family: var(--fa); font-weight: 400; color: var(--cream); }
+  html[data-design="winter"] .iv-tag .kind, html[data-design="winter"] .fbx-t, html[data-design="winter"] .fbx-rh span, html[data-design="winter"] .fbx-champ .nm, html[data-design="winter"] .fbx-champ .pls span { font-family: var(--wf); font-style: normal; font-weight: 700; color: var(--ice); }
+  html[data-design="winter"] .iv-tag .kind { text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 26px rgba(120,190,255,.7); }
+  html[data-design="winter"] .fbx-title, html[data-design="winter"] .fbx-champ .lbl { font-family: "WinterTitle", var(--wf); font-weight: 400; }
+  html[data-design="winter"] .fbx-title { color: var(--ice); text-shadow: 0 0 10px rgba(150,210,255,.75), 0 0 34px rgba(110,180,255,.5); }
 </style>
 </head>
 <body>
@@ -3072,6 +3086,21 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function softIn(node) {                                                            // 場面の切り替わり：ふわっと出す（終わったら外す：場面ごとの演出のじゃまをしない）
     node.classList.add("soft-in"); setTimeout(function () { node.classList.remove("soft-in"); }, 900);
   }
+  // ── 同じ演出を、くり返さない：データが少し変わるたびに描き直すので、同じ場面は、そのままにするか、続きから見せる ──
+  var shownScene = null;                                                             // いま出している場面
+  function showScene(id, node, first) {                                              // id＝場面の名前。first(node)＝この場面を、はじめて出すときだけ。戻り値：画面を入れ替えたら true
+    var sig = node.outerHTML.replace(/(--(c\d+|crd|snd|aud)|animation-delay):\s*-?[\d.]+(s|%)?;?/g, "");      // 亀裂の緩急や、たった時間から決める値は、毎回ちがうので、比べない
+    var cur = screenEl.firstChild, same = !RH && !!shownScene && shownScene.id === id && !!cur && cur === shownScene.node;      // リハーサルは、親のページが時間を動かすので、いつも描き直す
+    if (same && shownScene.sig === sig) return false;                                // 中身も同じ：そのまま
+    if (!same && first) first(node);
+    screenEl.replaceChildren(node);
+    if (same) {                                                                      // 同じ場面で、中身が変わった（アイコンが届いたなど）：演出は、たった時間のぶん、進めて見せる
+      var passed = performance.now() - shownScene.born;
+      if (node.getAnimations) node.getAnimations({ subtree: true }).forEach(function (a) { a.currentTime = passed; });
+      shownScene.node = node; shownScene.sig = sig;
+    } else shownScene = { id: id, sig: sig, node: node, born: performance.now() };
+    return true;
+  }
   function softOut() {                                                               // 待機（ルール）の画面：次の場面の時刻の少し前から、ふわっと消える
     var rv = document.querySelector("#screen > .rv"); if (!rv) return;
     var ms = NEXTS ? NEXTS.at - NOW() : 1e9;
@@ -3163,6 +3192,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function wantKind(data) {
     var big = data && (data.state === "play" || data.state === "result" || data.state === "hold" || data.state === "intro" || data.state === "open" || data.state === "close" || data.state === "black" || (data.finale && data.finale.champion));      // BAN/PICKの画面・成績の画面・優勝画面・インタビュー画面
     if (data && (data.state === "intro" || data.state === "close" || data.state === "black" || (data.state === "open" && !(data.open && NOW() / 1000 >= data.open.t0 + data.open.visual_sec)))) return "stage";           // 紹介の場面は、画面の形に関係なく、1920x1080
+    if (data && window.PAGE_KIND !== "rules" && (data.state === "result" || (data.finale && data.finale.champion && data.state !== "play" && data.state !== "hold"))) return "stage";      // 成績・優勝の画面も、画面の形に関係なく、1920x1080（せまい窓で、別の見た目にならないように）
     if (params.get("layout") === "stage" && big) return "stage";      // 確認用：URLに &layout=stage を付けると、画面の形に関係なく1920x1080の表示にする
     if (big && window.innerWidth / Math.max(1, window.innerHeight) >= 1.25) return "stage";
     return "flow";
@@ -3173,6 +3203,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     stageEl.style.transform = "scale(" + s + ")";
     stageEl.style.left = Math.max(0, (window.innerWidth - 1920 * s) / 2) + "px";
     stageEl.style.top = Math.max(0, (window.innerHeight - 1080 * s) / 2) + "px";
+    var solid = lastData && (lastData.state === "result" || (lastData.finale && lastData.finale.champion));
+    root.classList.toggle("boxed", !!solid && window.innerWidth / Math.max(1, window.innerHeight) < 1.25);      // せまい窓の成績・優勝の画面：上下の余白は、背景の色（白くしない）
   }
   window.addEventListener("resize", function () {
     if (lastData && wantKind(lastData) !== kind) render(lastData, true); else fit();
@@ -5192,11 +5224,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     if (st === "bracket" && f.bracket) return "bracket";                                  // 最後のトーナメント表
     var en = f.entering;                                                                  // インタビュー選手の「入室のお知らせ」（20秒。そのあとに、BOTが入室させる）
-    if (en && NOW() < en.until * 1000 + 3000) {
-      clearTimeout(championTimer); championTimer = setTimeout(function () { if (lastData) render(lastData, true); }, Math.max(250, en.until * 1000 + 3000 - NOW() + 60));
-      return "enter";
-    }
+    if (en) return "enter";                                                               // お知らせの時間が過ぎても、インタビューが始まるまで、このまま（前の画面に戻って、演出をくり返さない）
     if (st === "mvp_interview" && (mvIv.current || mvIv.active)) return "mvp_interview";   // MVPインタビュー（次の人を待つ間は、「インタビュー調整中」の画面）
+    if ((st === "mvp" || st === "mvp_interview") && mvAwards.length && mvIv.after) return "wait_mvp";      // MVPインタビューが終わった：MVP発表には戻らず、次を待つ
     if ((st === "mvp" || st === "mvp_interview") && mvAwards.length) {                    // MVP発表（賞品があれば、そのあと、贈呈のページ）
       var mkey = JSON.stringify(mvAwards.map(function (a) { return a.name; }));
       if (mvpSeen.key !== mkey) mvpSeen = { key: mkey, at: NOW() };
@@ -5223,6 +5253,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     clearTimeout(champFadeTimer);
     if (pzC.length && cage < CHAMP_SHOW_MS) champFadeOut(CHAMP_SHOW_MS - cage);
     var waitC = iv.enabled && !iv.none && !iv.done;
+    if (iv.enabled && cage >= CHAMP_SHOW_MS + pzTotal(pzC)) {              // 発表（と贈呈）を見せ終わったあと：次の準備ができるまで、待つ画面（発表の画面に戻って、演出をくり返さない）
+      if (iv.done || iv.none) return "wait_next";
+      if (iv.active) return "wait_iv";
+    }
     if (f.advance && !pzC.length && waitC) {                                  // 決勝戦へ進出の画面：決めた時間がきたら、インタビューを待つ画面へ
       if (cage >= CHAMP_SHOW_MS) return "wait_iv";
       setNext("インタビューの準備", NOW() + CHAMP_SHOW_MS - cage);
@@ -5300,6 +5334,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var m = Math.floor(sec / 60), s = sec % 60;
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
+  function ivKind(data, mode, label) {                                                // 「Interview」の下：何のインタビューか
+    return el("span", "kind", label || (mode === "mvp_interview" ? "MVP" : (data.finale || {}).advance ? "進出チーム" : "優勝チーム"));
+  }
   function renderInterview(data, mode) {
     var f = data.finale, src = mode === "mvp_interview" ? ((f.mvp || {}).interview || {}) : (f.interview || {});
     var cur = src.current || {};
@@ -5310,6 +5347,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var gtag = el("div", "iv-tag");
       gtag.appendChild(el("span", "dot"));
       gtag.appendChild(el("span", "tx", mode === "mvp_interview" ? "MVP Interview" : "Interview"));
+      gtag.appendChild(ivKind(data, mode, src.label));
       gap.appendChild(gtag);
       var gmid = el("div", "iv-mid");
       gmid.appendChild(el("div", "iv-name", "インタビュー調整中"));
@@ -5327,6 +5365,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var tag = el("div", "iv-tag");
     tag.appendChild(el("span", "dot"));
     tag.appendChild(el("span", "tx", mode === "mvp_interview" ? "MVP Interview" : "Interview"));
+    tag.appendChild(ivKind(data, mode, src.label));
     wrap.appendChild(tag);
     var mid = el("div", "iv-mid");
     var ring = el("div", "iv-ring");
@@ -5378,6 +5417,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var tag = el("div", "iv-tag");
     tag.appendChild(el("span", "dot"));
     tag.appendChild(el("span", "tx", mvp ? "MVP Interview" : "Interview"));
+    tag.appendChild(ivKind(data, mvp ? "mvp_interview" : "interview", en.label));
     wrap.appendChild(tag);
     var mid = el("div", "iv-mid");
     mid.appendChild(el("div", "iv-who", "まもなく入室します"));
@@ -5493,10 +5533,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     body.appendChild(cc);
     wrap.appendChild(body);
-    screenEl.replaceChildren(wrap);
+    showScene("bracket", wrap);
     if (kind !== "stage") {                                                                // ステージでないとき：画面に収まるように、全体を縮める
       var sc = Math.min(1, window.innerWidth / 1920, window.innerHeight / 1080);
-      wrap.style.zoom = sc < 1 ? sc.toFixed(3) : "";
+      screenEl.firstChild.style.zoom = sc < 1 ? sc.toFixed(3) : "";
     }
   }
 
@@ -5542,16 +5582,19 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     });
     return out.slice(0, 4);
   }
-  function renderWait(data, mode) {                                                    // 賞品の贈呈のあと：インタビューが始まるまでの画面
+  function renderIvWait(data, mode) {                                                    // 賞品の贈呈のあと：インタビューが始まるまでの画面
     var ts = waitTeams(data, mode);
-    var key = JSON.stringify([mode, ts.map(function (t) { return [t.name, logoSrc(t), t.color, !!t.solo]; })]);
+    var mvp = (data.finale || {}).mvp, title = "インタビューを調整しています......";
+    if (mode === "wait_next") title = mvp && !arr(mvp.awards).length ? "MVPの発表を準備しています......" : "次の準備をしています......";
+    else if (mode === "wait_mvp" && ((mvp || {}).interview || {}).after) title = "次の準備をしています......";
+    var key = JSON.stringify([mode, title, ts.map(function (t) { return [t.name, logoSrc(t), t.color, !!t.solo]; })]);
     var cur = screenEl.firstChild;
     if (cur && cur.getAttribute && cur.getAttribute("data-wait") === key) return;      // データの更新では、やり直さない
     var wrap = el("div", "fin ivw enter n" + ts.length);
     wrap.setAttribute("data-wait", key); wrap.setAttribute("data-mode", mode);
     if (ts[0] && !(data.finale.advance && ts.length > 1) && !ts.some(function (t) { return t.solo; }) && okColor(ts[0].color)) { wrap.style.setProperty("--sc", ts[0].color); wrap.style.setProperty("--ic", ts[0].color); }      // 背景は、チームの表彰だけチームの色
     var msg = el("div", "ivw-msg");
-    msg.appendChild(el("div", "ivw-t", "インタビューを調整しています......"));
+    msg.appendChild(el("div", "ivw-t", title));
     msg.appendChild(el("div", "ivw-s", "しばらくお待ちください"));
     wrap.appendChild(msg);
     var row = el("div", "ivw-teams");
@@ -5574,13 +5617,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (mode === "bracket") { renderBracket(data); return; }
     if (mode === "interview" || mode === "mvp_interview") { renderInterview(data, mode); return; }
     if (mode === "enter") { renderEnter(data); return; }
-    if (mode === "wait_iv" || mode === "wait_mvp") { renderWait(data, mode); return; }
+    if (mode === "wait_iv" || mode === "wait_mvp" || mode === "wait_next") { renderIvWait(data, mode); return; }
     if (mode === "victory") { renderVictory(data, data.result, winnerOf(data.result)); return; }
     if (mode === "mvp" || mode === "prize" || mode === "mvp_prize") {
+      var page = mode === "mvp" ? 0 : mode === "mvp_prize" ? mvpPrizeIdx : prizeIdx, sid = "fin:" + mode + ":" + page;
+      if (shownScene && shownScene.id === sid && screenEl.firstChild === shownScene.node) wrap.classList.toggle("enter", shownScene.node.classList.contains("enter"));      // 同じ画面の描き直し：入り方は、そのまま（くり返しは、showScene が止める）
       var all = el("div", "fit-all");
       if (mode === "mvp") renderMvp(data, mode, all); else renderPrize(data, mode, all);
       if (mode !== "mvp") { var pzs = (f.prizes || {})[mode === "mvp_prize" ? "mvp" : "champion"], pzp = arr(pzs)[Math.min(arr(pzs).length - 1, mode === "mvp_prize" ? mvpPrizeIdx : prizeIdx)] || {}; if (!pzp.solo && okColor(pzp.color)) wrap.style.setProperty("--ic", pzp.color); }      // 後ろのオーロラは、チームの表彰だけチームの色（選手個人のMVPは、ふつうの色）
-      wrap.appendChild(all); screenEl.replaceChildren(wrap); fitDown(all, 940); return;
+      wrap.appendChild(all);
+      if (showScene(sid, wrap)) fitDown(all, 940);
+      return;
     }
     renderChampion(data);
   }
@@ -5610,8 +5657,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         var adv = !!(data.finale && data.finale.advance);                             // 優勝ではない（決勝戦へ進出）：勝利のアニメーションから、開会と同じBGM（ラウンド終了時のBGMを設定していれば、そちら）
         if (fm === "interview" || fm === "mvp_interview" || fm === "enter") scene = "interview";
         else if (fm === "mvp" || fm === "mvp_prize" || fm === "wait_mvp") scene = adv ? "round_end" : "open";   // MVP発表：優勝BGMは流さない
-        else if (adv && (fm === "victory" || fm === "champion" || fm === "wait_iv")) scene = "round_end";
-        else if (fm === "prize" || fm === "wait_iv") scene = "interview";                                // 優勝の賞品の贈呈：基本の時間が過ぎているので、インタビューのBGM
+        else if (adv && (fm === "victory" || fm === "champion" || fm === "wait_iv" || fm === "wait_next")) scene = "round_end";
+        else if (fm === "prize" || fm === "wait_iv" || fm === "wait_next") scene = "interview";                                // 優勝の賞品の贈呈：基本の時間が過ぎているので、インタビューのBGM
         else if (fm === "champion") {                                                // 優勝発表：基本の表示時間は、優勝BGM。過ぎたら、インタビューのBGMに変える
           var left0 = CHAMP_SHOW_MS - (NOW() - championSeen.at);
           if (left0 > 0) { scene = "champion"; musicTimer = setTimeout(function () { if (lastData) updateMusic(lastData, lastFm); }, left0 + 80); }
@@ -6310,9 +6357,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         if (ph.kind === "end") return;                                       // 全部終わった：次のデータが来るまで、最後の画面のまま
         root.className = "stage"; kind = "stage";
         var sc0 = openScene(ph, op);
-        if (screenEl.querySelector(".rv")) softIn(sc0);
-        screenEl.replaceChildren(sc0);
-        fit(); heroCards();
+        var rv0 = !!screenEl.querySelector(".rv");
+        var drawn0 = showScene("open:" + key, sc0, function (n) { if (rv0) softIn(n); });
+        fit(); if (drawn0) heroCards();
       }
       if (ph.kind === "end") { clearNext(); return; }
       var nx = openPhase(op, ph.start + ph.dur + 0.05);
@@ -6341,7 +6388,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         if (!greeting) {
           greeting = true;
           root.className = "stage"; kind = "stage";
-          screenEl.replaceChildren(brk ? greetScene("TODAY'S END", "本日のごあいさつ", cl.title, cl.greeters) : greetScene("CLOSING", "閉会のごあいさつ", cl.title, cl.greeters));
+          showScene("close:greet:" + cl.kind, brk ? greetScene("TODAY'S END", "本日のごあいさつ", cl.title, cl.greeters) : greetScene("CLOSING", "閉会のごあいさつ", cl.title, cl.greeters));
           fit();
         }
         var cc = screenEl.querySelector(".iv-count"); if (cc) cc.textContent = fmtCount(cl.t0 - nowS);          // 右下：ごあいさつののこり時間
@@ -6381,7 +6428,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
           c.appendChild(el("div", "cl-thx2", "ありがとうございました"));
         }
         w.appendChild(c); w.appendChild(el("div", "cl-blk"));
-        screenEl.replaceChildren(w); fit();
+        showScene("close:end:" + cl.kind, w); fit();
       }
       var blk = screenEl.querySelector(".cl-blk");
       if (blk && left <= 2.2) blk.classList.add("on");
@@ -6406,9 +6453,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         }
         root.className = "stage"; kind = "stage";
         var sc1 = introScene(ph, iv);
-        if (screenEl.querySelector(".rv")) softIn(sc1);                                  // 待機（ルール）の画面から：ふわっと切り替える
-        screenEl.replaceChildren(sc1);
-        fit(); heroCards();
+        var rv1 = !!screenEl.querySelector(".rv");
+        var drawn1 = showScene("intro:" + key, sc1, function (n) { if (rv1) softIn(n); });          // 待機（ルール）の画面から：ふわっと切り替える
+        fit(); if (drawn1) heroCards();
       }
       if (ph.kind === "wait") return;
       var sc = screenEl.firstChild;
@@ -6436,7 +6483,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var RESULT_SHOW_MS = 120000, resultRuleSeen = 0, resultRuleTimer = null, lastRaw = null;
   function expireResult(data) {                                           // 成績の画面が2分たっても続いているときは、待機の画面（ルールなど）にする（最後のラウンドの成績は、除く）
     clearTimeout(resultRuleTimer);
-    if (!data || data.state !== "result" || !data.rules || (data.result && data.result.final)) { if (!data || data.state !== "result") resultRuleSeen = 0; return data; }
+    if (!data || data.state !== "result" || !data.rules || data.finale || (data.result && data.result.final)) { if (!data || data.state !== "result") resultRuleSeen = 0; return data; }
     if (resultRuleSeen === 0) resultRuleSeen = NOW();                    // この画面で、成績を見せ始めた時刻（相手チームの確認を待つ間は、成績を出していないので、結果の入力の時刻からは数えない）
     var ended = data.music && data.music.ended ? Date.parse(data.music.ended) : NaN;
     var base = isNaN(ended) ? resultRuleSeen : Math.max(ended, resultRuleSeen);
