@@ -1339,6 +1339,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .iv-ring .iv-avatar { animation: ivSpinBack 14s linear infinite; }
   @keyframes ivSpin { to { transform: rotate(360deg); } }
   @keyframes ivSpinBack { to { transform: rotate(-360deg); } }
+  .iv.ivgap .iv-mid { top: 0; bottom: 0; justify-content: center; }
   .iv .iv-mid .iv-name.iv-thanks { font-size: 76px; margin-top: 18px; }
   html.flow .iv .iv-mid .iv-name.iv-thanks { font-size: 1.4em; margin-top: .2em; }
   .iv-avatar { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--ta); display: flex; align-items: center; justify-content: center;
@@ -3909,14 +3910,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       clearTimeout(championTimer); championTimer = setTimeout(function () { if (lastData) render(lastData, true); }, Math.max(250, en.until * 1000 + 3000 - NOW() + 60));
       return "enter";
     }
-    if (st === "mvp_interview" && mvIv.current) return "mvp_interview";                    // MVPインタビュー（いま話している人がいるとき。次の人を待つ間は、MVP発表の画面に戻る）
+    if (st === "mvp_interview" && (mvIv.current || mvIv.active)) return "mvp_interview";   // MVPインタビュー（次の人を待つ間は、「インタビュー調整中」の画面）
     if ((st === "mvp" || st === "mvp_interview") && mvAwards.length) {                    // MVP発表（賞品があれば、そのあと、贈呈のページ）
       var mkey = JSON.stringify(mvAwards.map(function (a) { return a.name; }));
       if (mvpSeen.key !== mkey) mvpSeen = { key: mkey, at: NOW() };
       if (prizeStep(arr((f.prizes || {}).mvp), NOW() - mvpSeen.at, MVP_SHOW_MS, function (i) { mvpPrizeIdx = i; }, { first: "MVPの賞品の贈呈" })) return "mvp_prize";
       return "mvp";
     }
-    if (st === "interview" && iv.current) return "interview";                              // 優勝チームのインタビュー（いま話している人がいるとき。次の人を待つ間は、優勝・決勝進出の画面に戻る。音楽はインタビューのまま）
+    if (st === "interview" && (iv.current || iv.active)) return "interview";              // 優勝チームのインタビュー（次の人を待つ間は、「インタビュー調整中」の画面。進出の画面を、くり返し出さない）
     if (data.state === "result" && data.result && (data.result.final || f.advance)) {      // 決勝・決勝進出が決まった試合：戦績は出さず、勝利のアニメーション → 優勝（決勝戦へ進出）の画面
       var key = JSON.stringify([(data.result.a || {}).points, (data.result.b || {}).points, (data.result.a || {}).name, (data.result.b || {}).name]);
       if (finalSeen.key !== key) finalSeen = { key: key, at: tm ? tm.t0 * 1000 : NOW() };
@@ -3989,7 +3990,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     wrap.appendChild(box);
   }
   // ── インタビュー画面：右上に「Interview」／真ん中に、いま話している人のDiscordアイコン・名前・チーム名・ロゴ／右下に、残り時間（01:38）と名前 ──
-  // 終わるとき（thanks）は、時間のかわりに「インタビューありがとうございました」を5秒出す。次の人を待つ間は、この画面にせず、待っていた画面（優勝・決勝進出・MVP発表）に戻る。
+  // 終わるとき（thanks）は、時間のかわりに「インタビューありがとうございました」を5秒出す。次の人を待つ間は、「インタビュー調整中」だけを出す（丸いアイコンは出さない）。
   // 残り時間は、1人あたりの分数から数える（0になっても、止めない。00:00のまま、赤く点滅する）。話し始めた時刻は、BOTが決める。
   var ivTimer = null;
   function stopIvTimer() { if (ivTimer) { clearInterval(ivTimer); ivTimer = null; } }
@@ -4001,6 +4002,20 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   function renderInterview(data, mode) {
     var f = data.finale, src = mode === "mvp_interview" ? ((f.mvp || {}).interview || {}) : (f.interview || {});
     var cur = src.current || {};
+    if (!cur.name) {                                                                  // 次の人を待つ合間
+      if (screenEl.firstChild && screenEl.firstChild.classList && screenEl.firstChild.classList.contains("ivgap")) return;      // データの更新では、やり直さない
+      var gap = el("div", "iv ivgap enter " + mode);
+      gap.appendChild(el("div", "iv-glow"));
+      var gtag = el("div", "iv-tag");
+      gtag.appendChild(el("span", "dot"));
+      gtag.appendChild(el("span", "tx", mode === "mvp_interview" ? "MVP Interview" : "Interview"));
+      gap.appendChild(gtag);
+      var gmid = el("div", "iv-mid");
+      gmid.appendChild(el("div", "iv-name", "インタビュー調整中"));
+      gap.appendChild(gmid);
+      screenEl.replaceChildren(gap);
+      return;
+    }
     var thx = !!src.thanks, who = (cur.name || "") + (thx ? "|thanks" : "");
     var shown = screenEl.firstChild && screenEl.firstChild.classList && screenEl.firstChild.classList.contains("iv") ? screenEl.firstChild.getAttribute("data-who") : null;
     var again = shown === who || (thx && shown === (cur.name || ""));                   // お礼の画面は、同じ人の画面の続き（入り直しの動きはしない）
@@ -4248,8 +4263,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       if (data.state === "black") scene = (data.open_go && data.open_go * 1000 - NOW() > PRE_DARK_SEC * 1000) ? "wait" : null;              // 真っ黒：音楽は止める（優勝画面などの音楽より、先に決める）。ただし、開始前の画面（開始までのカウントダウン）は、開始前の音楽（無ければ、待機の音楽）
       else if (data.state === "open") scene = "open";                               // 配信開始の音楽：開会の演出が全部終わるまで、途中で切らない（挨拶・ルール紹介・キャスター交代まで）
       else if (data.state === "close") scene = "close";                             // 配信終了の音楽：閉会のごあいさつから「大会終了」の画面まで、同じ音楽（優勝・インタビューの音楽からは、閉会のごあいさつの始まりで切り替わる）
-      else if (fm && fm !== "bracket" && ((data.finale.stage === "interview" && (data.finale.interview || {}).active) ||
-               (data.finale.stage === "mvp_interview" && ((data.finale.mvp || {}).interview || {}).active))) scene = "interview";      // 次の人を待つ間に戻った画面でも、インタビューの音楽のまま
       else if (fm) {
         var adv = !!(data.finale && data.finale.advance);                             // 優勝ではない（決勝戦へ進出）：勝利のアニメーションから、開会と同じBGM（ラウンド終了時のBGMを設定していれば、そちら）
         if (fm === "interview" || fm === "mvp_interview" || fm === "enter") scene = "interview";
