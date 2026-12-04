@@ -336,7 +336,7 @@
       vc.appendChild(vr); root.appendChild(vc);
       var m = (D.music || []).filter(function (x) { return x.key === "intro"; })[0];
       if (m) {
-        var mc = box(el, "🎵 紹介動画の音楽", "URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。⚠ 音楽の利用規約・著作権に、ご注意ください。ブラウザによっては、ページを開いたあと、キーを押すかクリックするまで、音が出ません。");
+        var mc = box(el, "🎵 紹介動画の音楽", "URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。⚠ YouTubeの埋め込み再生は、処理がとても重いので非推奨です。⚠ 音楽の利用規約・著作権に、ご注意ください。ブラウザによっては、ページを開いたあと、キーを押すかクリックするまで、音が出ません。");
         mediaForm(el, K, mc, m, "音楽のURL", "https://…（YouTube・音声ファイル）",
           function (u, s, l) { K.send([{ op: "music_set", scene: "intro", url: u, start: s, loop: l }], "音楽を保存しています…"); }, function () { K.send([{ op: "music_set", scene: "intro", url: "" }], "音楽を消しています…"); }, true);
         root.appendChild(mc);
@@ -374,8 +374,27 @@
       mediaForm(el, K, bc, D.bg || {}, "背景のURL", "https://…（空にすると、背景を消します）",
         function (u, s) { K.send([{ op: "bg_set", url: u, start: s }], "背景を保存しています…"); }, function () { K.send([{ op: "bg_set", url: "" }], "背景を消しています…"); });
       root.appendChild(bc);
+      // 開始前の画面
+      var P = D.pre || { mode: "none", modes: [], sound: true, url: "", start: "" };
+      var pc2 = box(el, "⏳ 大会が始まる前の画面", "配信開始までの待ち時間に、配信用の画面に流すものを選びます。開始の約20秒前になると消えて「まもなく始まります」に変わります。");
+      var pr2 = el("div", "row");
+      (P.modes || []).forEach(function (o) {
+        var on = P.mode === o[0], b = el("button", on ? "primary" : "", (on ? "✅ " : "") + o[1]); b.type = "button"; b.disabled = on || (o[0] === "video" && !P.url);
+        b.addEventListener("click", function () { K.send([{ op: "pre_set", mode: o[0] }], "開始前の画面を保存しています…"); }); pr2.appendChild(b);
+      });
+      pc2.appendChild(pr2);
+      pc2.appendChild(el("div", "note", "「指定の動画を流す」は、下の動画を保存すると選べます。大会紹介は、大会の設定からBOTが自動で作ります。"));
+      pc2.appendChild(el("div", "note", "⚠ YouTubeの埋め込み再生は、処理がとても重いので非推奨です。GitHubに置いたmp4かwebmの動画ファイルがおすすめです。"));
+      mediaForm(el, K, pc2, P, "開始前に流す動画のURL。GitHubかYouTube", "https://…",
+        function (u, s) { K.send([{ op: "pre_set", mode: "video", url: u, start: s }], "動画を保存しています…"); }, function () { K.send([{ op: "pre_set", url: "" }], "動画を消しています…"); });
+      var sr2 = el("div", "row");
+      [[true, "🔊 動画の音を出す"], [false, "🔇 動画の音を出さない"]].forEach(function (o) {
+        var on = (P.sound !== false) === o[0], b = el("button", on ? "primary" : "", (on ? "✅ " : "") + o[1]); b.type = "button"; b.disabled = on;
+        b.addEventListener("click", function () { K.send([{ op: "pre_set", sound: o[0] }], "保存しています…"); }); sr2.appendChild(b);
+      });
+      pc2.appendChild(sr2); pc2.appendChild(el("div", "note", "音を出すと、動画が流れている間は開始前の音楽が止まります。出さないと、開始前の音楽が流れます。")); root.appendChild(pc2);
       // 音楽
-      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。おすすめは、GitHubに置いた音声ファイルです。曲ごとの音量が、自動でそろいます（YouTubeは、そろいません）。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
+      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。おすすめは、GitHubに置いた音声ファイルです。曲ごとの音量が、自動でそろいます（YouTubeは、そろいません）。⚠ YouTubeの埋め込み再生は、処理がとても重いので非推奨です。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
       (D.music || []).forEach(function (m) {
         if (m.key === "intro") return;                                                     // 紹介動画の音楽は、「🎬 紹介動画」タブで
         var d = document.createElement("details"); d.style.cssText = "border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0"; d.open = !!K.open("mz:" + m.key); d.addEventListener("toggle", function () { K.open("mz:" + m.key, d.open); });

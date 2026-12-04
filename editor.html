@@ -550,6 +550,7 @@
       var prevEnd = parseLocal(TM.parts[pi - 1].end), st = parseLocal(pt.start);
       var nm = "第" + pt.no + "部（" + pt.rounds.join("・") + "）";
       if (prevEnd) {
+        add(addSec(prevEnd, -1), "決勝戦へ進出の画面", "", "", { cat: "贈呈", big: "第" + pi + "部の終わり", who: "tc", edit: [E("finale_advance_sec", "紹介のあと", "秒")] });
         add(prevEnd, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・賞品・「ありがとうございました」は出ません）", "", { cat: "閉会", big: "第" + pi + "部の終わり", who: "c", xcast: "close", edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
       }
       if (st && lead != null && lead !== "") add(addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: "open" });
@@ -599,7 +600,7 @@
       var t0 = addSec(last, fr), t1 = addSec(t0, fc), t2 = addSec(t1, fp), t3 = addSec(t2, iv), t4 = addSec(t3, opt.mvp ? fm : 0), t5 = addSec(t4, opt.mvp ? fp : 0), t6 = addSec(t5, mvi), t7 = addSec(t6, TM.close_greet_sec || 0), t8 = addSec(t7, TM.end_screen_sec);
       var ivEd = [E("enter_sec", "入室のお知らせ", "秒"), E("interview_sec", "1人", "秒")];
       add(last, "成績の画面（FINAL RESULT）", "", "", { cat: "優勝", big: "表彰", who: "", edit: [E("final_result_sec", "", "秒")] });
-      add(t0, "優勝の発表", "", "", { cat: "優勝", big: "表彰", who: "tc", edit: [E("finale_champ_sec", "", "秒")] });
+      add(t0, "優勝の発表", "", "", { cat: "優勝", big: "表彰", who: "tc", edit: [E("finale_champ_sec", "", "秒"), E("finale_advance_sec", "決勝戦へ進出の画面は、紹介のあと", "秒")] });
       add(t1, "賞品の贈呈（優勝）", "", "", { cat: "贈呈", big: "表彰", who: "tc", dur: msec(fp) + "×ページ数", edit: [E("finale_prize_sec", "1ページ", "秒")] });
       add(t2, "優勝チームのインタビュー", opt.interview ? "" : "なし", "",
           opt.interview ? { cat: "インタビュー", big: "表彰", who: "tcm", dur: msec(iv), edit: ivEd, xcast: "interview" } : { cat: "インタビュー", big: "表彰", off: true, go: ["interview", "⚙ 使う設定にする"] });
@@ -1762,7 +1763,7 @@
       });
     });
     if (TM && TM0) {                                                                  // 時間の設定：変えた項目だけを送る
-      var to = TM0, tf = {}, any = false, keys = ["lead_min", "caster_sec", "player_sec", "open_greet_sec", "close_greet_sec", "interview_sec", "prep_minutes", "finale_champ_sec", "finale_prize_sec", "finale_mvp_sec"];
+      var to = TM0, tf = {}, any = false, keys = ["lead_min", "caster_sec", "player_sec", "open_greet_sec", "close_greet_sec", "interview_sec", "prep_minutes", "finale_champ_sec", "finale_prize_sec", "finale_mvp_sec", "finale_advance_sec"];
       if (JSON.stringify(TM.intro_overrides || {}) !== JSON.stringify(to.intro_overrides || {})) { tf.intro_overrides = TM.intro_overrides || {}; any = true; }    // 試合ごとの秒数（以前に決めたもの）
       keys = keys.concat(Object.keys(TM.const_labels || {}));                                                                                                     // 時間の決まり（交代の画面・成績の画面など）
       if (TM.extra_changes && Object.keys(TM.extra_changes).length) ops.push({ op: "set_extra_casters", changes: TM.extra_changes, pool: (TM.caster_pool || []).length });
