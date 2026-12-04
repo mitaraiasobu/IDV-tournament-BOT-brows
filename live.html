@@ -1218,6 +1218,18 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         animation: lanternDrop .75s calc(0s - var(--el, 0s)) cubic-bezier(.45, 0, .9, .6), lanternSwing 9.8s calc(.75s - var(--el, 0s)) ease-in-out,
                    lanternIdle var(--per, 7s) calc(10.55s - var(--el, 0s)) ease-in-out infinite; }
   html[data-design="gothic"].stage .card.empty { display: none; }
+  /* BANされたキャラ（ゴシック以外）：まず中央に、キャラの顔を大きく出す → 赤い斜線が引かれて、白黒になる → BANの並びへ移る（全体で4.8秒。BANの手順は5秒） */
+  html:not([data-design="gothic"]).stage .sq.pop.used { z-index: 40; animation: banMove 4.8s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
+  html:not([data-design="gothic"]).stage .sq.pop.used img, html:not([data-design="gothic"]).stage .sq.pop.used .emo { animation: banGray 4.8s linear calc(var(--el, 0s) * -1) both; }
+  html:not([data-design="gothic"]).stage .sq.pop.used::after { animation: banSlash .4s ease-out calc(2.5s - var(--el, 0s)) both; }
+  @keyframes banMove {
+    0% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3); opacity: 0; }
+    7% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(4.4); opacity: 1; }
+    80% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(4.4); opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes banGray { 0%, 60% { filter: none; } 66%, 100% { filter: grayscale(1) brightness(.7); } }
+  @keyframes banSlash { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   /* BANされたキャラ（ゴシック）：まず中央に、キャラの顔を大きく出す → 6秒後に斜線が引かれて、白黒になる → 画面の下の、BANの並びへ移る（全体で8.4秒。BANの手順は10秒） */
   html[data-design="gothic"].stage .sq.pop.used { z-index: 40; animation: gtBanMove 8.4s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
   html[data-design="gothic"].stage .sq.pop.used img, html[data-design="gothic"].stage .sq.pop.used .emo { animation: gtBanGray 8.4s linear calc(var(--el, 0s) * -1) both; }
@@ -1653,6 +1665,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   #loadout .lo-m { width: calc(104 * var(--u)); height: calc(104 * var(--u)); box-sizing: border-box; border: calc(3 * var(--u)) solid rgba(255,255,255,.85); border-radius: calc(10 * var(--u)); background: rgba(12,14,28,.85); display: flex; align-items: center; justify-content: center; text-align: center; }
   #loadout .lo-m img { width: 100%; height: 100%; object-fit: contain; display: block; }
   #loadout .lo-m.t { font-family: var(--cond); font-weight: 800; font-size: calc(28 * var(--u)); line-height: 1.1; color: #fff; padding: calc(4 * var(--u)); border-color: #ffd24a; }
+  /* 人格・特質の登場：箱が左からすべりこみ、見出し・人格・特質が順に続く（行き過ぎて戻る動きはしない） */
+  #loadout { animation: loIn .8s cubic-bezier(.16,.8,.24,1) calc(var(--el, 0s) * -1) both; }
+  #loadout .lo-h { animation: loItem .6s cubic-bezier(.16,.8,.24,1) calc(.35s - var(--el, 0s)) both; }
+  #loadout .lo-m { animation: loItem .6s cubic-bezier(.16,.8,.24,1) calc(.5s + var(--n, 0) * .14s - var(--el, 0s)) both; }
+  @keyframes loIn { from { transform: translateX(calc(-100% - 80px)); } to { transform: none; } }
+  @keyframes loItem { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
   /* 待機の画面：左がAチーム・右がBチーム（真ん中に VS）。上＝選手と得意キャラ／真ん中＝グローバルBANのサバイバー／下＝グローバルBANのハンター。
      箱で囲まず、チームの色（登録していなければ、アクセントの色）の光を、外側から差し込ませる。動きは付けない（酔わないように） */
   .wt { max-width: none; width: calc(1840 * var(--u)); margin: 0 auto; padding: calc(18 * var(--u)) 0 calc(10 * var(--u)); }
@@ -1732,6 +1750,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .sw-grp { display: flex; gap: 46px; }
   .sw-grp.from { animation: swIn .9s cubic-bezier(.2, .9, .2, 1) .5s both; } .sw-grp.to { animation: swIn .9s cubic-bezier(.2, .9, .2, 1) 2.2s both; }
   .sw-p { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .sw-cd { display: flex; align-items: baseline; justify-content: center; gap: 22px; margin-top: 30px; font-family: var(--cond); font-weight: 800; text-shadow: 0 0 14px rgba(0,0,0,.8); }
+  .sw-cd .k { font-size: 42px; letter-spacing: .1em; } .sw-cd .n { font-size: 66px; min-width: 5.2em; font-variant-numeric: tabular-nums; }
+  .sw-cd.after .n { color: var(--accent); }
+  .op-swap.done .sw-grp.from { filter: opacity(.35); }
+  html.flow .sw-cd .k { font-size: .9em; } html.flow .sw-cd .n { font-size: 1.3em; }
   .sw-av { width: 250px; height: 250px; border-radius: 50%; overflow: hidden; border: 9px solid var(--accent); background: var(--panel2); box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 55%, transparent); display: flex; align-items: center; justify-content: center; font-size: 80px; }
   .sw-av img { width: 100%; height: 100%; object-fit: cover; }
   .sw-nm { font-family: var(--cond); font-weight: 800; font-size: 48px; text-shadow: 0 0 12px rgba(0, 0, 0, .8); max-width: 360px; text-align: center; overflow-wrap: anywhere; }
@@ -2786,8 +2809,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return c;
   }
   // ═══ stage：BAN/PICKの画面（1920x1080） ═══
-  var BAN_SPREAD = 330;                                                          // ゴシック：1手順で複数のBANが出たとき、中央に並べる間隔
-  function banPopLayout(wrap) {                                                  // ゴシック：BANされたキャラを、まず中央に大きく出す。中央から本来の位置までの距離を、CSSに渡す
+  var BAN_SPREAD = 330;                                                          // 1手順で複数のBANが出たとき、中央に並べる間隔
+  function banPopLayout(wrap) {                                                  // BANされたキャラを、まず中央に大きく出す。中央から本来の位置までの距離を、CSSに渡す
     var pops = wrap.querySelectorAll(".sq.pop.used");
     Array.prototype.forEach.call(pops, function (b, i) {
       var cx = 960 + (i - (pops.length - 1) / 2) * BAN_SPREAD, cy = 430;
@@ -2852,7 +2875,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     bar.appendChild(hunt);
     wrap.appendChild(bar);
     screenEl.replaceChildren(wrap);
-    if (root.getAttribute("data-design") === "gothic") banPopLayout(wrap);        // 位置が決まってから（画面に入れたあと）、中央との距離を測る
+    banPopLayout(wrap);                                                           // 位置が決まってから（画面に入れたあと）、中央との距離を測る
   }
 
   // マップのBAN/PICK（決まったものから出す）：「MAP BAN：A・B」「MAP：C」。どちらもまだなら、出さない
@@ -3754,8 +3777,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (!loBox) return;
     var lv = replay && replay.lv, lo = lv && lv.hunter_loadout;
     if (!(root.classList.contains("clear") && lo) || window.PAGE_KIND === "rules") { loBox.style.display = "none"; return; }
-    var left = LOADOUT_SHOW_MS - (NOW() - (replay.start + replayTotal(lv) + EXIT_MS));
+    var since = NOW() - (replay.start + replayTotal(lv) + EXIT_MS), left = LOADOUT_SHOW_MS - since;
     if (left <= 0) { loBox.style.display = "none"; return; }
+    loBox.style.setProperty("--el", Math.max(0, since / 1000).toFixed(2) + "s");          // 出てからの経過：描き直しても、登場の動きをやり直さない
     var key = JSON.stringify(lo);
     if (key !== loKey) {
       loKey = key;
@@ -3765,6 +3789,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       arr(lo.personas).forEach(function (p) { var m = el("div", "lo-m"), im = new Image(); im.src = imgUrl(p.img); im.alt = p.name || ""; m.appendChild(im); m.title = p.name || ""; row.appendChild(m); });
       row.appendChild(el("div", "lo-m t", lo.trait || ""));                            // 特質：まだ画像が無いので、名前を四角の中に
       loBox.appendChild(row);
+      Array.prototype.forEach.call(row.children, function (m, i) { m.style.setProperty("--n", i); });
     }
     loBox.style.display = "block";
     loTimer = setTimeout(drawLoadout, left + 50);
@@ -4197,9 +4222,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   var lastSig = null;
   // ── ブラウザ音楽（music.js）：場面ごとの音楽。優勝・インタビューの画面 → BAN/PICK → 試合と試合の間 の順に、場面を決める ──
   var musicOn = params.get("music") !== "0";                                      // ?music=0 で、音楽を流さない（OBSで流しているときに、ふつうのブラウザでも開いて見るとき）
-  function banpickGoing(iv) {                                                    // 紹介の場面の間に、選手がBAN/PICKをしているか。キャスターが話している間（紹介・交代）は、含めない
-    if (!iv || !iv.survivor) return false;
-    return NOW() / 1000 >= (iv.caster_start || 0) + arr(iv.casters).length * (iv.caster_sec || 20);
+  function replayOver(lv) {                                                      // 「試合開始」のあとのBAN/PICKの表示が、もう終わって、透明になっているか（時間で数える。画面の状態は見ない）
+    var st = lv ? Date.parse(lv.play_started_at) : NaN;
+    return !isNaN(st) && NOW() - st >= replayTotal(lv) + EXIT_MS;
   }
   function bpScene(m) { return m.final && (m.scenes || {}).final ? "final" : "banpick"; }                     // 決勝戦のBAN/PICKは、別の音楽（設定があれば）
   function updateMusic(data, fm) {
@@ -4228,15 +4253,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         } else scene = "champion";
       }
       else if (data.state === "hold") scene = null;                                 // 試合の途中（結果の確認待ち）：背景が透明なので、音楽は止める
-      else if (data.state === "play") scene = root.classList.contains("clear") ? null : bpScene(m);   // 試合開始の時間になって背景が透明になったら、音楽を止める
+      else if (data.state === "play") scene = replayOver(data.live) ? null : bpScene(m);              // BAN/PICKの表示の間は、BAN/PICKの音楽。表示が終わって背景が透明になったら、止める
       else if (data.state === "result") {                                           // 試合終了から30秒は、BAN/PICKの音楽のまま → そのあと、試合の間の音楽にフェードで切り替える
         var ended = m.ended ? Date.parse(m.ended) : NaN;
         if (isNaN(ended)) { if (resultSeenAt === 0) resultSeenAt = NOW(); ended = resultSeenAt; }
         var left = BANPICK_TAIL_MS - (NOW() - ended);
         if (left > 0) { scene = bpScene(m); musicTimer = setTimeout(function () { if (lastData) updateMusic(lastData, lastFm); }, left + 50); }
         else scene = "wait";
-      } else if (data.state === "intro") scene = banpickGoing(data.intro) ? bpScene(m) : "wait";       // 紹介の場面：BAN/PICKが始まっていて、キャスターの紹介・交代が終わったら、BAN/PICKの音楽（試合開始まで、そのまま）
-      else scene = "wait";
+      } else scene = "wait";                                                                           // 紹介の場面（キャスター・チーム・選手・VS）も、試合の間の音楽。BAN/PICKの音楽は、BAN/PICKの画面から
       if (data.state !== "result") resultSeenAt = 0;
       src = scene ? (m.scenes || {})[scene] : null;
       if (scene === "round_end" && !src) { scene = "open"; src = (m.scenes || {}).open; }   // ラウンド終了時のBGMが未設定：開会と同じ
@@ -4440,6 +4464,26 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     });
     return w;
   }
+  // 「キャスター交代」の画面は、半分ずつ：前の半分＝「キャスターを交代します」と、交代までのカウントダウン／後の半分＝（このとき退室・入室）「キャスターが交代しました」と、キャスター紹介までの別のカウントダウン
+  function swapClock(w, start, dur) {
+    var c = w.querySelector(".op-c"), title = w.querySelector(".op-title"), thanks = w.querySelector(".sw-thanks"), half = dur / 2, done = null, seen = false;
+    if (!c || !(dur > 0)) return w;
+    var cd = el("div", "sw-cd"), k = el("span", "k"), n = el("span", "n");
+    cd.appendChild(k); cd.appendChild(n); c.appendChild(cd);
+    function tick() {
+      var e = Math.max(0, NOW() / 1000 - start), after = e >= half;
+      if (after !== done) {
+        done = after; w.classList.toggle("done", after); cd.className = "sw-cd" + (after ? " after" : "");
+        title.textContent = after ? "キャスターが交代しました" : "キャスターを交代します";
+        thanks.textContent = after ? "よろしくお願いします！" : "ご担当ありがとうございました！";
+        k.textContent = after ? "キャスター紹介まで" : "交代まで";
+      }
+      n.textContent = "あと " + Math.max(0, Math.ceil((after ? dur : half) - e)) + "秒";
+    }
+    tick();
+    var timer = setInterval(function () { if (w.isConnected) seen = true; else if (seen) { clearInterval(timer); return; } tick(); }, 200);
+    return w;
+  }
   function rswapScene(sw) {                                                             // ラウンドの切り替え：前のキャスター → 次のキャスター
     var w = opBase("op-swap"), c = el("div", "op-c");
     c.appendChild(el("div", "op-sub", "CASTER CHANGE"));
@@ -4482,7 +4526,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   function introSceneBody(ph, iv) {
     var w, row;
-    if (ph.kind === "rswap") return swapSync(rswapScene(iv.swap || {}), NOW() / 1000 - ph.start);
+    if (ph.kind === "rswap") return swapClock(swapSync(rswapScene(iv.swap || {}), NOW() / 1000 - ph.start), ph.start, ph.dur);
     if (ph.kind === "caster") {
       w = introBase("");
       if (ph.idx === 0) w.classList.add("t-hero2");
@@ -4630,7 +4674,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
     if (ph.kind === "greet") return greetScene("OPENING", "開会のごあいさつ", op.title, op.greeters);
     if (ph.kind === "rules") return rulesScene(op, ph);
-    if (ph.kind === "swap") return swapSync(swapScene(op), NOW() / 1000 - ph.start);
+    if (ph.kind === "swap") return swapClock(swapSync(swapScene(op), NOW() / 1000 - ph.start), ph.start, ph.dur);
     return bracketScene(op);
   }
   function faceBox(item, cls) {                                                         // キャラの顔（丸いアイコン）。顔の位置のデータ（face_positions.json）があれば、頭の円を、アイコンの中央にぴったり合わせる
@@ -4982,7 +5026,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var key = ph.kind + ":" + (ph.idx == null ? "" : ph.idx);
       if (key !== introKey) {
         introKey = key;
-        updateMusic(data, lastFm);                                    // 場面が変わったら、音楽も見直す（キャスターの紹介が終わったら、BAN/PICKの音楽）
+        updateMusic(data, lastFm);                                    // 場面が変わったら、音楽も見直す
         if (ph.kind === "wait") {                                      // 選手が分かるまで・隙間：いつもの待機の画面
           root.className = "flow"; kind = "flow";
           renderRules(data.rules || {});
