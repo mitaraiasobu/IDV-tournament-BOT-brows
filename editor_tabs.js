@@ -996,9 +996,15 @@
           var CH = K.state("iv_ch", { ids: (I.chosen || []).slice() });
           var ivt = I.champion_label || "優勝チーム";
           ic.appendChild(el("div", "", ivt + "：" + I.champion)); ic.appendChild(pickList(el, I.players || [], CH.ids, I.chosen || []));
-          var cb2 = el("button", "primary", "🎤 " + ivt + "のインタビュー選手に、確認を送る"); cb2.type = "button";
+          var cb2 = el("button", "primary", "🎤 " + ivt + "のインタビュー選手に、確認を送る"); cb2.type = "button"; cb2.disabled = !!I.closed;
           cb2.addEventListener("click", function () { if (!CH.ids.length) { K.msg("ng", "⚠ 選手を選んでください。"); return; } if (confirm("選んだ選手に、確認を送ります（取り消せません）。よろしいですか？")) K.send([{ op: "interview_pick", kind: "champion", ids: CH.ids.slice() }], "確認を頼んでいます…"); });
           ic.appendChild(cb2);
+          if (I.closed) ic.appendChild(el("div", "note", "🏁 " + ivt + "のインタビュー選手の選出は、終了しました。"));
+          else {
+            var cx = el("button", "", (I.chosen || []).length ? "🏁 インタビュー選出を終了" : "🏁 選ばずに終了"); cx.type = "button";
+            cx.addEventListener("click", function () { if (confirm("インタビュー選手の選出を終了します。もう選手を選べなくなります。よろしいですか？")) K.send([{ op: "interview_close" }], "選出を終了しています…"); });
+            ic.appendChild(cx);
+          }
         } else ic.appendChild(el("div", "note", "優勝チームか、決勝などへ進むチームが決まると、ここで選べます。"));
         if ((I.mvp_players || []).length) {
           var MP = K.state("iv_mvp", { ids: (I.mvp_chosen || []).slice() });

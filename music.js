@@ -57,41 +57,94 @@
     }).catch(function () { return null; });
   }
 
+  // ── 「流れる時と流れない時がある」を防ぐ：どこかで1回失敗しても、鳴らし直す ──
+  var MEASURE_WAIT_MS = 2500;             // 音量を測るのを、待つ時間。過ぎたら、そのままの音量で先に鳴らす
+  var CTX_WAIT_MS = 600;                  // Web Audio が動き出すのを、待つ時間。動かないときは、使わない（無音になるため）
+  var WATCH_MS = 3000;                    // 鳴っているかを、確かめる間隔
+  var STALL_COUNT = 4;                    // この回数つづけて進まないときは、読み込み直す
+  function whenRunning(ctx, done) {
+    var over = false, t = null;
+    function end() { if (over) return; over = true; clearTimeout(t); done(ctx.state === "running"); }
+    if (ctx.state === "running") { end(); return; }
+    t = setTimeout(end, CTX_WAIT_MS);
+    try { var p = ctx.resume(); if (p && p.then) p.then(end, end); } catch (e) { end(); }
+  }
+
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
-    var vol = master, norm = 1, gnode = null, want = false, ready = false, known = cachedLufs(src.url), DBF = userDb(src);
+    var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cachedLufs(src.url), DBF = userDb(src);
+    var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S;
     function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
       if (dead || ready) return;
       ready = true;
       norm = gainFor(lufs);
       if (norm > 1 && norm < 1.06) norm = 1;                                                      // 0.5dBより小さい差は、そのまま（Web Audio を使わない）
-      var ctx = lufs !== null && lufs !== undefined ? audioCtx() : null;
-      if (ctx && norm > 1) {                                                                    // 小さい曲を大きくする：Web Audio で（読み込みが許されているときだけ）
-        a.crossOrigin = "anonymous";
-        try { var node = ctx.createMediaElementSource(a); gnode = ctx.createGain(); gnode.gain.value = norm; node.connect(gnode); gnode.connect(ctx.destination); } catch (e) { gnode = null; norm = 1; }
-      }
+      var ctx = norm > 1 ? audioCtx() : null;
+      if (!ctx) { if (norm > 1) norm = 1; load(); return; }
+      whenRunning(ctx, function (ok) {                                                          // 小さい曲を大きくする：Web Audio で（動いているときだけ。止まったままつなぐと、無音になる）
+        if (dead) return;
+        if (ok) {
+          a.crossOrigin = "anonymous";
+          try { var node = ctx.createMediaElementSource(a); gnode = ctx.createGain(); gnode.gain.value = norm; node.connect(gnode); gnode.connect(ctx.destination); } catch (e) { gnode = null; norm = 1; }
+        } else norm = 1;
+        load();
+      });
+    }
+    function load() {
+      loaded = true;
       a.preload = "auto"; a.src = src.url; a.playbackRate = rate; apply1();
-      a.addEventListener("loadedmetadata", function () { if (S) { try { a.currentTime = S; } catch (e) { /* 無視 */ } } });
+      a.addEventListener("loadedmetadata", function () { if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
       a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
+      a.addEventListener("error", function () { reload(2000); });                                  // 通信の失敗など：少し待って、読み込み直す
       if (want) play();
+    }
+    function reload(ms) {
+      if (dead || retry) return;
+      retry = setTimeout(function () {
+        retry = null;
+        if (dead) return;
+        if (a.currentTime > S) resumeAt = a.currentTime;                                           // 続きから
+        try { a.load(); a.playbackRate = rate; } catch (e) { /* 無視 */ }
+        if (want) play();
+      }, ms);
+    }
+    function look() {                                                                              // 鳴っているはずなのに止まっている・進まない：鳴らし直す
+      if (dead || !want || !loaded) return;
+      if (a.paused) { stall = 0; play(); return; }
+      if (a.currentTime === lastT) { if (++stall >= STALL_COUNT) { stall = 0; reload(0); } }
+      else stall = 0;
+      lastT = a.currentTime;
     }
     function apply1() { a.volume = Math.max(0, Math.min(1, vol * TRIM * DBF * (gnode ? 1 : norm))); }        // 大きい曲は、音量を下げてそろえる（Web Audio を使うときは、そちらで）
     function play() {
       want = true;
-      if (!ready) return;
+      if (!watch) watch = setInterval(look, WATCH_MS);
+      if (!loaded) return;
       var ctx = gnode ? audioCtx() : null;
       if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* 無視 */ } }
-      a.play().then(function () { onBlocked(!!(ctx && ctx.state === "suspended")); }).catch(function () { if (!dead) onBlocked(true); });
+      a.play().then(function () { onBlocked(!!(ctx && ctx.state === "suspended")); }).catch(function (err) {
+        if (dead) return;
+        if (!err || err.name === "NotAllowedError") onBlocked(true);                              // 人の操作を待つ（見回りでも、鳴らし直す）
+        else if (err.name !== "AbortError") reload(2000);
+      });
     }
     if (known !== undefined) setup(known);
-    else measureLufs(src.url).then(function (v) { saveLufs(src.url, v); setup(v); });
+    else {
+      wait = setTimeout(function () { setup(null); }, MEASURE_WAIT_MS);                           // 大きいファイルは、測るのに時間がかかる：先に鳴らす
+      measureLufs(src.url).then(function (v) {
+        if (v !== null) saveLufs(src.url, v);                                                     // 測れなかったときは、覚えない（次に、もう一度測る）
+        clearTimeout(wait);
+        if (!ready) setup(v);
+        else if (!dead && !gnode) { var g = gainFor(v); if (g < 1) { norm = g; apply1(); } }     // 先に鳴らした曲が大きすぎたら、下げる
+      });
+    }
     return {
       play: play,
       pause: function () { want = false; try { a.pause(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { vol = Math.max(0, Math.min(1, v)); apply1(); },
       setRate: function (r) { try { a.playbackRate = r; } catch (e) { /* 無視 */ } },
-      destroy: function () { dead = true; try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ } }
+      destroy: function () { dead = true; clearTimeout(wait); clearTimeout(retry); clearInterval(watch); try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ } }
     };
   }
 
@@ -101,18 +154,38 @@
     if (ytLoading) return ytLoading;
     ytLoading = new Promise(function (resolve) {
       if (window.YT && window.YT.Player) { resolve(); return; }
+      var done = false, look = null, tries = 0;
+      function ok() { if (done) return; done = true; clearInterval(look); resolve(); }
       var prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); resolve(); };
-      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); ok(); };
+      function add() {
         var s = document.createElement("script");
         s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = function () { s.remove(); if (!done && ++tries < 20) setTimeout(add, 3000); };      // 読み込めなかったら、もう一度
         document.head.appendChild(s);
       }
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) add();
+      look = setInterval(function () { if (window.YT && window.YT.Player) ok(); }, 500);                // 合図を取りこぼしても、気づく
     });
     return ytLoading;
   }
   function youtubeCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, dead = false, ready = false, player = null, want = false, check = null, DBF = userDb(src);
+    var watch = null, retry = null, stall = 0, errors = 0;
+    function again(ms) {                                                                            // 読み込み直して、鳴らし直す
+      if (dead || retry) return;
+      retry = setTimeout(function () {
+        retry = null;
+        if (dead || !ready) return;
+        try { if (want) player.loadVideoById({ videoId: src.id, startSeconds: S }); else player.cueVideoById({ videoId: src.id, startSeconds: S }); } catch (e) { /* 無視 */ }
+      }, ms);
+    }
+    function look() {
+      if (dead || !want || !ready) return;
+      var s; try { s = player.getPlayerState(); } catch (e) { return; }
+      if (s === 1) { stall = 0; return; }
+      if (++stall >= STALL_COUNT) { stall = 0; again(0); } else if (s !== 3) tryPlay();
+    }
     var box = document.createElement("div");
     box.setAttribute("aria-hidden", "true");
     box.style.cssText = "position:fixed;left:-9999px;top:0;width:220px;height:140px;overflow:hidden;pointer-events:none;opacity:0";
@@ -128,6 +201,7 @@
         events: {
           onReady: function (e) { ready = true; try { e.target.setVolume(Math.round(master * TRIM * DBF * 100)); if (rate !== 1) e.target.setPlaybackRate(rate); } catch (x) { /* 無視 */ } if (want) tryPlay(); else try { e.target.pauseVideo(); } catch (x) { /* 無視 */ } },
           onAutoplayBlocked: function () { if (!dead) onBlocked(true); },
+          onError: function () { if (!dead && ++errors <= 5) again(3000); },
           onStateChange: function (e) {
             if (dead) return;
             if (e.data === 1) { onBlocked(false); if (!want) try { e.target.pauseVideo(); } catch (x) { /* 無視 */ } }   // 再生中
@@ -144,11 +218,11 @@
       }, 2500);
     }
     return {
-      play: function () { want = true; if (ready) tryPlay(); },
+      play: function () { want = true; if (!watch) watch = setInterval(look, WATCH_MS); if (ready) tryPlay(); },
       pause: function () { want = false; clearTimeout(check); try { if (player && ready) player.pauseVideo(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { try { if (player && ready) player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * TRIM * DBF * 100)); } catch (e) { /* 無視 */ } },
       setRate: function (r) { try { if (player && ready) player.setPlaybackRate(r); } catch (e) { /* 無視 */ } },
-      destroy: function () { dead = true; clearTimeout(check); try { if (player) player.destroy(); } catch (e) { /* 無視 */ } box.remove(); }
+      destroy: function () { dead = true; clearTimeout(check); clearTimeout(retry); clearInterval(watch); try { if (player) player.destroy(); } catch (e) { /* 無視 */ } box.remove(); }
     };
   }
 

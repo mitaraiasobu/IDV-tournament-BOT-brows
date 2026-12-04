@@ -598,6 +598,8 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 280' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='1' stop-color='%23a9d2f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon fill='%236f9cc4' opacity='.5' points='0,280 0,150 140,90 300,170 480,60 660,160 860,80 1040,170 1240,70 1440,160 1640,90 1800,150 1920,110 1920,280'/%3E%3Cpolygon fill='url(%23a)' opacity='.95' points='0,280 0,200 180,150 380,210 600,140 820,215 1060,160 1280,220 1500,150 1720,210 1920,170 1920,280'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='white'%3E%3Ccircle cx='235' cy='290' r='1.2' opacity='0.83'/%3E%3Ccircle cx='235' cy='264' r='1.2' opacity='0.50'/%3E%3Ccircle cx='266' cy='247' r='1.0' opacity='0.84'/%3E%3Ccircle cx='52' cy='232' r='0.7' opacity='0.45'/%3E%3Ccircle cx='25' cy='206' r='1.3' opacity='0.76'/%3E%3Ccircle cx='84' cy='11' r='1.2' opacity='0.43'/%3E%3Ccircle cx='22' cy='101' r='1.2' opacity='0.73'/%3E%3Ccircle cx='241' cy='171' r='0.9' opacity='0.86'/%3E%3Ccircle cx='269' cy='123' r='1.0' opacity='0.67'/%3E%3Ccircle cx='47' cy='238' r='1.0' opacity='0.62'/%3E%3Ccircle cx='286' cy='46' r='1.1' opacity='0.57'/%3E%3Ccircle cx='121' cy='266' r='0.7' opacity='0.44'/%3E%3Ccircle cx='59' cy='209' r='0.6' opacity='0.56'/%3E%3Ccircle cx='38' cy='12' r='1.2' opacity='0.40'/%3E%3Ccircle cx='111' cy='30' r='0.9' opacity='0.94'/%3E%3Ccircle cx='207' cy='218' r='0.6' opacity='0.75'/%3E%3Ccircle cx='142' cy='176' r='0.6' opacity='0.58'/%3E%3Ccircle cx='213' cy='64' r='0.6' opacity='0.79'/%3E%3Ccircle cx='9' cy='34' r='0.9' opacity='0.67'/%3E%3Ccircle cx='290' cy='100' r='0.9' opacity='0.50'/%3E%3Ccircle cx='71' cy='218' r='1.0' opacity='0.46'/%3E%3Ccircle cx='219' cy='112' r='0.5' opacity='0.88'/%3E%3Ccircle cx='159' cy='14' r='0.7' opacity='0.62'/%3E%3Ccircle cx='55' cy='25' r='1.3' opacity='0.52'/%3E%3Ccircle cx='136' cy='8' r='1.1' opacity='0.58'/%3E%3Ccircle cx='155' cy='201' r='0.6' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"), var(--snow-a), var(--snow-b); background-repeat: no-repeat, repeat, repeat, repeat;
         background-size: 100% 26%, 300px 300px, 420px 420px, 700px 700px; background-position: 0 100%, 0 0, 0 0, 0 0; animation: snowFallW 24s linear infinite; }
   @keyframes snowFallW { to { background-position: 0 100%, 0 300px, 0 420px, -700px 700px; } }
+  /* 背景の画像・動画を使う場面：山は出さない（雪だけ）。開始前の画面は、画像を出さないので、山のまま */
+  html[data-design="winter"]:not(.pre):has(#bgmedia > *) #bg::before { background-size: 0 0, 300px 300px, 420px 420px, 700px 700px; }
   /* 背景の画像・動画（#bgmedia）があるとき：雪は、その上にふらせる（背景は、いつも一番下。#bg の雪は、画像・動画にかくれてしまうため） */
   html[data-design="winter"] #bgmedia:has(> *)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='white'%3E%3Ccircle cx='235' cy='290' r='1.2' opacity='0.83'/%3E%3Ccircle cx='235' cy='264' r='1.2' opacity='0.50'/%3E%3Ccircle cx='266' cy='247' r='1.0' opacity='0.84'/%3E%3Ccircle cx='52' cy='232' r='0.7' opacity='0.45'/%3E%3Ccircle cx='25' cy='206' r='1.3' opacity='0.76'/%3E%3Ccircle cx='84' cy='11' r='1.2' opacity='0.43'/%3E%3Ccircle cx='22' cy='101' r='1.2' opacity='0.73'/%3E%3Ccircle cx='241' cy='171' r='0.9' opacity='0.86'/%3E%3Ccircle cx='269' cy='123' r='1.0' opacity='0.67'/%3E%3Ccircle cx='47' cy='238' r='1.0' opacity='0.62'/%3E%3Ccircle cx='286' cy='46' r='1.1' opacity='0.57'/%3E%3Ccircle cx='121' cy='266' r='0.7' opacity='0.44'/%3E%3Ccircle cx='59' cy='209' r='0.6' opacity='0.56'/%3E%3Ccircle cx='38' cy='12' r='1.2' opacity='0.40'/%3E%3Ccircle cx='111' cy='30' r='0.9' opacity='0.94'/%3E%3Ccircle cx='207' cy='218' r='0.6' opacity='0.75'/%3E%3Ccircle cx='142' cy='176' r='0.6' opacity='0.58'/%3E%3Ccircle cx='213' cy='64' r='0.6' opacity='0.79'/%3E%3Ccircle cx='9' cy='34' r='0.9' opacity='0.67'/%3E%3Ccircle cx='290' cy='100' r='0.9' opacity='0.50'/%3E%3Ccircle cx='71' cy='218' r='1.0' opacity='0.46'/%3E%3Ccircle cx='219' cy='112' r='0.5' opacity='0.88'/%3E%3Ccircle cx='159' cy='14' r='0.7' opacity='0.62'/%3E%3Ccircle cx='55' cy='25' r='1.3' opacity='0.52'/%3E%3Ccircle cx='136' cy='8' r='1.1' opacity='0.58'/%3E%3Ccircle cx='155' cy='201' r='0.6' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"), var(--snow-a), var(--snow-b); background-repeat: repeat, repeat, repeat;
@@ -2154,7 +2156,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes rwPanKeep { 0% { transform: none; } 18.75% { transform: translateX(14px) scale(1.05); } 41.25% { transform: translateX(-12px) scale(1.06); } 56.25% { transform: translateX(-30px) scale(1.07); } 78.75% { transform: translateX(-12px) scale(1.05); } 97.5%, 100% { transform: none; } }
   html.leaving .wvic.keep { translate: 0 -100%; transition: translate 1s cubic-bezier(.55,0,.35,1); }
   html.clear .wvic.keep { display: none; }
-  html[data-design="winter"].stage:has(.wvic.keep):not(:has(#bgmedia > *)) #bg, html[data-design="winter"].stage:has(.wvic.keep):not(:has(#bgmedia > *)) #bgmedia, html[data-design="winter"].stage:has(.wvic.keep) #stage::before { display: none; }
+  html[data-design="winter"].stage:has(.wvic.keep) #bg, html[data-design="winter"].stage:has(.wvic.keep) #bgmedia, html[data-design="winter"].stage:has(.wvic.keep) #stage::before { display: none; }
   html[data-design="winter"].stage:not(.clear):not(.black):not(.pre):has(.rs.wt.enter.fromvic) body::after { animation: snowFront 19s linear infinite; }
   .wv-ab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
   .wv-sky { height: 1300px !important; -webkit-mask: linear-gradient(180deg, #000 0 83.5%, transparent 100%); mask: linear-gradient(180deg, #000 0 83.5%, transparent 100%); animation: wvSky 1.4s cubic-bezier(.45,.05,.2,1) .1s both;
@@ -2200,10 +2202,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes rwIn { from { opacity: 0; } }
   html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bg, html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bgmedia, html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #stage::before,
   html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #stage::after { translate: none; animation-name: auroraW, none; }
-  /* 戦績：背景（画像・動画）を設定してあれば、勝利の夜空から、その背景へ、すっと入れかわる */
-  html[data-design="winter"].stage:has(.rs.wt) #bgmedia:has(> *) { display: block; }
-  html[data-design="winter"].stage:has(.rs.wt.enter.fromvic) #bgmedia:has(> *) { animation-name: none; }
-  html[data-design="winter"].stage:has(#bgmedia > *) .wvic.keep { opacity: 0; transition: opacity 1.1s ease; }
   /* 左のチームが左からまん中へ大きく → 右のチームが右からまん中へ大きく（左は左へ押し出される）→ 2つが左右の定位置へ。カメラも、少し左右に振る */
   html[data-design="winter"].stage .rs.wt.enter { transform-origin: 50% 50%; animation: rwCam 8s linear both; }
   @keyframes rwCam {
@@ -5185,6 +5183,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (wait >= 0) { clearTimeout(championTimer); championTimer = setTimeout(function () { if (lastData) render(lastData, true); }, wait + 60); }
     return on;
   }
+  var skipTimer = null;
   function finaleMode(data) {
     var f = data && data.finale;
     if (!f || data.state === "play" || data.state === "hold" || data.state === "open" || data.state === "close" || data.state === "black") return null;        // 配信の開始・終了の場面では、優勝画面は出さない
@@ -5229,7 +5228,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     clearTimeout(champFadeTimer);
     if (pzC.length && cage < CHAMP_SHOW_MS) champFadeOut(CHAMP_SHOW_MS - cage);
     var waitC = iv.enabled && !iv.none && !iv.done;
+    if (iv.skipped && !f.mvp && f.bracket && cage < CHAMP_SHOW_MS + pzTotal(pzC)) {
+      clearTimeout(skipTimer);
+      skipTimer = setTimeout(function () { if (lastData) render(lastData, true); }, CHAMP_SHOW_MS + pzTotal(pzC) - cage + 60);
+    }
     if (iv.enabled && cage >= CHAMP_SHOW_MS + pzTotal(pzC)) {              // 発表（と贈呈）を見せ終わったあと：次の準備ができるまで、待つ画面（発表の画面に戻って、演出をくり返さない）
+      if (iv.skipped && !f.mvp && f.bracket) return "bracket";             // インタビューを選ばずに終了して、MVPも無い：表へ
       if (iv.done || iv.none) return "wait_next";
       if (iv.active) return "wait_iv";
     }
@@ -6598,7 +6602,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     else setTeamColors(null, null);
     applyTheme(data.theme);
     root.setAttribute("data-design", data.design || "rock");
-    setBackground(data.bg);
+    setBackground(data.state === "result" && !fm && data.design === "winter" ? null : data.bg);        // 戦績（ウィンター）は、背景の画像・動画を使わない（冬の夜空のまま）
     kind = wantKind(data);
     root.className = kind;
     document.getElementById("msg").textContent = "";

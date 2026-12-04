@@ -53,6 +53,7 @@
     background-size: 40px 40px; background-position: 0 0, 20px 20px; outline: 2px solid #5b8cff; }
   body.edit ul.voice_states { outline: 2px dashed #ffb54a; outline-offset: 8px; cursor: move; touch-action: none; }
   body.edit #guide { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255,255,255,.25); pointer-events: none; }
+  body:not(.edit) #list { transition: opacity .35s ease; }       /* 場面が変わって場所が移るときは、フェード */
 </style>
 <style id="data-css"></style>
 </head>
@@ -114,15 +115,34 @@
   var work = null, workK = 1.02, workNG = -0.5, editScene = "wait", previewCount = 2;     // 位置調整中の、保存前の値
 
   // ── 配置の反映 ──
+  function curScene() { return EDIT ? editScene : nowScene(); }
   function curLayout() {
-    var s = EDIT ? editScene : nowScene();
     var src = EDIT ? work : (data && data.layouts);
-    var lay = (src && src[s]) || { x: 50, y: 70, d: 150, gap: 15, orient: "row", name: "bottom" };
-    ul.style.display = !EDIT && s === "hidden" ? "none" : "";                                 // 配信の開始前・開会の演出・終了のあとは、キャスターを出さない
-    ul.style.opacity = (lay.opacity == null ? 100 : lay.opacity) / 100;                       // 場面ごとの透明度（0＝透明）
-    return lay;
+    return (src && src[curScene()]) || { x: 50, y: 70, d: 150, gap: 15, orient: "row", name: "bottom" };
   }
+  function look() {                                                                      // いまの見え方：出すか・透明度・場所の目印（場所が変わるときは、フェードで移る）
+    var l = curLayout(), hide = !EDIT && curScene() === "hidden";                        // 配信の開始前・開会の演出・終了のあとは、キャスターを出さない
+    return { hide: hide, op: (l.opacity == null ? 100 : l.opacity) / 100,                // 場面ごとの透明度（0＝透明）
+             at: [hide, l.x, l.y, l.d, l.gap, l.orient, l.name].join() };
+  }
+  var FADE_MS = 350, shownAt = null, fading = null;
+  function showAs(t) { ul.style.display = t.hide ? "none" : ""; ul.style.opacity = t.op; shownAt = t.at; }
   function applyLayout() {
+    if (fading) return;                                                                  // 消えている間：終わったときに、いちばん新しい場所へ出す
+    var t = look();
+    if (EDIT || shownAt === null || t.at === shownAt) { place(); showAs(t); fit(); return; }
+    ul.style.opacity = 0;                                                                // 場所が変わる：消えて → 移して → 現れる
+    fading = setTimeout(function () {
+      fading = null;
+      var n = look();
+      ul.style.display = n.hide ? "none" : "";
+      ul.style.opacity = 0;
+      place();
+      void ul.offsetWidth;
+      showAs(n); fit();
+    }, shownAt.indexOf("true") === 0 ? 0 : FADE_MS);
+  }
+  function place() {
     var l = curLayout();
     var u = stage.clientWidth / 1920;
     var dset = (data && data.deco_ids) || [];
@@ -132,7 +152,6 @@
     ul.style.setProperty("--u", u + "px");
     ul.style.setProperty("--k", EDIT ? workK : (data && data.deco_scale) || 1.02);
     ul.style.setProperty("--ng", EDIT ? workNG : (data && data.name_gap != null ? data.name_gap : -0.5));
-    fit();
   }
   // 3人以上になったら、2人ぶんの枠からはみ出ないよう、アイコンを小さくする（1人目・2人目で作る枠の長さに、全員が収まる倍率）
   function fit() {
@@ -162,6 +181,7 @@
         box.appendChild(img);
         var nm = document.createElement("div"); nm.className = "voice_username"; nm.appendChild(document.createElement("span"));
         li.appendChild(box); li.appendChild(nm);
+        if (!EDIT) { li.style.opacity = 0; li.style.transition = "opacity " + FADE_MS + "ms ease"; setTimeout(function (n) { return function () { n.style.opacity = ""; }; }(li), 30); }     // 入ってきた人は、ふわっと出る
         items[m.id] = li;
       }
       var cls = "voice_state" + (m.speaking ? " wrapper_speaking" : "") + (m.mute ? " mute self_mute" : "") + (m.deaf ? " deaf self_deaf" : "");
