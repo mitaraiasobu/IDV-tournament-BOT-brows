@@ -2099,6 +2099,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .vs-flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #fff; opacity: 0; animation: vsFlash .8s ease-out 1.92s both; }
   html[data-design="winter"] .vs-flash { background: #d9f2ff; }
   @keyframes vsFlash { 0% { opacity: 0; } 7% { opacity: .85; } 100% { opacity: 0; } }
+  /* VS → BAN/PICK：ぱっと切り替えない。VSの画面を上にかさねたまま、左右に開いて、後ろのBAN/PICKを見せる（行き過ぎて戻る動きは、使わない） */
+  .vs-out { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; overflow: hidden; pointer-events: none; }
+  .vs-out > .intro { background: transparent !important; animation: none !important; }
+  .vs-out > .intro > .in-half { animation: vsOutL 1.05s cubic-bezier(.7,0,.25,1) .22s forwards !important; }
+  .vs-out > .intro > .in-half.hn { animation-name: vsOutR !important; }
+  @keyframes vsOutL { to { translate: -104% 0; } }
+  @keyframes vsOutR { to { translate: 104% 0; } }
+  .vs-out > .intro > .vs-emb .vs-t { animation: vsOutT .6s cubic-bezier(.5,0,.8,.4) forwards !important; }
+  @keyframes vsOutT { to { opacity: 0; scale: 2.8; filter: blur(10px); } }
+  .vs-out > .intro > :not(.in-half):not(.vs-emb) { animation: vsOutF .5s ease-out forwards !important; }
+  @keyframes vsOutF { to { opacity: 0; } }
   /* ═══ 待機の画面（戦績があるとき）：まん中に戦績、両脇にチーム。チームが多くても、アイコンは小さくしない ═══ */
   .wt.scored .wt-cols { grid-template-columns: 1fr calc(430 * var(--u)) 1fr; gap: calc(16 * var(--u)); }
   .wt.scored .wt-team { padding-left: calc(14 * var(--u)); padding-right: calc(14 * var(--u)); }
@@ -5137,6 +5148,22 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var k = stepAt(r.lv, elapsed);
     if (k !== r.step || r.phase !== "show") { r.step = k; r.phase = "show"; setPhase(null); renderPlayStep(r.lv, k); }
   }
+  var VS_OUT_MS = 1400;
+  function vsOpening(lv) {                                                          // いま「VS」の画面で、BAN/PICKが始まったばかり：その画面（あとで、左右に開く）
+    var old = screenEl.firstChild, since = NOW() - Date.parse(lv.play_started_at);
+    if (RH || kind !== "stage" || !old || !old.classList || !old.classList.contains("vsx") || old.classList.contains("adv-face") || !(since < 4000)) return null;
+    return old;
+  }
+  function openVs(old) {                                                            // VSの画面を上にかさねて、左右に開く。下では、BAN/PICKがもう始まっている（選手側の時間は、ずらさない）
+    Array.prototype.forEach.call(old.querySelectorAll(".in-cd, .vs-flash, .iv-timer"), function (n) { n.remove(); });
+    var box = el("div", "vs-out");
+    box.appendChild(old);
+    stageEl.appendChild(box);
+    if (box.getAnimations) box.getAnimations({ subtree: true }).forEach(function (a) {       // 付け直すと、登場の演出がはじめから流れるので、終わった形にそろえる
+      if (!/^vsOut/.test(a.animationName || "")) { try { a.finish(); } catch (e) { /* くり返しの演出は、そのまま */ } }
+    });
+    setTimeout(function () { box.remove(); }, VS_OUT_MS);
+  }
   function startReplay(lv) {
     var start = Date.parse(lv.play_started_at);
     replay = { key: lv.key, start: isNaN(start) ? NOW() : start, lv: lv, step: -2, phase: "" };
@@ -6633,7 +6660,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       } else {
         stopReplay();
         root.className = kind;
+        var vs0 = vsOpening(data.live);
         startReplay(data.live);
+        if (vs0) openVs(vs0);
       }
       return;
     }
