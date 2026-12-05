@@ -2795,15 +2795,18 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .bpwrap .card .cap { color: #f4f0ea; text-shadow: 0 1px 4px #000; }
   html[data-wimg][data-design="winter"].stage .hunt .card .art { --pk-hd: 55.65; }
   /* PICKの登場：降りてきたランタンの窓に光がふくらみ、影の輪郭が浮かんで、キャラがはっきり見える（時間は、PICKが出てからの経過 --el から数える） */
-  /* pkShow の filter は、どの区切りも同じ関数を同じ順で並べる（1つでも欠けると、なめらかに変わらず、途中で突然切りかわる） */
+  /* 影から色への変わり方は、重ねた2枚の濃さ（opacity）だけで動かす。filter を毎コマ変えると、画像を描き直すので重く、途中で固まって一気に色がつく。
+     下の1枚（pk-shade）は、ぼかした影のまま変えない。上の1枚は、元の絵 */
   html[data-wimg][data-design="winter"].stage .card.reveal { --pk-rim: color-mix(in srgb, var(--tc) 55%, #fff); }
   html[data-wimg][data-design="winter"].stage .card.reveal canvas.lant { animation: pkRim 2.1s ease-in-out calc(.95s - var(--el, 0s)) both; }
   @keyframes pkRim { from { filter: drop-shadow(0 0 0 rgba(102,158,248,0)) drop-shadow(0 0 0 rgba(177,205,251,0)); } }
-  html[data-wimg][data-design="winter"].stage .card.reveal .art > * { animation: pkShow 4.2s linear calc(0s - var(--el, 0s)) both; }
-  @keyframes pkShow { 0%, 38% { opacity: 0; filter: brightness(0) saturate(.5) blur(7px) drop-shadow(0 0 9px var(--pk-rim)); }
-        57% { opacity: .94; filter: brightness(0) saturate(.5) blur(5px) drop-shadow(0 0 12px var(--pk-rim)); }
-        70% { opacity: 1; filter: brightness(.38) saturate(.5) blur(3px) drop-shadow(0 0 11px var(--pk-rim)); }
-        100% { opacity: 1; filter: brightness(1) saturate(1) blur(0) drop-shadow(0 0 0 transparent); } }
+  html[data-wimg][data-design="winter"].stage .card.reveal .art > * { animation: pkColor 4.2s linear calc(0s - var(--el, 0s)) both; will-change: opacity; }
+  .card .art.pk-shade { display: none; }                                              /* 影の1枚は、ウィンターのランタンの画像があるときだけ */
+  html[data-wimg][data-design="winter"].stage .card.reveal .art.pk-shade { display: flex; }
+  html[data-wimg][data-design="winter"].stage .card.reveal .art.pk-shade > * { animation-name: pkShade; filter: brightness(0) saturate(.5) blur(5px) drop-shadow(0 0 12px var(--pk-rim)); }
+  html[data-wimg][data-design="winter"].stage .card .art.pk-shade::after { display: none; }
+  @keyframes pkShade { 0%, 38% { opacity: 0; } 57% { opacity: .94; } 70%, 84% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes pkColor { 0%, 57% { opacity: 0; } 70% { opacity: .34; } 100% { opacity: 1; } }
   html[data-wimg][data-design="winter"].stage .card.reveal .cap { animation: pkName .6s ease calc(3.15s - var(--el, 0s)) both; }
   @keyframes pkName { from { opacity: 0; } }
   /* 暗い森と雪：いちばん下が森、ランタンの手前にも雪と霧。点数の枠とBANのマスは、雪より手前 */
@@ -3575,6 +3578,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     c.wfEl = el0; c.wfAt = wfNow();
     if (winterStage() && item && item.s !== undefined && replay && el0 < PK_REVEAL) c.classList.add("reveal");
     if (winterStage()) { var lc = el("canvas", "lant"); lc.width = 460; lc.height = 1834; c.appendChild(lc); }            // ウィンターのランタン（画像）
+    if (c.classList.contains("reveal")) { var sh = el("div", "art pk-shade"); art(item, sh); faceCard(sh); c.appendChild(sh); }          // 登場：絵の下に重ねる、影の1枚
     var a = el("div", "art");
     if (item) { art(item, a); faceCard(a); } else a.appendChild(el("div", "q", "？"));
     c.appendChild(a);
@@ -5041,6 +5045,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var y = q.getContext("2d"); y.fillStyle = getComputedStyle(cv).color; y.fillRect(0, 0, 1, 1);
       var rgb = Array.prototype.slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3), card_ = cv.closest(".card");
       cv.wfColor = rgb;
+      if (card_) pickLantern(rgb, true);                                              // 光がともる前の絵も、先に作っておく（PICKが出た瞬間に作ると、そこで止まる）
       if (card_ && card_.classList.contains("reveal")) { wfReveal(cv, card_); wfRun(); return; }       // いま出たPICK：光がともるところから描く
       var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(paint(rgb), 0, 0, cv.width, cv.height);
     });
