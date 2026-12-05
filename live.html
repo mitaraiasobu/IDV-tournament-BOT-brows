@@ -21,6 +21,10 @@
   /* ウィンターの見出し用（インクがたれたような明朝・OFL）。公開サイトの Winter フォルダ。大会名・チーム名・選手名には使わない */
   @font-face { font-family: "WinterTitle"; src: url("Winter/FeelingOfFear_v1.0b/FeelingOfFear.ttf") format("truetype"); font-display: swap; }
   /* 細い明朝（漢字も、かなと同じ太さ）：「決勝戦へ進出」の画面の文字 */
+  /* 小さい字（開会の主催者名）用：漢字は、少し細い黒薔薇ゴシック（太いと、つぶれて読めない） */
+  @font-face { font-family: "GOrg"; src: url("Fantasy/ki_kokumin/font_1_kokumr_1.00_rls.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "GOrg"; src: url("Fantasy/MODI_kurobara-gothic_2018_1102/kurobara-gothic-medium.ttf") format("truetype");
+               unicode-range: U+3005-3006, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF; font-display: swap; }
   @font-face { font-family: "GLite"; src: url("Fantasy/ki_kokumin/font_1_kokumr_1.00_rls.ttf") format("truetype"); font-display: swap; }
   @font-face { font-family: "Hangyaku"; src: url("Fantasy/hangyaku-font/Hangyaku-0vRGR.ttf") format("truetype"); font-display: swap; }
   :root {
@@ -634,6 +638,7 @@
         linear-gradient(180deg, color-mix(in srgb, var(--ic) 18%, #072a48), #031018); }
   html[data-design="winter"] .in-streak { display: none; }
   html[data-design="winter"] .iv-glow { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.65), transparent 60%); }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ウィンターの背景の山と夜空 */
   /* ── ウィンター：夜の紺〜青紫の背景。山は夜の青に沈め、山の向こうに、ほのかな明かり ── */
   html[data-design="winter"] #bg, html[data-design="winter"] .op:not(.op-team) .in-bg { background: radial-gradient(ellipse 65.1% 27.8% at 50.0% 84.4%, rgba(120,135,245,0.26) 0, rgba(120,135,245,0.099) 35%, rgba(120,135,245,0.021) 70%, rgba(120,135,245,0) 100%), radial-gradient(ellipse 27.1% 23.1% at 13.0% 79.8%, rgba(190,225,255,0.40) 0, rgba(190,225,255,0.152) 35%, rgba(190,225,255,0.032) 70%, rgba(190,225,255,0) 100%), radial-gradient(ellipse 29.2% 25.0% at 88.0% 78.0%, rgba(180,160,255,0.42) 0, rgba(180,160,255,0.160) 35%, rgba(180,160,255,0.034) 70%, rgba(180,160,255,0) 100%), radial-gradient(ellipse 36.5% 24.1% at 50.0% 48.1%, rgba(105,140,235,0.17) 0, rgba(105,140,235,0.065) 35%, rgba(105,140,235,0.014) 70%, rgba(105,140,235,0) 100%), linear-gradient(180deg, #050822 0%, #0d1340 38%, #232766 68%, #1a2056 82%, #080c28 100%); }
   html[data-design="winter"] .intro .in-bg, html[data-design="winter"] .op-team .in-bg { background-color: #050822; background-image: radial-gradient(ellipse at 26% 50%, color-mix(in srgb, var(--ic) 30%, transparent), transparent 58%), radial-gradient(ellipse 65.1% 27.8% at 50.0% 84.4%, rgba(120,135,245,0.26) 0, rgba(120,135,245,0.099) 35%, rgba(120,135,245,0.021) 70%, rgba(120,135,245,0) 100%), radial-gradient(ellipse 27.1% 23.1% at 13.0% 79.8%, rgba(190,225,255,0.40) 0, rgba(190,225,255,0.152) 35%, rgba(190,225,255,0.032) 70%, rgba(190,225,255,0) 100%), radial-gradient(ellipse 29.2% 25.0% at 88.0% 78.0%, rgba(180,160,255,0.42) 0, rgba(180,160,255,0.160) 35%, rgba(180,160,255,0.034) 70%, rgba(180,160,255,0) 100%), radial-gradient(ellipse 36.5% 24.1% at 50.0% 48.1%, rgba(105,140,235,0.17) 0, rgba(105,140,235,0.065) 35%, rgba(105,140,235,0.014) 70%, rgba(105,140,235,0) 100%), linear-gradient(180deg, #050822 0%, #0d1340 38%, #232766 68%, #1a2056 82%, #080c28 100%); }
@@ -641,6 +646,7 @@
   html[data-design="winter"]:not(.pre):has(#bgmedia > *) #bg::before { filter: none; }              /* 背景の画像・動画の場面：雪だけなので、色は変えない */
   html[data-design="winter"] #bg::after, html[data-design="winter"] .op .in-bg::after { opacity: .5; }
   html[data-design="winter"] #stage::before { opacity: .28; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：雪煙の切り替え */
   /* 雪煙の切り替え（大会名→主催者名・BAN/PICK→ゲーム画面）：右から吹きぬけて、覆っている間に入れかえる。きらめきは、最後に少し下へ落ちながら消える */
   .yuki { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 60; }
   /* 文字：見出し・名前は、明朝のような細い線＋氷のひかり（黒い影は使わない） */
@@ -677,6 +683,7 @@
         clip-path: polygon(0 12%, 50% 0, 100% 12%, 100% 88%, 50% 100%, 0 88%); }
   html[data-design="winter"].stage .card::before { inset: 0; height: auto; z-index: 3; pointer-events: none;
         background: linear-gradient(122deg, rgba(255,255,255,.4) 0 11%, transparent 11%), linear-gradient(238deg, transparent 0 84%, rgba(255,255,255,.22) 84% 92%, transparent 92%); }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ウィンターのBAN/PICKのキャラの大きさ */
   html[data-design="winter"] .card .art { --pk-hd: 44; --pk-top: 8; }                   /* 顔の位置のデータで、頭の大きさ・高さをそろえる */
   html[data-design="winter"] .hunt .card .art { --pk-hd: 60; --pk-top: 8; }
   html[data-design="winter"] .sq { --pk-hd: 74; --pk-top: 9; overflow: hidden; }                     /* BANのマスも、顔に寄せる */
@@ -699,6 +706,7 @@
   html[data-design="winter"].stage .rs::before { display: none; }      /* 四角い枠は出さない（クリスタルの四すみに、四角い線が見えてしまう） */
   html[data-design="winter"].stage .rs-rows { background: linear-gradient(180deg, color-mix(in srgb, #8fd0f8 26%, var(--ink)), var(--ink)); }
   html[data-design="winter"].stage .rs-next .nx, html[data-design="winter"].stage .rs-next .nt { color: var(--ice); }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ウィンターの紹介のVS */
   /* 紹介のVS：氷の板が割れたような、ぎざぎざの割れ目。両側は、チームの色をうすく映した氷。雪がふり、ひし形のひびがゆっくり流れる */
   html[data-design="winter"] .in-half .side { font-family: var(--wf); color: var(--ice); text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 26px rgba(120,190,255,.7); }
   html[data-design="winter"] .in-half .pl .pn { font-family: var(--wf); color: var(--ice); text-shadow: 0 0 10px rgba(120,190,255,.7); }
@@ -1367,9 +1375,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .iv-tag .tx { font-family: var(--disp); font-size: 80px; line-height: 1; letter-spacing: .08em; color: var(--text);
                 text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent), 4px 4px 0 rgba(0,0,0,.5); }
   .iv-tag .dot { width: 26px; height: 26px; border-radius: 50%; background: #ff3b4e; box-shadow: 0 0 18px #ff3b4e; animation: ivPulse 1.4s ease-in-out infinite; }
-  .iv-tag .kind { position: absolute; left: 48px; top: 100%; margin-top: 16px; white-space: nowrap; font-weight: 900; font-size: 52px; line-height: 1.2;
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：インタビューの「優勝チーム」「MVP」の字の大きさ */
+  .iv-tag .kind { position: absolute; left: 48px; top: 100%; margin-top: 16px; white-space: nowrap; font-weight: 900; font-size: 62px; line-height: 1.2;
                   letter-spacing: .06em; color: var(--text); text-shadow: 0 0 20px rgba(0,0,0,.85), 3px 3px 0 rgba(0,0,0,.55); }
-  html.flow .iv-tag .kind { left: 0; margin-top: .3em; font-size: 1.1em; }
+  html.flow .iv-tag .kind { left: 0; margin-top: .3em; font-size: 1.32em; }
   @keyframes ivPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
   .iv-mid { position: absolute; left: 0; right: 0; top: 120px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
   .iv-ring { position: relative; width: 460px; height: 460px; border-radius: 50%; padding: 12px;
@@ -1703,6 +1712,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .rl-face img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 14%; }
   :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); }                                          /* 画面の大きさに合わせる単位（1920×1080 のとき 1px）。待機の画面・右上の獲得条件は、これで大きさを決める */
   html.stage .wt { --u: 1px; }                                                                           /* 舞台（1920×1080を、まるごと縮める）のときは、そのまま px */
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：試合中の右上の枠 */
   /* 試合中：右上の枠。前半戦は「どの前半戦か・合計ポイント」、後半戦は「セット獲得条件」。ほかの飾りは、試合中は全部消す */
   #wincond { display: none; position: fixed; top: 0; right: 0; z-index: 60; padding: 0 calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); background: rgba(0,0,0,.55); border-radius: 0 0 0 calc(10 * var(--u)); text-align: left; color: #fff; pointer-events: none; text-shadow: 0 0 calc(10 * var(--u)) rgba(0,0,0,.8); }
   html.stage #wincond { --u: 1px; }                                                                      /* 舞台（まるごと縮める）のときは、そのまま px（2回縮まないように） */
@@ -1831,6 +1841,21 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .op-card.on { opacity: 1; transform: none; }
   .op-card .hd { display: flex; align-items: flex-end; height: 30px; padding: 0 6px 4px; box-sizing: border-box; font-family: var(--cond); font-size: 22px; letter-spacing: .06em; color: var(--sub); }
   .op-card .fbx-m.op-bx { position: static; flex: none; height: 128px; animation: none; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：開会のトーナメント表で、この配信の対戦カードを一周する光 */
+  .op-trace { position: absolute; left: -3px; top: 27px; width: 446px; height: 134px; overflow: visible; pointer-events: none; opacity: 0; }
+  .op-trace rect { x: 1.5px; y: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); rx: 11px; fill: none; stroke: #fff; }
+  .op-card.trace .op-trace { opacity: 1; }
+  .op-trace .rim { stroke-width: 2px; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px rgba(190,230,255,.75)); }
+  .op-trace .head { opacity: 0; stroke-linecap: round; }
+  .op-trace .h1 { stroke-width: 5px; stroke-dasharray: .16 .84; filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 18px #9fd8ff); }
+  .op-trace .h2 { stroke-width: 9px; stroke-dasharray: .03 .97; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px #bfe6ff); }
+  .op-card.trace .op-trace .rim { animation: trcRim 1.8s cubic-bezier(.4,0,.6,1) both; }
+  .op-card.trace .op-trace .h1 { animation: trcH1 1.8s cubic-bezier(.4,0,.6,1) both, trcFade 2.3s linear both; }
+  .op-card.trace .op-trace .h2 { animation: trcH2 1.8s cubic-bezier(.4,0,.6,1) both, trcFade 2.3s linear both; }
+  @keyframes trcRim { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes trcH1 { from { stroke-dashoffset: .16; } to { stroke-dashoffset: -.84; } }
+  @keyframes trcH2 { from { stroke-dashoffset: .03; } to { stroke-dashoffset: -.97; } }
+  @keyframes trcFade { 0% { opacity: 0; } 6% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
   .op-card .fbx-t .sc { margin-left: auto; padding-left: 8px; font-size: 40px; font-variant-numeric: tabular-nums; }
   .op-card .ft { display: flex; gap: 8px; align-items: center; height: 30px; padding: 0 6px; font-family: var(--cond); font-size: 19px; white-space: nowrap; overflow: hidden; }
   .op-card .ft .chip { padding: 0 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 5px; background: rgba(6,10,24,.55); font-variant-numeric: tabular-nums; }
@@ -1847,6 +1872,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="gothic"] .cl-end { animation: opMist 2.4s ease-out both; }
   html[data-design="fantasy"] .cl-end, html[data-design="gothic"] .cl-end, html[data-design="fantasy"] .cl-title, html[data-design="gothic"] .cl-title,
   html[data-design="fantasy"] .cl-thx1, html[data-design="gothic"] .cl-thx1, html[data-design="fantasy"] .cl-thx2, html[data-design="gothic"] .cl-thx2 { font-family: var(--fa); font-weight: 400; color: var(--cream); }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：トーナメント表の対戦カード。キャスターは出さない */
   /* 対戦カード（トーナメント表）：2段。勝ちは色の帯、負けは暗く */
   .fbx-m { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; border-radius: 8px; border: 1px solid rgba(255,255,255,.3);
            background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03)), rgba(6,10,24,.55); box-shadow: 0 6px 16px rgba(0,0,0,.4); animation: fbxIn .6s ease-out both; animation-delay: var(--d); }
@@ -2393,6 +2419,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"].stage .rs.wt.enter .rs-team .wl { animation: rwIn .8s ease 9s backwards; }
   html[data-design="winter"].stage .rs.wt.enter .rs-next { animation: rwSide .9s cubic-bezier(.22,.8,.22,1) 9.2s both; }
   @keyframes rwSide { from { translate: 900px 0; } to { translate: 0 0; } }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ウィンターの戦績のランタン */
   /* ── ウィンターの戦績の画像（公開サイトの Winter フォルダ。teambanner_color（鎖とランタン）・banner・line・next_banner2）。画像が読めたとき（data-wimg）だけ。配置は、ゴシックと同じ ── */
   html[data-wimg][data-design="winter"].stage .rs.wt { left: 0; right: 0; width: auto; margin-left: 0; margin-right: 0; }          /* 左右対称にする */
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team { top: 0; width: 640px; height: 1080px; padding: 0; display: block; background: none; clip-path: none; box-shadow: none; isolation: isolate; }
@@ -2600,9 +2627,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   @keyframes advFade { from { opacity: 0; } to { opacity: 1; } }
   /* 開会の大会名（ウィンター）：文字は、凍っていく絵で描く */
   .op-frost { position: relative; display: flex; justify-content: center; }
-  .op-frost > .op-title { visibility: hidden; animation: none !important; }
-  .op-frost-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
-    filter: drop-shadow(0 0 2px rgba(235,248,255,.95)) drop-shadow(0 0 3px rgba(215,238,255,.9)) drop-shadow(0 0 22px rgba(140,195,255,.75)); }      /* 凍る前の黒い文字も、夜の背景で読めるように、氷の色のふちと明かり */
+  .op-frost > .op-title, .op-frost > .op-nm { visibility: hidden; animation: none !important; }
+  .op-frost-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
   html[data-design="winter"] .op-ttl .op-c { animation: opTtlPush 14s ease-out both; }                       /* 文字は滑らせない。ごくゆっくり寄るだけ */
   @keyframes opTtlPush { from { transform: scale(1); } to { transform: scale(1.06); } }
   /* 入室のお知らせ：丸いアイコンが無いので、画面のまん中に */
@@ -2697,7 +2723,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.flow .cl-brk .cl-name { font-size: 1.1em; padding: .2em 1em; } html.flow .cl-brk .cl-end { font-size: 2em !important; } html.flow .cl-team .fin-logo { width: 2em; height: 2em; font-size: .7em; }
   /* ウィンター：跳ねる登場はやめて、氷が結晶するように現れる */
   html[data-design="winter"] .op-title { animation: wnSlam 1.1s cubic-bezier(.2,.9,.2,1) both; }
-  html[data-design="winter"] .op-org .op-nm { animation: wnSlam .9s cubic-bezier(.2,.9,.2,1) .15s both; }                  /* 主催者名も、ほかの見出しと同じ入り方 */
+  html[data-design="winter"] .op-org .op-nm { animation: wnSlam .9s cubic-bezier(.2,.9,.2,1) .15s both; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：開会の主催者名の、少し細いゴシック */
+  html[data-design="winter"] .op.op-org .op-nm { font-family: "GOrg", "Yu Mincho", serif; font-weight: 400; }                 /* 主催者名は、少し細いゴシック（反逆は漢字が太く、小さいとつぶれる） */                  /* 主催者名も、ほかの見出しと同じ入り方 */
   @keyframes wnSlam { 0% { opacity: 0; transform: scale(3.4); filter: blur(16px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }          /* 斜体にしない */
   html[data-design="winter"] .cl-c .cl-end { animation: iceForm 2s cubic-bezier(.25,.7,.2,1) both, iceBreath 4.5s ease-in-out 2.2s infinite; }
   html[data-design="winter"] .cl-brk .cl-c .cl-end { animation-delay: 1.2s, 3.4s; }
@@ -2715,6 +2743,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   #screen > .rv { transition: opacity .55s ease; }
   #screen > .rv.soft-out { opacity: 0 !important; }
   .cl-c > .cl-rule + .cl-title { margin-top: 6px; } .cl:not(.cl-brk) .cl-rule { animation-delay: .9s; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ウィンターのBAN/PICKのランタン */
   /* ═══ BAN/PICK（ウィンター・画像があるとき）：ゴシックと同じ配置で、氷のランタンが、鎖で上から降りて揺れる。BANの見せ方と時間は、そのまま ═══ */
   .card canvas.lant { display: none; }
   html[data-wimg][data-design="winter"].stage .bar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; display: block; padding: 0; }
@@ -2898,8 +2927,28 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .fb-final .fb-ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fbxDraw .8s ease-in-out var(--d) both; }
   .fb-final .fb-ln.off { opacity: .35; }
   .fb-final .fb-ln.chp { stroke: #ffd23f; filter: drop-shadow(0 0 10px rgba(255,210,63,.8)); }
-  .fb-final .fb-troph { width: 380px; height: auto; min-height: 380px; justify-content: flex-start; padding-top: 70px; box-sizing: border-box; transition: none; animation: fbTroph 1.3s cubic-bezier(.2,1,.3,1) var(--d) both; }
-  .fb-final .fb-troph .rays, .fb-final .fb-troph .glow { left: 50%; top: 170px; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：最後のトーナメント表の優勝パネル。金の縁の光・選手名・お礼の言葉 */
+  .fb-final .fb-troph { width: 540px; height: auto; min-height: 0; justify-content: flex-start; padding: 30px 20px 34px; box-sizing: border-box; transition: none; translate: 0 -50%; animation: fbTroph 1.3s cubic-bezier(.2,1,.3,1) var(--d) both;
+        border-radius: 26px; border: 2px solid rgba(255,206,84,.75); background: linear-gradient(180deg, rgba(34,30,48,.9), rgba(8,12,30,.92)); box-shadow: 0 0 34px rgba(255,200,70,.32), inset 0 0 46px rgba(255,200,70,.14), 0 18px 40px rgba(0,0,0,.5); }
+  .fb-final .fb-troph .lbl { margin: 0 0 18px; padding-left: .4em; }
+  .fb-edge { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); overflow: visible; pointer-events: none; }
+  .fb-edge rect { x: 1.5px; y: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); rx: 26px; fill: none; stroke-linecap: round; }
+  .fb-edge .t1 { stroke: rgba(255,190,50,.45); stroke-width: 5px; stroke-dasharray: .46 .54; --o: .46; filter: drop-shadow(0 0 5px rgba(255,190,60,.7)); }
+  .fb-edge .t2 { stroke: rgba(255,212,90,.8); stroke-width: 7px; stroke-dasharray: .27 .73; --o: .27; filter: drop-shadow(0 0 7px #ffc83d); }
+  .fb-edge .t3 { stroke: #ffe9a6; stroke-width: 8px; stroke-dasharray: .12 .88; --o: .12; filter: drop-shadow(0 0 9px #ffd45a); }
+  .fb-edge .t4 { stroke: #fff; stroke-width: 12px; stroke-dasharray: .014 .986; --o: .014; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 24px #ffd45a); }
+  .fb-edge rect { animation: fbEdge 4.6s linear var(--d) infinite both; }
+  @keyframes fbEdge { from { stroke-dashoffset: var(--o); } to { stroke-dashoffset: calc(var(--o) - 1px); } }
+  .op.fb-final .fb-troph .pls { display: grid; grid-template-columns: 1fr 1fr; width: 500px; gap: 12px 12px; margin-top: 18px; }
+  .op.fb-final .fb-troph .pls span { font-size: 29px; line-height: 1.55; padding: 2px 8px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-design="winter"] .op.fb-final .fb-troph .pls span { font-family: "GLite", "Yu Mincho", serif; font-weight: 400; color: #fff; }
+  .fb-spk { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; opacity: 0; animation: fbSpk 2.6s ease-in-out calc(var(--d) + var(--k)) infinite;
+        background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat, radial-gradient(closest-side, #fff6cf, rgba(255,205,80,0) 60%);
+        -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); }
+  @keyframes fbSpk { 0%, 55%, 100% { opacity: 0; scale: .3; rotate: 0deg; } 72% { opacity: 1; scale: 1.25; rotate: 35deg; } }
+  .fb-thanks { position: absolute; left: 0; right: 0; bottom: 30px; z-index: 5; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 28px; line-height: 1.6; letter-spacing: .12em; color: #fff; text-shadow: 0 2px 8px rgba(2,10,28,.95), 0 0 20px rgba(2,10,28,.8); animation: advFade 1.4s ease var(--d) both; }
+  html[data-design="winter"] .fb-thanks { font-family: "GLite", "Yu Mincho", serif; font-weight: 400; }
+  html[data-design="fantasy"] .fb-thanks, html[data-design="gothic"] .fb-thanks { font-family: var(--fa); font-weight: 400; }
   .fb-final .fb-troph .fin-logo { position: relative; width: 190px; height: 190px; font-size: 74px; margin: 0; }
   .fb-final .fb-troph .fin-logo.auto { width: auto; min-width: 190px; font-size: 130px; }
   .fb-final .fb-troph .nm { position: relative; font-family: var(--cond); font-weight: 800; font-size: 52px; line-height: 1.2; text-align: center; text-shadow: 0 3px 12px rgba(0,0,0,.8); }
@@ -3028,6 +3077,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     try { if (!SFX_CTX) SFX_CTX = new (window.AudioContext || window.webkitAudioContext)(); if (SFX_CTX.state === "suspended") SFX_CTX.resume(); } catch (e) { SFX_CTX = null; }
     return SFX_CTX;
   }
+  // 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：開始前の鈴の音。風鈴の「ちりりん」
   // ── 開始前の鈴の音：そよ風の音のあとに、鉄の風鈴が「ちりりん」。先に音を作って、いちばん大きい所を控えめな大きさにそろえてから鳴らす ──
   var CHIME_PEAK = 0.07, CHIME = null;
   var CHIME_IRON = [[1, 1, 1], [1.0026, .7, .95], [2.76, .28, .35], [5.4, .09, .14]];       // 本体（2本を少しずらして「うなり」）と、高い倍音（早く消える）
@@ -4340,7 +4390,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     cv.advDraw(0);
     return cv;
   }
-  function frostTitle(node) {                                                          // 大会名：黒い文字が、縁から内側へ凍っていき、白〜水色の氷の色に変わって、霜がつく
+  // 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：開会の大会名の「しもやけ」。凍る前の字は黒
+  function frostTitle(node, skip) {                                                          // 大会名：白い文字が、端から凍っていき、氷の色に変わって、霜がつく
     var box = el("div", "op-frost"), cv = el("canvas", "op-frost-cv");
     box.appendChild(node); box.appendChild(cv);
     var built = null, wait = null;
@@ -4349,7 +4400,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var cs = getComputedStyle(node), fs = parseFloat(cs.fontSize) || 170, font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
       var lines = String(node.textContent || "").split("\n"), lh = fs * 1.12, W = 1920, H = Math.ceil(lines.length * lh + 260), ls = fs * .05;
       cv.width = W; cv.height = H;
-      var R = seeded(977);
+      var R = seeded(977), small = fs < 150, k1 = small ? .5 : 1, k2 = small ? .28 : 1;   // 小さい字（主催者名）は、霜と効果をごく控えめに（字がつぶれないように）
       function words(c, fn) {
         c.font = font; c.textAlign = "center"; c.textBaseline = "middle"; if ("letterSpacing" in c) c.letterSpacing = ls + "px";
         lines.forEach(function (t, i) { c[fn](t, W / 2 + ls / 2, H / 2 + (i - (lines.length - 1) / 2) * lh, 1760); });
@@ -4364,64 +4415,51 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         var gx = A(x + 4, y) - A(x - 4, y), gy = A(x, y + 4) - A(x, y - 4);
         if (Math.abs(gx) + Math.abs(gy) > 150) edge.push({ x: x, y: y, a: Math.atan2(-gy, -gx) });
       }
-      // 縁からの深さ（px）を調べる：凍るのは、文字の縁がいちばん先。内側ほど、あとから
-      var bx = Math.max(0, minX - 8), by = Math.max(0, minY - 8), bw = Math.min(W, maxX + 9) - bx, bh = Math.min(H, maxY + 9) - by, N = bw * bh;
-      var dist = new Float32Array(N), k0, ix, iy;
-      for (iy = 0; iy < bh; iy++) for (ix = 0; ix < bw; ix++) dist[iy * bw + ix] = A(bx + ix, by + iy) >= 128 ? 1e6 : 0;
-      function near(i, j, c) { if (dist[j] + c < dist[i]) dist[i] = dist[j] + c; }
-      for (iy = 1; iy < bh - 1; iy++) for (ix = 1; ix < bw - 1; ix++) { k0 = iy * bw + ix; near(k0, k0 - 1, 1); near(k0, k0 - bw, 1); near(k0, k0 - bw - 1, 1.41); near(k0, k0 - bw + 1, 1.41); }
-      for (iy = bh - 2; iy > 0; iy--) for (ix = bw - 2; ix > 0; ix--) { k0 = iy * bw + ix; near(k0, k0 + 1, 1); near(k0, k0 + bw, 1); near(k0, k0 + bw + 1, 1.41); near(k0, k0 + bw - 1, 1.41); }
-      var deep = []; for (k0 = 0; k0 < N; k0 += 5) if (dist[k0] > 0 && dist[k0] < 1e5) deep.push(dist[k0]);
-      deep.sort(function (a, b) { return a - b; });
-      var dmax = Math.max(4, deep[Math.floor(deep.length * .96)] || 8);
-      var G = 26, gw = Math.ceil(W / G) + 2, grid = []; for (k0 = 0; k0 < gw * (Math.ceil(H / G) + 2); k0++) grid.push(R());
-      function noise(px, py) { var fx = Math.max(0, px) / G, fy = Math.max(0, py) / G, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, n = y0 * gw + x0; return (grid[n] * (1 - u) + grid[n + 1] * u) * (1 - v) + (grid[n + gw] * (1 - u) + grid[n + gw + 1] * u) * v; }
-      function when(px, py) { return 5200 + 600 * noise(px, py); }                      // その場所の縁が凍りはじめる時刻
-      var T = new Float32Array(N), tMax = 0;
-      for (iy = 0; iy < bh; iy++) for (ix = 0; ix < bw; ix++) { k0 = iy * bw + ix; T[k0] = when(bx + ix, by + iy) + 2500 * Math.min(1.15, Math.max(0, dist[k0] - 1) / dmax) + R() * 130; if (T[k0] > tMax) tMax = T[k0]; }
+      var seeds = [[minX, maxY], [maxX, minY], [minX + (maxX - minX) * .38, minY], [minX + (maxX - minX) * .7, maxY]];
+      var far = Math.max(1, (maxX - minX) * .24);
+      function when(px, py) { var d = 1e9; seeds.forEach(function (s) { d = Math.min(d, Math.hypot(px - s[0], (py - s[1]) * 1.3)); }); return 1100 + 2400 * Math.min(1.15, d / far); }
       var ice = canvas(W, H), q = ice.getContext("2d");
       var g = q.createLinearGradient(0, H / 2 - fs * .55 * lines.length, 0, H / 2 + fs * .55 * lines.length);
-      [[0, "#ffffff"], [.28, "#dcf2ff"], [.47, "#9ed4f8"], [.51, "#3f93d2"], [.74, "#8accf2"], [1, "#eefaff"]].forEach(function (s) { g.addColorStop(s[0], s[1]); });
+      (small ? [[0, "#ffffff"], [.55, "#f2fbff"], [1, "#d6efff"]] : [[0, "#ffffff"], [.28, "#dcf2ff"], [.47, "#9ed4f8"], [.51, "#3f93d2"], [.74, "#8accf2"], [1, "#eefaff"]]).forEach(function (s) { g.addColorStop(s[0], s[1]); });
       q.fillStyle = g; words(q, "fillText");
       q.globalCompositeOperation = "source-atop";
       var i, k;
-      for (i = 0; i < 90; i++) { var fx = minX + R() * (maxX - minX), fy = minY + R() * (maxY - minY), z = 16 + R() * 52; q.fillStyle = R() < .62 ? "rgba(255,255,255," + (.1 + R() * .22) + ")" : "rgba(16,70,130," + (.08 + R() * .2) + ")"; q.beginPath(); q.moveTo(fx, fy); q.lineTo(fx + z, fy - z * .7); q.lineTo(fx + z * 1.4, fy + z * .25); q.lineTo(fx + z * .35, fy + z * .75); q.fill(); }
-      for (i = 0; i < 1800; i++) { q.fillStyle = "rgba(255,255,255," + (.2 + R() * .7) + ")"; q.beginPath(); q.arc(minX + R() * (maxX - minX), minY + R() * (maxY - minY), .5 + R() * 1.5, 0, 6.29); q.fill(); }
-      var inner = []; for (i = 0; i < 46; i++) fern(inner, R, minX + R() * (maxX - minX), minY + R() * (maxY - minY), R() * 6.28, 24 + R() * 46, 0, 1, 1.3, 0);
+      for (i = 0; i < (small ? 0 : 90); i++) { var fx = minX + R() * (maxX - minX), fy = minY + R() * (maxY - minY), z = 16 + R() * 52; q.fillStyle = R() < .62 ? "rgba(255,255,255," + (.1 + R() * .22) + ")" : "rgba(16,70,130," + (.08 + R() * .2) + ")"; q.beginPath(); q.moveTo(fx, fy); q.lineTo(fx + z, fy - z * .7); q.lineTo(fx + z * 1.4, fy + z * .25); q.lineTo(fx + z * .35, fy + z * .75); q.fill(); }
+      for (i = 0; i < 1800 * k2; i++) { q.fillStyle = "rgba(255,255,255," + (.2 + R() * .7) + ")"; q.beginPath(); q.arc(minX + R() * (maxX - minX), minY + R() * (maxY - minY), .5 + R() * 1.5, 0, 6.29); q.fill(); }
+      var inner = []; for (i = 0; i < (small ? 0 : 46); i++) fern(inner, R, minX + R() * (maxX - minX), minY + R() * (maxY - minY), R() * 6.28, 24 + R() * 46, 0, 1, 1.3, 0);
       q.strokeStyle = "rgba(255,255,255,.72)"; drawFerns(q, inner, 10);
       q.globalCompositeOperation = "source-over";
-      q.strokeStyle = "rgba(244,253,255,.95)"; q.lineWidth = 1.6; words(q, "strokeText");
-      var needles = [], rime = [], grains = [];
-      for (i = 0; i < Math.min(300, edge.length); i++) { var n0 = edge[Math.floor(R() * edge.length)]; fern(needles, R, n0.x, n0.y, n0.a + Math.PI + (R() - .5) * 1.2, 7 + Math.pow(R(), 1.5) * 20, when(n0.x, n0.y) + R() * 900, 700 + R() * 900, 1.5, 1); }
-      for (i = 0; i < Math.min(150, edge.length); i++) { var e = edge[Math.floor(R() * edge.length)]; fern(rime, R, e.x, e.y, e.a + (R() - .5) * .9, 5 + Math.pow(R(), 2) * 22, when(e.x, e.y) + 1100 + R() * 1300, 700 + R() * 600, 1.4, 1); }
-      for (i = 0; i < Math.min(520, edge.length * 2); i++) { var m = edge[Math.floor(R() * edge.length)], r = R() * 13; grains.push({ x: m.x + Math.cos(m.a) * r + (R() - .5) * 6, y: m.y + Math.sin(m.a) * r + (R() - .5) * 6, r: .5 + R() * 1.4, t: when(m.x, m.y) + 700 + R() * 1800, a: .3 + R() * .6 }); }
-      var glints = []; for (i = 0; i < 9 && edge.length; i++) { var gp = edge[Math.floor(R() * edge.length)]; glints.push({ x: gp.x, y: gp.y, p: R() * 6.28, s: 14 + R() * 20 }); }
-      var mask = canvas(bw, bh), front = canvas(bw, bh);
-      return { W: W, H: H, plain: plain, ice: ice, bx: bx, by: by, T: T, tMax: tMax, mask: mask, front: front, md: mask.getContext("2d").createImageData(bw, bh), fd: front.getContext("2d").createImageData(bw, bh), needles: needles, rime: rime, grains: grains, glints: glints, tmp: canvas(W, H), nd: canvas(W, H) };
+      q.strokeStyle = "rgba(244,253,255,.95)"; q.lineWidth = 1.6 * k2; words(q, "strokeText");
+      var blob = canvas(96, 96), b = blob.getContext("2d");
+      var bg = b.createRadialGradient(48, 48, 0, 48, 48, 30); bg.addColorStop(0, "#fff"); bg.addColorStop(.7, "#fff"); bg.addColorStop(1, "rgba(255,255,255,0)");
+      b.fillStyle = bg; b.fillRect(0, 0, 96, 96); b.strokeStyle = "rgba(255,255,255,.9)"; b.lineCap = "round";
+      var spikes = []; for (i = 0; i < 9; i++) fern(spikes, R, 48, 48, i * .7 + R() * .4, 30 + R() * 16, 0, 1, 2.6, 1); drawFerns(b, spikes, 10);
+      var cells = [];
+      for (y = minY - 14; y <= maxY + 14; y += 20) for (x = minX - 14; x <= maxX + 14; x += 20) { var cx = x + (R() - .5) * 16, cy = y + (R() - .5) * 16; cells.push({ x: cx, y: cy, t: when(cx, cy) + R() * 320, r: .8 + R() * .5 }); }
+      var rime = [], grains = [];
+      for (i = 0; i < Math.min(190, edge.length) * k2; i++) { var e = edge[Math.floor(R() * edge.length)]; fern(rime, R, e.x, e.y, e.a + (R() - .5) * .9, (6 + Math.pow(R(), 2) * 26) * k1, when(e.x, e.y) + 200 + R() * 300, 700 + R() * 600, 1.5 * k1, 1); }
+      for (i = 0; i < Math.min(620, edge.length * 2) * k2; i++) { var m = edge[Math.floor(R() * edge.length)], r = R() * 15 * k1; grains.push({ x: m.x + Math.cos(m.a) * r + (R() - .5) * 6, y: m.y + Math.sin(m.a) * r + (R() - .5) * 6, r: (.5 + R() * 1.4) * k1, t: when(m.x, m.y) + 250 + R() * 700, a: .3 + R() * .6 }); }
+      var glints = []; for (i = 0; i < (small ? 3 : 9) && edge.length; i++) { var gp = edge[Math.floor(R() * edge.length)]; glints.push({ x: gp.x, y: gp.y, p: R() * 6.28, s: (14 + R() * 20) * k1 }); }
+      return { small: small, W: W, H: H, plain: plain, ice: ice, blob: blob, cells: cells, rime: rime, grains: grains, glints: glints, mask: canvas(W, H), tmp: canvas(W, H) };
     }
     function draw(ms) {
       if (!built) return;
+      ms = ms + (skip || 0) - 4100;                                    // 雪が降ってから、大会名が出る。skip：そのぶん凍りが進んだ所から描く（主催者名は、凍った姿で出す）
       var B = built, x = cv.getContext("2d");
       x.clearRect(0, 0, B.W, B.H);
-      var show = Math.max(0, Math.min(1, (ms - 4100) / 800));          // 雪が降ってから、大会名が出る
-      x.save(); x.globalAlpha = show; x.shadowColor = "rgba(170,210,245,.8)"; x.shadowBlur = 34; x.drawImage(B.plain, 0, 0); x.shadowBlur = 5; x.drawImage(B.plain, 0, 0); x.restore();     // 黒い文字が、暗い背景でも読めるように、うしろに淡い光
-      var md = B.md.data, fd = B.fd.data, T = B.T;
-      for (var n = 0, o = 0; n < T.length; n++, o += 4) {
-        var p = (ms - T[n]) / 300; p = p <= 0 ? 0 : p >= 1 ? 1 : p;
-        md[o + 3] = p * 255;
-        fd[o] = 236; fd[o + 1] = 250; fd[o + 2] = 255; fd[o + 3] = p > 0 && p < 1 ? (1 - Math.abs(2 * p - 1)) * 235 : 0;     // 凍っていく境目は、白く光る
-      }
-      B.mask.getContext("2d").putImageData(B.md, 0, 0); B.front.getContext("2d").putImageData(B.fd, 0, 0);
-      var t = B.tmp.getContext("2d"); t.globalCompositeOperation = "source-over"; t.clearRect(0, 0, B.W, B.H); t.drawImage(B.mask, B.bx, B.by); t.globalCompositeOperation = "source-in"; t.drawImage(B.ice, 0, 0);
-      var q = B.nd.getContext("2d"); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, B.W, B.H); q.strokeStyle = "rgba(205,236,255,.9)"; q.lineCap = "round"; drawFerns(q, B.needles, ms);     // 縁から内側へのびる、霜の針
-      q.drawImage(B.front, B.bx, B.by); q.globalCompositeOperation = "destination-in"; q.drawImage(B.plain, 0, 0);
-      var breath = ms > 9300 ? .5 + .5 * Math.sin((ms - 9300) / 700) : 0;
-      x.save(); x.shadowColor = "rgba(120,200,255,.95)"; x.shadowBlur = 24 + 20 * breath; x.drawImage(B.tmp, 0, 0); x.shadowColor = "rgba(4,34,72,.95)"; x.shadowBlur = 5; x.shadowOffsetX = 4; x.shadowOffsetY = 6; x.drawImage(B.tmp, 0, 0); x.restore();
-      x.save(); x.globalAlpha = ms < B.tMax ? 1 : Math.max(.35, 1 - (ms - B.tMax) / 900); x.drawImage(B.nd, 0, 0); x.restore();
+      var show = Math.max(0, Math.min(1, ms / 700));
+      var cold = Math.max(0, Math.min(1, (ms - 1100) / 3200));
+      x.save(); x.globalAlpha = show; x.shadowColor = "rgba(170,210,245," + (.8 - .55 * cold) + ")"; x.shadowBlur = 30; x.drawImage(B.plain, 0, 0); x.shadowBlur = 5; x.drawImage(B.plain, 0, 0); x.restore();     // 黒い字
+      var m = B.mask.getContext("2d"); m.clearRect(0, 0, B.W, B.H);
+      B.cells.forEach(function (c) { var p = (ms - c.t) / 520; if (p <= 0) return; p = Math.min(1, p); var z = 96 * c.r * (.35 + .65 * p) * .86; m.globalAlpha = p; m.drawImage(B.blob, c.x - z / 2, c.y - z / 2, z, z); });
+      m.globalAlpha = 1;
+      var t = B.tmp.getContext("2d"); t.globalCompositeOperation = "source-over"; t.clearRect(0, 0, B.W, B.H); t.drawImage(B.ice, 0, 0); t.globalCompositeOperation = "destination-in"; t.drawImage(B.mask, 0, 0);
+      var breath = ms > 4600 ? .5 + .5 * Math.sin((ms - 4600) / 700) : 0;
+      x.save(); x.shadowColor = B.small ? "rgba(120,200,255,.5)" : "rgba(120,200,255,.95)"; x.shadowBlur = B.small ? 14 + 8 * breath : 24 + 20 * breath; x.drawImage(B.tmp, 0, 0); x.shadowColor = "rgba(4,34,72,.95)"; x.shadowBlur = B.small ? 3 : 5; x.shadowOffsetX = B.small ? 2 : 4; x.shadowOffsetY = B.small ? 3 : 6; x.drawImage(B.tmp, 0, 0); x.restore();
       x.strokeStyle = "rgba(232,248,255,.66)"; x.lineCap = "round"; drawFerns(x, B.rime, ms);
       x.fillStyle = "#f2fbff";
       B.grains.forEach(function (d) { var p = Math.min(1, (ms - d.t) / 500); if (p <= 0) return; x.globalAlpha = d.a * p; x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.29); x.fill(); });
-      if (ms > 8600) B.glints.forEach(function (g) { var k = Math.pow(.5 + .5 * Math.sin(ms / 520 + g.p), 6); if (k < .05) return; x.globalAlpha = k; x.fillRect(g.x - g.s, g.y - .8, g.s * 2, 1.6); x.fillRect(g.x - .8, g.y - g.s, 1.6, g.s * 2); });
+      if (ms > 3800) B.glints.forEach(function (g) { var k = Math.pow(.5 + .5 * Math.sin(ms / 520 + g.p), 6); if (k < .05) return; x.globalAlpha = k; x.fillRect(g.x - g.s, g.y - .8, g.s * 2, 1.6); x.fillRect(g.x - .8, g.y - g.s, 1.6, g.s * 2); });
       x.globalAlpha = 1;
     }
     var ready = false;
@@ -5066,6 +5104,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     });
     paintBpPanels(root_);
   }
+  // 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：BAN/PICKのランタンの色。窓だけチームの色
   // ── BAN/PICKのランタン：中央の四角い窓（ガラス）だけをチームの色にして、その光を枠の内側へこぼす。枠は、黒に近いところを黒に、霜とつららは銀に ──
   var LWIN = { x0: 242, x1: 391, y0: 1289, y1: 1622 }, LWIN_ART = 300, pickMade = {};   // 窓の位置（ランタンの画像の中）。絵の窓（高さ300）を、名札の下のはしまで伸ばして使う
   function lanternIcicle(x, y) { if (y > 1322) return false; var t = (y - 1289) / 33.3; return x > 291 + 7.5 * t && x < 306 - 5 * t; }        // 窓の上に下がる、つららは染めない
@@ -6044,8 +6083,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var sp = el("div", "fb-rh", rd.name || ""); sp.style.left = ri * (CW + STEP) + "px"; sp.style.width = CW + "px"; sp.style.setProperty("--d", (T0 + ri * T_ROUND) + "s"); box.appendChild(sp);
     });
     var last = level[0] || { y: H / 2 }, tx = x + STEP + 190, ty = last.y;                 // 決勝の先：優勝のマーク
-    paths.push({ d: "M " + x + " " + ty + " H " + (tx - 150), lv: R, on: !!ch, cp: !!ch });
-    var W = tx + 230;
+    paths.push({ d: "M " + x + " " + ty + " H " + (tx - 210), lv: R, on: !!ch, cp: !!ch });
+    var W = tx + 330;
     svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     paths.forEach(function (p) {
       var pe = document.createElementNS(NS, "path"); pe.setAttribute("d", p.d); pe.setAttribute("pathLength", "1");
@@ -6053,18 +6092,23 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       pe.style.setProperty("--d", (T0 + (p.lv - 1) * T_ROUND + 0.5).toFixed(2) + "s"); svg.appendChild(pe);
     });
     box.insertBefore(svg, box.firstChild);
-    var tr = el("div", "op-troph fb-troph" + (ch ? " has" : "")); tr.style.left = (tx - 150) + "px"; tr.style.top = (ty - 250) + "px";
+    var tr = el("div", "op-troph fb-troph" + (ch ? " has" : "")); tr.style.left = (tx - 210) + "px"; tr.style.top = ty + "px";
     tr.style.setProperty("--d", (T0 + R * T_ROUND + 0.4).toFixed(2) + "s");
     if (ch && okColor(ch.color)) tr.style.setProperty("--g", ch.color);
-    tr.appendChild(el("div", "rays")); tr.appendChild(el("div", "glow"));
+    tr.appendChild(edgeLine("fb-edge", ["t1", "t2", "t3", "t4"]));                         // 金の縁を、尾をひく光がまわりつづける
+    for (var si = 0; si < 9; si++) { var sk = el("i", "fb-spk"); sk.style.cssText = "left:" + [4, 28, 71, 96, 100, 88, 46, 12, 0][si] + "%;top:" + [12, 0, 0, 8, 55, 100, 100, 100, 62][si] + "%"; sk.style.setProperty("--k", (si * .47 % 2.6).toFixed(2) + "s"); tr.appendChild(sk); }
     if (ch) tr.appendChild(finLogo(ch)); else tr.appendChild(el("div", "cup", "🏆"));
     tr.appendChild(el("div", "lbl", "CHAMPION"));
     if (ch) tr.appendChild(el("div", "nm", ch.name || ""));
     if (ch) { var pl = el("div", "pls"); arr(ch.players).forEach(function (n) { pl.appendChild(el("span", null, n)); }); tr.appendChild(pl); }   // 優勝チームの、全員の選手名
     box.appendChild(tr);
     box.style.width = W + "px"; box.style.height = H + "px";
-    var fitS = Math.min(1800 / Math.max(1, W), 860 / Math.max(1, H), 1.2);
-    box.style.transform = "translate(" + ((1920 - W * fitS) / 2).toFixed(1) + "px," + ((1080 - H * fitS) / 2 + 60).toFixed(1) + "px) scale(" + fitS.toFixed(4) + ")";
+    var fitS = Math.min(1800 / Math.max(1, W), (ch ? 770 : 860) / Math.max(1, H), 1.2);
+    box.style.transform = "translate(" + ((1920 - W * fitS) / 2).toFixed(1) + "px," + ((1080 - H * fitS) / 2 + (ch ? 35 : 60)).toFixed(1) + "px) scale(" + fitS.toFixed(4) + ")";
+    if (ch) {                                                                              // 優勝が決まった表：一番下に、お礼の言葉
+      var th = el("div", "fb-thanks"); th.appendChild(el("div", null, "ご参加いただいた全ての選手の皆様")); th.appendChild(el("div", null, "素晴らしい戦いをありがとうございました！"));
+      th.style.setProperty("--d", (T0 + R * T_ROUND + 1.6).toFixed(2) + "s"); w.appendChild(th);
+    }
     box.style.transition = "none";
     w.appendChild(box);
     showScene("bracket", w);
@@ -6626,7 +6670,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (ph.kind === "organizer") {
       w = opBase("op-org"); c = el("div", "op-c");
       c.appendChild(el("div", "op-sub", "ORGANIZER"));
-      c.appendChild(lineEl("op-nm", op.organizer || "", 120));
+      var onm = lineEl("op-nm", op.organizer || "", 120);
+      c.appendChild(document.documentElement.getAttribute("data-design") === "winter" ? frostTitle(onm, 12000) : onm);
       w.appendChild(c); return w;
     }
     if (ph.kind === "team") {
@@ -6781,6 +6826,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   var brInfo = null;
   function opWhen(iso) { return iso ? String(iso).replace("T", " ").slice(5, 16).replace("-", "/") : ""; }
+  // 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：開会と最後のトーナメント表の対戦カード。2段。キャスターや状況の言葉は出さない
   function opCard(m) {                                                                  // 表の1試合：日時／2段の対戦カード（最後の表と同じ形。チームロゴ・名前・得点）／セットの得点。状況の言葉と、担当のキャスターは出さない
     var d = el("div", "op-card" + (m.bye ? " bye" : ""));
     var head = el("div", "hd");
@@ -6798,10 +6844,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       bx.appendChild(row);
     });
     d.appendChild(bx);
+    if (m.now) { d.classList.add("now"); d.appendChild(edgeLine("op-trace", ["rim", "head h1", "head h2"])); }
     var ft = el("div", "ft");
     if (arr(m.sets).length) arr(m.sets).forEach(function (x) { ft.appendChild(el("span", "chip", "S" + x.no + "　" + x.a + "-" + x.b)); });
     d.appendChild(ft);
     return d;
+  }
+  function edgeLine(cls, parts) {                                                      // 箱のふちを回る線（角の丸い四角を、何本か重ねる）
+    var NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("class", cls);
+    parts.forEach(function (p) { var r = document.createElementNS(NS, "rect"); r.setAttribute("class", p); r.setAttribute("pathLength", "1"); s.appendChild(r); });
+    return s;
   }
   function bracketScene(op) {                                                           // ラウンド1のカードを1枚ずつ映す。そのあと、線が伸びて、次のラウンドの結果が順に出る → 優勝のマークが輝く
     var w = opBase("op-bracket");
@@ -6898,6 +6950,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (b.shown && !b.pulled && t >= b.shownAt + 2000) {                              // そのあと、表の全体が見えるように、引く
       b.pulled = true;
       b.box.style.transform = "translate(" + ((1920 - b.W * b.fitS) / 2) + "px," + ((1080 - b.H * b.fitS) / 2 + 60) + "px) scale(" + b.fitS + ")";
+    }
+    if (b.pulled && !b.traced && t >= b.shownAt + 3100) {                             // 全体が映ったら、この配信の対戦カードのまわりを、光が一周する
+      b.traced = true;
+      Array.prototype.forEach.call(b.box.querySelectorAll(".op-card.now"), function (c) { c.classList.add("trace"); });
     }
   }
   var OPEN_NEXT = { title: "大会名", organizer: "主催者", team: "参加チーム", bracket: "トーナメント表", tagline: "決め台詞", greet: "開会のごあいさつ", rules: "ルール紹介", swap: "キャスター交代", end: "最初の試合へ" };
