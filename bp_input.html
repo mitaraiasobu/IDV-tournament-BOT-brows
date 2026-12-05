@@ -1213,8 +1213,7 @@
     else if (e >= hu && !over && myTurn()) overAlert(bk, "⏰ 残り" + (lim - hu) + "秒です。\n" + (ap ? "時間を過ぎると、ランダムに選ばれます。" : "急いで選んでください。"));
     if (over && myTurn()) { if (!ap) overAlert(bk + ":3"); else if (late) autoPick(); }    // 時間切れ：自動で選んで、確定する（オフ：相手が待っている、のお知らせ）
     if (wt0) { wt0.textContent = over ? "⏱ 0秒" : "⏱ 残り" + (lim - e) + "秒"; wt0.className = "wtime" + (over ? " ng" : lim - e <= 20 ? " warn" : ""); }
-    if (wl0) wl0.textContent = !over ? "" : !ap ? (myTurn() ? OVER_TEXT : "⏰ 制限時間を過ぎました。" + (S.side ? SIDE_NAME[S.side] + "側の入力を、" : "") + "もう少しお待ちください。")
-      : !late ? "⏰ 時間です！" + (myTurn() ? "すぐに確定してください。" : "もう少しお待ちください。")
+    if (wl0) wl0.textContent = !over || (ap && !late) ? "" : !ap ? (myTurn() ? OVER_TEXT : "⏰ 制限時間を過ぎました。" + (S.side ? SIDE_NAME[S.side] + "側の入力を、" : "") + "もう少しお待ちください。")
       : "⏰ 制限時間を過ぎました。" + (myTurn() ? "自動で選んでいます…" : "ランダムに選ばれます。");
   }
   var HURRY = null, RAINBOW = null;
