@@ -5155,7 +5155,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   function wfDraw() {
     if (!wf.wrap || !wf.front || !wf.front.isConnected) return;
-    var t = wfNow(), u = wf.stormAt === null ? -1 : t - wf.stormAt, forest = !!wf.tree && !document.getElementById("bgmedia").firstElementChild;      // 大会で背景の画像・動画を設定しているときは、そちら
+    var t = wfNow(), u = wf.stormAt === null ? -1 : t - wf.stormAt, forest = !!wf.tree;      // ウィンターのBAN/PICKは、いつも森（大会の背景の画像・動画があっても）
     wf.back.classList.toggle("forest", forest);
     var b = wf.back.getContext("2d"), f = wf.front.getContext("2d");
     b.clearRect(0, 0, 1920, 1080); f.clearRect(0, 0, 1920, 1080);
