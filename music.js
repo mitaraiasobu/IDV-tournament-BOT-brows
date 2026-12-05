@@ -70,6 +70,22 @@
     try { var p = ctx.resume(); if (p && p.then) p.then(end, end); } catch (e) { end(); }
   }
 
+  // ── 先読み：配信用の画面は、音声ファイルを、はじめに全部読み込んでおく。BAN/PICKの画面は短いので、出てから読み込むと、間に合わない・失敗することがある ──
+  var blobs = {}, preQueue = Promise.resolve();                                                 // url → 読み込んだ中身のURL（読み込み中は ""）
+  function preload(list) {                                                                      // 1曲ずつ、順番に読み込む。失敗した曲は、次に呼ばれたとき、もう一度
+    if (!window.fetch || !window.URL || !URL.createObjectURL) return;
+    (list || []).forEach(function (src) {
+      if (!src || src.kind !== "audio" || !/^https:\/\//.test(src.url || "") || blobs[src.url] !== undefined) return;
+      var url = src.url;
+      blobs[url] = "";
+      preQueue = preQueue.then(function () {
+        return fetch(url, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("http"); return r.blob(); })
+          .then(function (b) { blobs[url] = URL.createObjectURL(b); })
+          .catch(function () { delete blobs[url]; });
+      });
+    });
+  }
+
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
@@ -93,7 +109,7 @@
     }
     function load() {
       loaded = true;
-      a.preload = "auto"; a.src = src.url; a.playbackRate = rate; apply1();
+      a.preload = "auto"; a.src = blobs[src.url] || src.url; a.playbackRate = rate; apply1();
       a.addEventListener("loadedmetadata", function () { if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
       a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
       a.addEventListener("error", function () { reload(2000); });                                  // 通信の失敗など：少し待って、読み込み直す
@@ -105,7 +121,7 @@
         retry = null;
         if (dead) return;
         if (a.currentTime > S) resumeAt = a.currentTime;                                           // 続きから
-        try { a.load(); a.playbackRate = rate; } catch (e) { /* 無視 */ }
+        try { if (blobs[src.url] && a.src !== blobs[src.url]) a.src = blobs[src.url]; a.load(); a.playbackRate = rate; } catch (e) { /* 無視 */ }     // 先読みができていれば、そちらに切り替える
         if (want) play();
       }, ms);
     }
@@ -323,6 +339,7 @@
       if (on && leaving && !leaving.dead) kill(leaving);
       if (cur) { if (on) cur.ctl.pause(); else cur.ctl.play(); }
     },
+    preload: preload,
     volume: function () { return master; },
     lufs: function (url) { return measureLufs(url); },                                        // 確かめる用：その音声ファイルのラウドネス（LUFS）と、そろえる倍率
     gainFor: function (lufs) { return gainFor(lufs); },

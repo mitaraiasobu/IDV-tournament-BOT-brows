@@ -6119,6 +6119,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (!window.MusicPlayer || !musicOn) return;
     var m = data.music;
     if (!m) { MusicPlayer.set(null); return; }
+    if (MusicPlayer.preload && window.PAGE_KIND !== "rules") {                       // 配信用の画面：音声ファイルは、先に読み込んでおく（BAN/PICKの曲から）
+      var all = m.scenes || {};
+      MusicPlayer.preload([all.banpick, all.final].concat(Object.keys(all).map(function (k) { return all[k]; })));
+    }
     var src;
     if (window.PAGE_KIND === "rules") src = null;                                   // ルールだけの公開ページは、音楽を流さない
     else {
