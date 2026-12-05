@@ -2767,6 +2767,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .sq.gh.i2 { left: 1640px !important; top: 898px !important; }
   html[data-wimg][data-design="winter"].stage .sq.gh.i3 { left: 1730px !important; top: 898px !important; }
   html[data-wimg][data-design="winter"].stage .surv .card { --amp: 1; }
+  html[data-wimg][data-design="winter"].stage .surv .card:nth-child(odd) { z-index: 1; }            /* 上の段の名札が、となりの下の段のランタンに隠れないように */
   html[data-wimg][data-design="winter"].stage .hunt .card { --amp: .7; }
   html[data-wimg][data-design="winter"].stage .card { --k: calc(var(--dir, 1) * var(--amp, 1) * var(--ar, 1)); transform-origin: calc(312px * var(--s)) 0; animation: lanternDrop .75s calc(0s - var(--el, 0s)) cubic-bezier(.45, 0, .9, .6), lanternSwing 9.8s calc(.75s - var(--el, 0s)) ease-in-out, lanternIdle var(--per, 7s) calc(10.55s - var(--el, 0s)) ease-in-out infinite; }
   html[data-wimg][data-design="winter"].stage .card.empty { display: none; }
@@ -2776,7 +2777,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .card { clip-path: none; padding: 0; }
   html[data-wimg][data-design="winter"].stage .card::before, html[data-wimg][data-design="winter"].stage .card::after { display: none; }
   html[data-wimg][data-design="winter"].stage .card canvas.lant { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; filter: drop-shadow(0 14px 22px rgba(0,8,24,.6)); }
-  html[data-wimg][data-design="winter"].stage .card .art { z-index: 1; --pk-hd: 46; --pk-top: 10; clip-path: none; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--tc) 40%, #0b2a45), #020b18 90%); box-shadow: inset 0 0 18px rgba(0,10,30,.7); }
+  html[data-wimg][data-design="winter"].stage .card .art { z-index: 1; --pk-hd: 46; --pk-top: 10; clip-path: none; background: none; box-shadow: none; }                    /* キャラの後ろは、ランタンの窓の絵 */
+  html[data-wimg][data-design="winter"].stage .bpwrap .card .cap { color: #f4f0ea; text-shadow: 0 1px 4px #000; }
   html[data-wimg][data-design="winter"].stage .hunt .card .art { --pk-hd: 62; }
   /* ═══ 勝利 → 戦績：勝ったチームは消して出し直さない。ロゴと名前が、上から降りてくる自分のランタンへ、そのまま入る → 定位置へ。相手は、そのあと横から入る ═══ */
   .wvic.keep.hand .wv-fg { translate: none; opacity: 0; transition: opacity .9s ease; }
@@ -4956,9 +4958,94 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (!lantImg) return;
     Array.prototype.forEach.call(root_.querySelectorAll("canvas.lant"), function (cv) {
       cv.style.color = "var(--tc)";
+      var paint = cv.closest(".card") ? pickLantern : tintLantern;                     // BAN/PICKのランタンは、窓だけチームの色。戦績は、これまでどおり
       var q = document.createElement("canvas"); q.width = q.height = 1;
       var y = q.getContext("2d"); y.fillStyle = getComputedStyle(cv).color; y.fillRect(0, 0, 1, 1);
-      var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(tintLantern(Array.prototype.slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3)), 0, 0, cv.width, cv.height);
+      var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(paint(Array.prototype.slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3)), 0, 0, cv.width, cv.height);
+    });
+    paintBpPanels(root_);
+  }
+  // ── BAN/PICKのランタン：中央の四角い窓（ガラス）だけをチームの色にして、その光を枠の内側へこぼす。枠は、黒に近いところを黒に、霜とつららは銀に ──
+  var LWIN = { x0: 242, x1: 391, y0: 1289, y1: 1589 }, pickMade = {};                 // 窓の位置（ランタンの画像の中）
+  function lanternIcicle(x, y) { if (y > 1319) return false; var t = (y - 1289) / 30; return x > 291 + 7.5 * t && x < 306 - 5 * t; }        // 窓の上に下がる、つららは染めない
+  function pickLantern(c) {
+    var key = c.join(",");
+    if (pickMade[key]) return pickMade[key];
+    var W = lantImg.naturalWidth, H = lantImg.naturalHeight, ww = LWIN.x1 - LWIN.x0, wh = LWIN.y1 - LWIN.y0;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var x = cv.getContext("2d"); x.drawImage(lantImg, 0, 0);
+    try {
+      var d = x.getImageData(0, 0, W, H), p = d.data, team = toHls(c[0], c[1], c[2]), mx = Math.max(c[0], c[1], c[2], 1);
+      var hs = [], i, px, py;
+      for (py = LWIN.y0; py < LWIN.y1; py++) for (px = LWIN.x0; px < LWIN.x1; px++) { i = (py * W + px) * 4; hs.push(toHls(p[i], p[i + 1], p[i + 2])[0]); }
+      hs.sort(function (a, b) { return a - b; });
+      var ref = hs[hs.length >> 1] || .62, silver = [.95, .99, 1.07];
+      for (var n = 0; n < W * H; n++) {
+        i = n * 4;
+        if (!p[i + 3]) continue;
+        px = n % W; py = (n / W) | 0;
+        if (px >= LWIN.x0 && px < LWIN.x1 && py >= LWIN.y0 && py < LWIN.y1 && !lanternIcicle(px, py)) {        // 窓：色合いをチームの色に（明暗は、元の絵のまま）
+          var edge = Math.max(0, Math.min(1, Math.min(px - LWIN.x0 + 1, LWIN.x1 - px, py - LWIN.y0 + 1, LWIN.y1 - py) / 2));
+          var o = toHls(p[i], p[i + 1], p[i + 2]), h = (((team[0] + (o[0] - ref) * .25) % 1) + 1) % 1, L = o[1], white = Math.max(0, (L - .62) / .38);
+          var l = Math.max(0, Math.min(1, L * 1.03 * (1 + white * .02) + (team[1] - .55) * .45 * Math.sin(Math.PI * L)));
+          var ch = (1 - Math.abs(2 * l - 1)) * Math.min(1, o[2] * Math.min(1, team[2] * 1.15) * .88), hp = h * 6, xx = ch * (1 - Math.abs(hp % 2 - 1)), m = l - ch / 2;
+          var q = hp < 1 ? [ch, xx, 0] : hp < 2 ? [xx, ch, 0] : hp < 3 ? [0, ch, xx] : hp < 4 ? [0, xx, ch] : hp < 5 ? [xx, 0, ch] : [ch, 0, xx];
+          for (var j = 0; j < 3; j++) p[i + j] = p[i + j] * (1 - edge) + (q[j] + m) * 255 * edge;
+          continue;
+        }
+        var v = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2], t = Math.max(0, Math.min(1, (v - 67) / 75)), dk = [.34, .35, .4];       // 枠：黒に近いところは、黒に
+        t = t * t * (3 - 2 * t);
+        var a = [p[i] * t + v * dk[0] * (1 - t), p[i + 1] * t + v * dk[1] * (1 - t), p[i + 2] * t + v * dk[2] * (1 - t)];
+        var v2 = .299 * a[0] + .587 * a[1] + .114 * a[2], g = 1 + .1 * Math.max(0, Math.min(1, (v2 - 40) / 120));                      // 銀の枠
+        for (var k = 0; k < 3; k++) p[i + k] = (Math.round(a[k]) * .37 + v2 * silver[k] * .63) * g;
+      }
+      x.putImageData(d, 0, 0);
+      var gl = document.createElement("canvas"); gl.width = W; gl.height = H;                    // 窓の色の光が、枠へこぼれる（ランタンの絵の形の外には、出さない）
+      var y = gl.getContext("2d");
+      y.filter = "blur(20px)"; y.drawImage(cv, LWIN.x0, LWIN.y0, ww, wh, LWIN.x0 - 3, LWIN.y0 - 3, ww + 6, wh + 6); y.filter = "none";
+      y.globalCompositeOperation = "destination-in"; y.drawImage(cv, 0, 0);
+      y.globalCompositeOperation = "destination-out"; y.fillRect(LWIN.x0, LWIN.y0, ww, wh);
+      x.save(); x.globalCompositeOperation = "screen"; x.drawImage(gl, 0, 0); x.globalAlpha = .3; x.drawImage(gl, 0, 0); x.restore();
+    } catch (e) { }
+    return (pickMade[key] = cv);
+  }
+  // ── BAN/PICKの点数の枠・BANのマス・名札：上が黒、下が暗い灰色。丸いきらめきと、銀から白金の細い縁 ──
+  var bpPanelMade = {};
+  function bpPanelImage(kind, w, h, no) {
+    var key = [kind, w, h, no].join(",");
+    if (bpPanelMade[key]) return bpPanelMade[key];
+    var seed = 5 + no * 977;
+    function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2;
+    var g = c.getContext("2d"); g.scale(2, 2);
+    var cut = kind === "center" ? 30 : kind === "sq" ? 12 : 3, vh = kind === "center" ? Math.min(h, 192) : h;          // 点数の枠は、下が画面の外：見える高さで、濃淡をつける
+    function path(i) { var W = w - 2 * i, H = h - 2 * i, d = Math.max(1, cut - i * .6); g.beginPath(); g.moveTo(i + d, i); g.lineTo(i + W - d, i); g.lineTo(i + W, i + d); g.lineTo(i + W, i + H - d); g.lineTo(i + W - d, i + H); g.lineTo(i + d, i + H); g.lineTo(i, i + H - d); g.lineTo(i, i + d); g.closePath(); }
+    var q = g.createLinearGradient(0, 0, 0, vh);
+    q.addColorStop(0, "rgba(3,3,5,.95)"); q.addColorStop(.45, "rgba(13,12,16,.92)"); q.addColorStop(.75, "rgba(34,33,38,.88)"); q.addColorStop(1, kind === "center" ? "rgba(74,72,79,.86)" : "rgba(66,64,71,.88)");
+    path(0); g.fillStyle = q; g.fill(); g.save(); path(0); g.clip();
+    for (var i = 0, n = Math.round(w * h / (kind === "center" ? 62 : 48)); i < n; i++) {
+      var x = r() * w, y = r() * h, near = kind === "cap" ? Math.pow(Math.abs(x / w - .5) * 2, 1.6) : Math.pow(Math.min(1, y / vh), 1.5) * .85;
+      if (r() > .18 + near) continue;
+      var s = r(), col = r() < .22 ? "236,214,170" : r() < .5 ? "255,255,255" : "196,198,210";
+      g.fillStyle = "rgba(" + col + "," + (.18 + s * s * .75) + ")"; g.beginPath(); g.arc(x, y, .35 + Math.pow(r(), 3) * 1.05, 0, 7); g.fill();
+      if (r() > .975) { var hl = g.createRadialGradient(x, y, 0, x, y, 5.5); hl.addColorStop(0, "rgba(" + col + ",.95)"); hl.addColorStop(.22, "rgba(" + col + ",.42)"); hl.addColorStop(1, "rgba(" + col + ",0)"); g.fillStyle = hl; g.fillRect(x - 6, y - 6, 12, 12); }
+    }
+    g.restore();
+    var e = g.createLinearGradient(0, 0, w, h); e.addColorStop(0, "rgba(238,236,242,.95)"); e.addColorStop(.35, "rgba(150,146,156,.45)"); e.addColorStop(.65, "rgba(110,106,116,.35)"); e.addColorStop(1, "rgba(226,208,172,.9)");
+    g.strokeStyle = e; g.lineWidth = 1.4; path(.8); g.stroke();
+    if (kind !== "cap") { g.lineWidth = .6; path(kind === "center" ? 8 : 4); g.stroke(); }
+    return (bpPanelMade[key] = c.toDataURL());
+  }
+  function paintBpPanels(root_) {
+    if (!winterStage() || !lantImg) return;
+    [["center", ".bpwrap .center"], ["sq", ".bpwrap .sq"], ["cap", ".bpwrap .card .cap"]].forEach(function (x) {
+      Array.prototype.forEach.call(root_.querySelectorAll(x[1]), function (n, no) {
+        var w = n.offsetWidth, h = n.offsetHeight;
+        if (!w || !h) return;
+        n.style.setProperty("background", "url(" + bpPanelImage(x[0], w, h, no) + ") 0 0 / 100% 100% no-repeat", "important");
+        n.style.setProperty("border", "0", "important");
+        n.style.setProperty("box-shadow", "none", "important");
+      });
     });
   }
   function winterStage() { return kind === "stage" && document.documentElement.getAttribute("data-design") === "winter"; }
