@@ -633,6 +633,15 @@
         linear-gradient(180deg, color-mix(in srgb, var(--ic) 18%, #072a48), #031018); }
   html[data-design="winter"] .in-streak { display: none; }
   html[data-design="winter"] .iv-glow { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.65), transparent 60%); }
+  /* ── ウィンター：夜の紺〜青紫の背景。山は夜の青に沈め、山の向こうに、ほのかな明かり ── */
+  html[data-design="winter"] #bg, html[data-design="winter"] .op:not(.op-team) .in-bg { background: radial-gradient(ellipse 65.1% 27.8% at 50.0% 84.4%, rgba(120,135,245,0.26) 0, rgba(120,135,245,0.099) 35%, rgba(120,135,245,0.021) 70%, rgba(120,135,245,0) 100%), radial-gradient(ellipse 27.1% 23.1% at 13.0% 79.8%, rgba(190,225,255,0.40) 0, rgba(190,225,255,0.152) 35%, rgba(190,225,255,0.032) 70%, rgba(190,225,255,0) 100%), radial-gradient(ellipse 29.2% 25.0% at 88.0% 78.0%, rgba(180,160,255,0.42) 0, rgba(180,160,255,0.160) 35%, rgba(180,160,255,0.034) 70%, rgba(180,160,255,0) 100%), radial-gradient(ellipse 36.5% 24.1% at 50.0% 48.1%, rgba(105,140,235,0.17) 0, rgba(105,140,235,0.065) 35%, rgba(105,140,235,0.014) 70%, rgba(105,140,235,0) 100%), linear-gradient(180deg, #050822 0%, #0d1340 38%, #232766 68%, #1a2056 82%, #080c28 100%); }
+  html[data-design="winter"] .intro .in-bg, html[data-design="winter"] .op-team .in-bg { background-color: #050822; background-image: radial-gradient(ellipse at 26% 50%, color-mix(in srgb, var(--ic) 30%, transparent), transparent 58%), radial-gradient(ellipse 65.1% 27.8% at 50.0% 84.4%, rgba(120,135,245,0.26) 0, rgba(120,135,245,0.099) 35%, rgba(120,135,245,0.021) 70%, rgba(120,135,245,0) 100%), radial-gradient(ellipse 27.1% 23.1% at 13.0% 79.8%, rgba(190,225,255,0.40) 0, rgba(190,225,255,0.152) 35%, rgba(190,225,255,0.032) 70%, rgba(190,225,255,0) 100%), radial-gradient(ellipse 29.2% 25.0% at 88.0% 78.0%, rgba(180,160,255,0.42) 0, rgba(180,160,255,0.160) 35%, rgba(180,160,255,0.034) 70%, rgba(180,160,255,0) 100%), radial-gradient(ellipse 36.5% 24.1% at 50.0% 48.1%, rgba(105,140,235,0.17) 0, rgba(105,140,235,0.065) 35%, rgba(105,140,235,0.014) 70%, rgba(105,140,235,0) 100%), linear-gradient(180deg, #050822 0%, #0d1340 38%, #232766 68%, #1a2056 82%, #080c28 100%); }
+  html[data-design="winter"] #bg::before, html[data-design="winter"] .in-bg::before, html[data-design="winter"] .in-half .bgc::before, html[data-design="winter"] .op-mt { filter: brightness(.42) sepia(1) hue-rotate(188deg) saturate(2.1) drop-shadow(0 -4px 14px rgba(165,188,255,.6)); }
+  html[data-design="winter"]:not(.pre):has(#bgmedia > *) #bg::before { filter: none; }              /* 背景の画像・動画の場面：雪だけなので、色は変えない */
+  html[data-design="winter"] #bg::after, html[data-design="winter"] .op .in-bg::after { opacity: .5; }
+  html[data-design="winter"] #stage::before { opacity: .28; }
+  /* 雪煙の切り替え（大会名→主催者名・BAN/PICK→ゲーム画面）：右から吹きぬけて、覆っている間に入れかえる。きらめきは、最後に少し下へ落ちながら消える */
+  .yuki { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 60; }
   /* 文字：見出し・名前は、明朝のような細い線＋氷のひかり（黒い影は使わない） */
   html[data-design="winter"] .op-title, html[data-design="winter"] .op-nm, html[data-design="winter"] .op-tag .op-t, html[data-design="winter"] .cl-end, html[data-design="winter"] .cl-title,
   html[data-design="winter"] .cl-thx2, html[data-design="winter"] .iv-tag .tx, html[data-design="winter"] .iv-name, html[data-design="winter"] .iv-count, html[data-design="winter"] .iv-who,
@@ -1475,6 +1484,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .sw-avw { position: relative; display: inline-block; }
   .sw-deco { position: absolute; left: -81.4%; top: -81.4%; width: 262.8%; height: 262.8%; object-fit: contain; pointer-events: none; z-index: 1; }       /* 同上（アイコンの丸＝枠いっぱい） */
   .sw-nm { position: relative; z-index: 3; }
+  .op-swap .op-sub, .op-swap .op-title, .op-swap .sw-thanks, .op-swap .sw-cd, .op-swap .sw-arrow { position: relative; z-index: 4; }     /* 文字（見出し・お礼・残り秒数）は、アイコンの装飾より上 */
   .in-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .in-nm { font-family: var(--cond); font-weight: 800; font-size: 132px; line-height: 1.05; overflow-wrap: anywhere; text-shadow: 0 0 14px rgba(0,0,0,.85), 5px 6px 0 rgba(0,0,0,.45); }
   .in-rd { font-family: var(--cond); font-size: 46px; color: var(--sub); letter-spacing: .12em; margin-top: -8px; }
@@ -2563,7 +2573,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 開会の大会名（ウィンター）：文字は、凍っていく絵で描く */
   .op-frost { position: relative; display: flex; justify-content: center; }
   .op-frost > .op-title { visibility: hidden; animation: none !important; }
-  .op-frost-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .op-frost-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    filter: drop-shadow(0 0 2px rgba(235,248,255,.95)) drop-shadow(0 0 3px rgba(215,238,255,.9)) drop-shadow(0 0 22px rgba(140,195,255,.75)); }      /* 凍る前の黒い文字も、夜の背景で読めるように、氷の色のふちと明かり */
   html[data-design="winter"] .op-ttl .op-c { animation: opTtlPush 14s ease-out both; }                       /* 文字は滑らせない。ごくゆっくり寄るだけ */
   @keyframes opTtlPush { from { transform: scale(1); } to { transform: scale(1.06); } }
   /* 入室のお知らせ：丸いアイコンが無いので、画面のまん中に */
@@ -3108,10 +3119,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     softOut();
     var b = document.getElementById("nextscene");
     if (drawWaitClock()) { if (b) b.remove(); return; }
-    if (!NEXTS || window.PAGE_KIND === "rules") { if (b) b.remove(); return; }
+    if (!NEXTS || window.PAGE_KIND === "rules" || screenEl.querySelector(".iv-timer, .rs-next")) { if (b) b.remove(); return; }     // 右下に時間の表示がある場面では、重ねて出さない
     if (!b) {
       b = el("div", "nextscene"); b.id = "nextscene";
-      b.style.cssText = "position:fixed;left:1em;bottom:1em;z-index:8000;padding:.35em .9em;border-radius:.5em;background:rgba(0,0,0,.6);color:#fff;font-weight:900;font-size:1.6em;letter-spacing:.04em;font-variant-numeric:tabular-nums";
+      b.style.cssText = "position:fixed;right:1em;bottom:1em;z-index:8000;padding:.35em .9em;border-radius:.5em;background:rgba(0,0,0,.6);color:#fff;font-weight:900;font-size:1.6em;letter-spacing:.04em;font-variant-numeric:tabular-nums";
       document.body.appendChild(b);
     }
     var left = Math.max(0, (NEXTS.at - NOW()) / 1000);
@@ -5128,12 +5139,178 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     h.style.fontSize = "";
     if (h.clientWidth && h.scrollWidth > h.clientWidth) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth * 0.99) + "px";
   }
+  // ── ウィンターの雪煙の切り替え。play(名前, 始まりの時刻ミリ秒, 色, 覆っている間にすること) ──
+  var YUKI = (function () {
+  function mk(w, h) { var k = document.createElement("canvas"); k.width = w || 960; k.height = h || 540; return k; }
+  function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function noiseTex(seed, bx, by, oct, lo, hi) {                           // 横につながる、もやの模様（最初の試作と同じ）
+    var W = 1024, H = 256, k = document.createElement("canvas"); k.width = W; k.height = H; var g2 = k.getContext("2d"), img = g2.createImageData(W, H), v = new Float32Array(W * H);
+    var R = rnd(seed), amp = 1, tot = 0;
+    for (var o = 0; o < oct; o++) {
+      var gx = bx << o, gy = by << o, g = []; for (var i = 0; i < gx * (gy + 1); i++) g.push(R());
+      for (var y = 0; y < H; y++) for (var px = 0; px < W; px++) {
+        var fx = px / W * gx, fy = y / H * gy, x0 = fx | 0, y0 = fy | 0, u = fx - x0, w = fy - y0; u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w);
+        var a = g[y0 * gx + x0 % gx], b = g[y0 * gx + (x0 + 1) % gx], d = g[(y0 + 1) * gx + x0 % gx], e = g[(y0 + 1) * gx + (x0 + 1) % gx];
+        v[y * W + px] += amp * ((a + (b - a) * u) * (1 - w) + (d + (e - d) * u) * w);
+      }
+      tot += amp; amp *= .55;
+    }
+    for (var m = 0; m < W * H; m++) {
+      var n = (v[m] / tot - lo) / (hi - lo); n = n < 0 ? 0 : n > 1 ? 1 : n; n = n * n * (3 - 2 * n);
+      var edge = Math.sin(Math.PI * (m / W | 0) / H);
+      img.data[m * 4] = img.data[m * 4 + 1] = img.data[m * 4 + 2] = 255; img.data[m * 4 + 3] = 255 * n * edge * edge;
+    }
+    g2.putImageData(img, 0, 0); return k;
+  }
+  var BASE = {}, SPEC = { FOG: [11, 6, 3, 4, .30, .78], FOG2: [29, 5, 3, 4, .36, .76], SMOKE: [47, 7, 6, 5, .40, .74], WISP: [83, 5, 12, 5, .48, .74],
+    MASS: [61, 5, 4, 5, .46, .62], MASS2: [97, 6, 4, 5, .47, .63], HARD: [131, 5, 5, 5, .45, .61], HARD2: [173, 6, 5, 5, .46, .62] };
+  function base(name) { return BASE[name] || (BASE[name] = noiseTex.apply(null, SPEC[name])); }
+  var warmed = false;
+  function warm() {                                                         // 煙の模様は、はじめに少しずつ作っておく（切り替えの瞬間に、止まらないように）
+    if (warmed) return; warmed = true;
+    Object.keys(SPEC).forEach(function (n, i) { setTimeout(function () { base(n); }, 120 * (i + 1)); });
+  }
+  var cache = {};
+  function tint(name, rgb) {
+    var key = name + rgb; if (cache[key]) return cache[key];
+    var s = base(name), k = document.createElement("canvas"); k.width = s.width; k.height = s.height; var g = k.getContext("2d");
+    g.drawImage(s, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = "rgb(" + rgb + ")"; g.fillRect(0, 0, k.width, k.height);
+    return cache[key] = k;
+  }
+  function sheet(g, tex, y, h, sx, off, a, mode) {                          // 模様を、右から左へ流してならべる
+    var w = 1024 * sx, o = ((off % w) + w) % w;
+    g.save(); g.globalAlpha = Math.min(1, a); g.globalCompositeOperation = mode || "source-over"; g.transform(1, -.11, 0, 1, 0, 52);
+    for (var p = -o; p < 960; p += w) g.drawImage(tex, p, y, w + 1, h);
+    g.restore();
+  }
+  function ss(a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+  var R = rnd(5), S = []; for (var i = 0; i < 520; i++) S.push({ x: R(), y: R(), z: R(), p: R() * 6.28, k: R() });
+  var G = []; for (var j = 0; j < 210; j++) G.push({ x: R(), y: R(), z: R(), p: R() * 6.28, f: 5 + R() * 9, big: R() < .09 });
+  function ymix(a, b, k) { return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)]; }
+  var dots = {};
+  function dot(g, px, py, r, rgb, a) {
+    var k = dots[rgb];
+    if (!k) {
+      k = dots[rgb] = mk(64, 64); var h = k.getContext("2d"), gr = h.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(" + rgb + ",1)"); gr.addColorStop(.3, "rgba(" + rgb + ",.45)"); gr.addColorStop(1, "rgba(" + rgb + ",0)"); h.fillStyle = gr; h.fillRect(0, 0, 64, 64);
+    }
+    var was = g.globalAlpha; g.globalAlpha = Math.min(1, a); g.drawImage(k, px - r, py - r, 2 * r, 2 * r); g.globalAlpha = was;
+  }
+  // t：0.3秒で右から入り、1.2秒あたりで全面をおおい（ここで入れかえ）、2.4秒で左へ抜ける。きらめきは、少し残る
+  function draw(x, q, tmp, real, col) {
+    var t = .3 + (real - .2) * 1.65;                                          // 煙と雪の時間（速い）。きらめきは real（ゆっくり消える）
+    var deep = col[0], main = col[1], light = col[2], soft = ymix(main, light, .5), white = ymix(light, [255, 255, 255], col[4] == null ? .6 : col[4]), dark = col[3] || 0;
+    var f = 960 - 1650 * (t - .3), P = 1600;                                  // 雪煙の先頭と、全面をおおう長さ
+    x.clearRect(0, 0, 960, 540);
+    q.globalCompositeOperation = "source-over"; q.globalAlpha = 1; q.clearRect(0, 0, 960, 540);
+    var bg = q.createLinearGradient(0, 0, 0, 540); bg.addColorStop(0, "rgb(" + deep + ")"); bg.addColorStop(.55, "rgb(" + ymix(deep, main, .55) + ")"); bg.addColorStop(1, "rgb(" + ymix(main, light, .42) + ")");
+    q.fillStyle = bg; q.fillRect(0, 0, 960, 540);
+    var sp = col[5];
+    if (sp && sp[5]) {                                                          // 金と赤：境目をはっきり分ける
+      var RED = sp[0], GOLD = sp[1], DRED = sp[3];
+      q.fillStyle = "rgb(" + RED + ")"; q.fillRect(0, 0, 960, 540);
+      [[-150, 400, 1.5, 860, 0], [110, 390, 1.8, 1000, 640], [320, 340, 1.4, 920, 300]].forEach(function (v) { sheet(q, tint("HARD", GOLD), v[0], v[1], v[2], t * v[3] + v[4], 1); sheet(q, tint("HARD", GOLD), v[0], v[1], v[2], t * v[3] + v[4] + 22, .8); sheet(q, tint("SMOKE", GOLD), v[0] + 20, v[1], v[2] * 1.3, t * v[3] * 1.2 + v[4], .5); });
+      [[-40, 330, 2.1, 1250, 420], [230, 320, 1.7, 1380, 90]].forEach(function (v) { sheet(q, tint("HARD2", RED), v[0], v[1], v[2], t * v[3] + v[4], 1); sheet(q, tint("HARD2", RED), v[0], v[1], v[2], t * v[3] + v[4] + 26, .75); sheet(q, tint("SMOKE", RED), v[0] - 30, v[1], v[2] * 1.2, t * v[3] * 1.15 + v[4] + 400, .5); });
+      [[-120, 330, 2.4, 1450, 700], [300, 330, 2.0, 1520, 200]].forEach(function (v) { sheet(q, tint("HARD2", DRED), v[0], v[1], v[2], t * v[3] + v[4], .9); });
+      sheet(q, tint("WISP", [255, 232, 150]), -80, 380, 2.3, t * 1750, .5); sheet(q, tint("WISP", [255, 232, 150]), 190, 400, 2.0, t * 1900 + 520, .6); sheet(q, tint("WISP", DRED), 40, 420, 1.8, t * 2100 + 240, .55);
+    } else if (sp) {                                                            // 色を混ぜずに、かたまりで分ける：A＝地、B・C＝重ねる色、D＝いちばん上の影
+      var A = sp[0], B = sp[1], C = sp[2], D = sp[3];
+      q.fillStyle = "rgb(" + A + ")"; q.fillRect(0, 0, 960, 540);
+      [[-170, 430, 1.7, 820, 0], [90, 420, 2.0, 980, 520], [300, 360, 1.6, 900, 230]].forEach(function (v) { sheet(q, tint("MASS", B), v[0], v[1], v[2], t * v[3] + v[4], 1); sheet(q, tint("SMOKE", B), v[0] + 30, v[1], v[2] * 1.2, t * v[3] * 1.2 + v[4] + 300, .55); });
+      if (C) [[-90, 380, 2.3, 1180, 760], [190, 350, 1.9, 1320, 90], [360, 280, 2.4, 1250, 610]].forEach(function (v) { sheet(q, tint("MASS2", C), v[0], v[1], v[2], t * v[3] + v[4], .96); });
+      if (D) [[-130, 400, 2.6, 1420, 330, sp[4]], [150, 390, 2.2, 1560, 870, sp[4]], [330, 300, 2.0, 1500, 150, sp[4] * .8]].forEach(function (v) { sheet(q, tint("MASS", D), v[0], v[1], v[2], t * v[3] + v[4], v[5]); sheet(q, tint("SMOKE", D), v[0] - 40, v[1], v[2] * .8, t * v[3] * .9 + v[4] + 500, v[5] * .6); });
+      sheet(q, tint("WISP", C || B), -60, 360, 2.2, t * 1750, .42, "screen");
+      sheet(q, tint("WISP", B), 230, 380, 2.0, t * 2050 + 520, .5, "screen");
+      q.globalCompositeOperation = "screen"; dot(q, 700 - 330 * t, 150, 480, B, .16); dot(q, 1150 - 420 * t, 430, 430, C || B, .16);
+    } else {
+    sheet(q, tint("FOG", main), -150, 520, 1.5, t * 520, .95);
+    sheet(q, tint("FOG2", deep), 40, 430, 1.2, t * 640 + 300, .85);
+    sheet(q, tint("FOG", main), 250, 440, 1.25, t * 760 + 610, .9);
+    sheet(q, tint("SMOKE", soft), -120, 430, 2.1, t * 1000, .8);
+    sheet(q, tint("SMOKE", soft), 210, 400, 1.9, t * 1200 + 700, .9);
+    sheet(q, tint("SMOKE", light), 60, 380, 2.5, t * 1350 + 250, .62, "screen");
+    sheet(q, tint("SMOKE", light), 320, 330, 2.2, t * 1500 + 900, .85, "screen");
+    sheet(q, tint("WISP", white), -60, 360, 2.2, t * 1750, .55, "screen");
+    sheet(q, tint("WISP", white), 230, 380, 2.0, t * 2050 + 520, .7, "screen");
+    if (dark) { sheet(q, tint("SMOKE", deep), -170, 440, 1.7, t * 1150 + 430, dark); sheet(q, tint("SMOKE", deep), 150, 430, 2.4, t * 1420 + 120, dark); sheet(q, tint("SMOKE", deep), 330, 300, 1.6, t * 1300 + 800, dark * .8); }
+    // 内側から、ほのかに光る
+    q.globalCompositeOperation = "screen";
+    dot(q, 700 - 330 * t, 150, 520, light, .34); dot(q, 1150 - 420 * t, 430, 460, main, .50); dot(q, 1750 - 760 * t, 270, 380, white, .30);
+    }
+    q.globalCompositeOperation = "destination-in";
+    var L = 360 + P + 520, g = q.createLinearGradient(f, 0, f + L, -L * .11);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(120 / L, "rgba(0,0,0,.38)"); g.addColorStop(360 / L, "rgba(0,0,0,1)"); g.addColorStop((360 + P) / L, "rgba(0,0,0,1)"); g.addColorStop((620 + P) / L, "rgba(0,0,0,.42)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    q.fillStyle = g; q.fillRect(0, 0, 960, 540);
+    x.drawImage(tmp, 0, 0);
+    var on = ss(.12, .7, t) * (1 - ss(2.0, 2.8, t)), push = Math.max(0, t - .2);
+    S.forEach(function (p) {                                                  // 同じ向きに流れる雪
+      var n = p.z * p.z, v = 700 + 1500 * n, px = ((p.x * 1100 - v * push) % 1100 + 1100) % 1100 - 70, py = ((p.y * 600 + v * .11 * push + 4 * Math.sin(t * 3 + p.p)) % 600) - 30;
+      var a = on * (.2 + .5 * (1 - n * .5)); if (a < .02) return; var r = .5 + 2 * n;
+      x.save(); x.translate(px, py); x.rotate(-.11); x.fillStyle = "rgba(" + white + "," + a + ")"; x.beginPath(); x.ellipse(0, 0, r * (1 + 2.4 * on), r, 0, 0, 7); x.fill(); x.restore();
+    });
+    var glit = ss(.08, .4, real) * (1 - ss(1.9, 3.25, real));
+    var adv = real < 1.1 ? 1.65 * Math.max(0, real - .1) : 1.65 + .46 * (1 - Math.exp(-(real - 1.1) / .28)) + .17 * (real - 1.1);   // 速く流れて、すっと静まる
+    if (glit < .01) return;
+    x.save(); x.globalCompositeOperation = "lighter";
+    G.forEach(function (p) {                                                  // 氷の粒のきらめき（またたきながら、同じ向きに流れる。通りすぎたあとは、ゆっくり漂う）
+      var n = p.z * p.z, v = 260 + 760 * n, move = adv;
+      var px = ((p.x * 1040 - v * move) % 1040 + 1040) % 1040 - 40, py = ((p.y * 580 + v * .11 * move) % 580) - 20;
+      var fs = Math.max(0, real - 1.35); py += (6 + 8 * n) * fs * fs / (1 + .22 * fs);   // 最後は、重力で少しだけ下へ落ちる
+      var tw = Math.pow(.5 + .5 * Math.sin(real * p.f + p.p), 5), a = glit * (.12 + .88 * tw);
+      if (a < .03) return;
+      var r = (p.big ? 2.2 : .8 + 1.2 * n);
+      dot(x, px, py, r * 6, soft, a * .75); dot(x, px, py, r * 1.7, [255, 255, 255], a);
+    });
+    x.restore();
+  }
+  var now = null;                                                          // いま流れている切り替え
+  function play(key, t0, col, swap) {
+    var t = (NOW() - t0) / 1000;
+    if (t > 3.3) return;
+    if (now && now.key === key) { now.t0 = t0; return; }
+    if (now) end(now);
+    var cv = mk(); cv.className = "yuki"; stageEl.appendChild(cv);
+    var s = now = { key: key, t0: t0, cv: cv, done: false }, tmp = mk(), x = cv.getContext("2d"), q = tmp.getContext("2d");
+    if (!x || !q) return end(s);
+    function step() {
+      if (now !== s) return;
+      var real = (NOW() - s.t0) / 1000;
+      if (real > 3.3 || root.classList.contains("black") || root.classList.contains("pre")) return end(s);
+      if (real >= .78 && !s.done) { s.done = true; if (swap) swap(); }
+      if (real < 0) x.clearRect(0, 0, 960, 540); else draw(x, q, tmp, real, col);
+      requestAnimationFrame(step);
+    }
+    if (swap) setTimeout(function () { if (now === s && !s.done && NOW() - s.t0 >= 780) { s.done = true; swap(); } }, Math.max(0, 790 - t * 1000));     // 画面が裏にあって描画が止まっていても、入れかえる
+    setTimeout(function () { if (now === s && NOW() - s.t0 > 3300) end(s); }, Math.max(0, 3400 - t * 1000));
+    step();
+  }
+  function end(s) { s.cv.remove(); if (now === s) now = null; }
+  return { play: play, warm: warm };
+  })();
+  function yukiOn() { return root.getAttribute("data-design") === "winter" && kind === "stage"; }
+  var YUKI_SNOW = [[30, 40, 100], [124, 154, 232], [236, 246, 255]];
+  var YUKI_COSTUMES = [                                                    // 夜の番人杯：夜の番人の衣装ごとの、BAN/PICK→ゲーム画面の色
+    [["日を蝕む者"], [[6, 0, 3], [170, 6, 30], [232, 34, 46], 0, .1, [[10, 1, 5], [176, 8, 34], null, [3, 0, 2], .96]]],
+    [["賢者の石"], [[70, 0, 16], [150, 6, 30], [255, 206, 80], 0, .3, [[150, 0, 26], [255, 202, 52], null, [82, 0, 16], .85, 1]]],
+    [["無声の空隙"], [[8, 4, 10], [128, 14, 58], [214, 218, 232], 0, .45, [[10, 6, 12], [132, 14, 58], [196, 202, 218], [8, 4, 10], .62]]],
+    [["四不像"], [[88, 30, 26], [236, 114, 30], [255, 244, 232]]],
+    [["c3knight", "姿を隠す者"], [[4, 4, 10], [62, 64, 84], [240, 244, 255], .85]],
+    [["静寂の時"], [[20, 66, 134], [70, 184, 236], [226, 252, 255]]]];
+  function yukiColor(lv) {
+    var it = arr((lv.hunter_pick || {}).items)[0], n = String((it && it.smoke) || "").normalize("NFKC").toLowerCase().replace(/[\s\-‐_]/g, "");
+    var hit = n && YUKI_COSTUMES.filter(function (c) { return c[0].some(function (k) { return n.indexOf(k) >= 0; }); })[0];
+    return hit ? hit[1] : YUKI_SNOW;
+  }
   function tickReplay() {
     var r = replay;
     if (!r) return;
     var n = r.lv.n_steps || 1, total = replayTotal(r.lv);
     var elapsed = Math.max(0, NOW() - r.start);
     tickPreYT(r.lv, elapsed);
+    if (yukiOn()) {
+      YUKI.warm();
+      if (elapsed >= total - 1000 && elapsed < total + EXIT_MS + 2500) YUKI.play("bp:" + r.key, r.start + total + EXIT_MS - 780, yukiColor(r.lv), tickReplay);     // 覆いきったところで、ゲーム画面へ
+    }
     if (elapsed >= total + EXIT_MS) {                          // 終わった：画面を透明にする（OBSなら、後ろのゲーム画面が見える）
       if (r.phase !== "clear") { r.phase = "clear"; setPhase("clear"); setMedia([]); screenEl.replaceChildren(); clearPreYT(); if (lastData) updateMusic(lastData, lastFm); }
       return;
@@ -5141,7 +5318,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (elapsed >= total) {                                    // 終わりのアニメーション（最後の手順の画面が、流れて消える）
       if (r.phase !== "exit") {
         if (r.phase !== "show" || r.step !== n - 1) renderPlayStep(r.lv, n - 1);
-        r.phase = "exit"; setPhase("leaving");
+        r.phase = "exit"; setPhase(yukiOn() ? null : "leaving");               // ウィンター：画面はそのまま、雪煙が覆う
       }
       return;
     }
@@ -6339,6 +6516,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
   }
   var OPEN_NEXT = { title: "大会名", organizer: "主催者", team: "参加チーム", bracket: "トーナメント表", tagline: "決め台詞", greet: "開会のごあいさつ", rules: "ルール紹介", swap: "キャスター交代", end: "最初の試合へ" };
+  function stillText(node) {                                                        // 文字の登場の演出を、終わった形にする（くり返しの演出は、そのまま）
+    var c = node.querySelector(".op-c");
+    if (c && c.getAnimations) c.getAnimations({ subtree: true }).forEach(function (a) { try { a.finish(); } catch (e) { /* くり返し */ } });
+  }
   function renderOpen(data) {
     var op = data.open;
     function tick() {
@@ -6352,15 +6533,19 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         var rv0 = !!screenEl.querySelector(".rv");
         var drawn0 = showScene("open:" + key, sc0, function (n) { if (rv0) softIn(n); });
         fit(); if (drawn0) heroCards();
+        if (drawn0 && ph.kind === "organizer" && yukiOn()) stillText(sc0);                 // 主催者名：登場の演出はなし（雪煙の下で、大会名と入れかわる）
       }
       if (ph.kind === "end") { clearNext(); return; }
       var nx = openPhase(op, ph.start + ph.dur + 0.05);
       setNext(OPEN_NEXT[nx.kind] || "次へ", (ph.start + ph.dur) * 1000);              // 次の場面まで（例：「トーナメント表　00:12」）
+      var yk = yukiOn() && ph.kind === "title" && nx.kind === "organizer";
+      if (yukiOn()) YUKI.warm();
+      if (yk && ph.start + ph.dur - nowS <= 1.6) YUKI.play("op:" + op.t0, (ph.start + ph.dur) * 1000 - 760, YUKI_SNOW, tick);
       var sc = screenEl.firstChild;
       if (!sc || !sc.classList || !sc.classList.contains("op")) return;
       if (ph.kind === "greet") { var gc = sc.querySelector(".iv-count"); if (gc) gc.textContent = fmtCount(ph.start + ph.dur - nowS); }
       if (ph.kind === "bracket") bracketTick(op, ph, nowS);
-      else if (ph.kind !== "team" && ph.kind !== "swap" && ph.start + ph.dur - nowS <= 0.8 && !sc.classList.contains("leave")) sc.classList.add("leave");
+      else if (!yk && ph.kind !== "team" && ph.kind !== "swap" && ph.start + ph.dur - nowS <= 0.8 && !sc.classList.contains("leave")) sc.classList.add("leave");
     }
     tick();
     openTimer = setInterval(tick, 150);
@@ -6654,7 +6839,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       if (replay && replay.key === data.live.key) {            // 同じ試合開始：時間は、そのまま数え続ける（画面の形が変わったときなどは、描き直す）
         replay.lv = data.live;
         replay.step = -2; replay.phase = replay.phase === "clear" || replay.phase === "exit" ? replay.phase : "";
-        if (replay.phase === "exit") { renderPlayStep(replay.lv, (replay.lv.n_steps || 1) - 1); setPhase("leaving"); }
+        if (replay.phase === "exit") { renderPlayStep(replay.lv, (replay.lv.n_steps || 1) - 1); setPhase(yukiOn() ? null : "leaving"); }
         if (replay.phase === "clear") setPhase("clear");
         tickReplay();
       } else {
