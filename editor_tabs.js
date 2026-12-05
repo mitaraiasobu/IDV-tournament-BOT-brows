@@ -939,6 +939,51 @@
     root.appendChild(bc);
   }
 
+  // ───── 📺 生配信（いま映っている場面と、場面の移動。Discordの配信ボタン「🎬 場面へ移動」と同じ） ─────
+  var SCENE_TIMER = null, SCENE_AT = 0;
+  TABS.push({
+    id: "sc", label: "📺 生配信",
+    intro: "動くのは配信画面とキャスターの画面だけです。選手の入力や試合の結果はそのままです。移動した場面から自然に再生して、そのまま先へ進みます。配信中は一覧が自動で更新されます。",
+    render: function (root, K) {
+      var el = K.el, D = ((K.data() || {}).liveops || {}).scenes || {}, groups = D.groups || [];
+      if (!SCENE_TIMER) SCENE_TIMER = setInterval(function () {
+        var d = ((K.data() || {}).liveops || {}).scenes || {};
+        if (!K.visible("sc")) return;
+        if (!(d.live || d.manual) && Date.now() - SCENE_AT < 30000) return;           // 配信中でないときは、ゆっくり
+        SCENE_AT = Date.now(); K.refreshLive("scenes");
+      }, 4000);
+      var now = box(el, "いま配信に映っている場面", "");
+      var nm = el("div", "", D.current_label || "まだありません"); nm.style.cssText = "font-size:18px;font-weight:800;margin:4px 0"; now.appendChild(nm);
+      if (D.manual) now.appendChild(el("div", "note", "手動で移動中です。再生が終わるか、試合の結果などが新しく入ると、自動の進行に戻ります。"));
+      var row = el("div", "row");
+      row.appendChild(btnx(el, "", "⏮ 前の場面", function () { K.send([{ op: "scene_step", step: -1 }], "移動しています…"); }));
+      row.appendChild(btnx(el, "", "⏭ 次の場面", function () { K.send([{ op: "scene_step", step: 1 }], "移動しています…"); }));
+      row.appendChild(btnx(el, "", "🔄 読み込み直す", function () { K.send([{ op: "scene_reload" }], "頼んでいます…"); }));
+      var auto = btnx(el, "primary", "▶ 自動の進行に戻す", function () { K.send([{ op: "scene_auto" }], "戻しています…"); }); auto.disabled = !D.manual; row.appendChild(auto);
+      now.appendChild(row); root.appendChild(now);
+      if (!groups.length) root.appendChild(el("div", "note", "移動できる場面は、まだありません。"));
+      groups.forEach(function (g) {
+        var det = document.createElement("details"); det.className = "card"; det.style.marginTop = "10px";
+        var kept = K.state("sc_" + g.key, { open: null });
+        det.open = kept.open == null ? !g.folded : kept.open;
+        var sum = document.createElement("summary"); sum.style.cssText = "cursor:pointer;font-weight:800"; sum.textContent = g.title + (g.folded ? "　終了" : ""); det.appendChild(sum);
+        sum.addEventListener("click", function () { kept.open = !det.open; });
+        (g.items || []).forEach(function (i) {
+          var r = el("div", ""); r.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid var(--line)" + (i.cur ? ";background:rgba(59,111,216,.14);font-weight:800" : "") + (i.sub ? ";padding-left:22px" : "");
+          var t = el("span", "", i.label); t.style.flex = "1"; r.appendChild(t);
+          if (i.cur) r.appendChild(el("span", "note", "表示中"));
+          else if (!i.ok) r.appendChild(el("span", "note", i.why || ""));
+          if (!i.cur) {
+            var b = btnx(el, "", "ここへ移動", function () { if (confirm("配信を「" + g.title + "｜" + i.label + "」へ移動します。よろしいですか？")) K.send([{ op: "scene_jump", key: i.key }], "移動しています…"); });
+            b.disabled = !i.ok; r.appendChild(b);
+          }
+          det.appendChild(r);
+        });
+        root.appendChild(det);
+      });
+    }
+  });
+
   TABS.push({
     id: "lo", label: "📊 当日・結果",
     intro: "大会の当日や、終わったあとに押すもの（試合結果・失格・集計・MVP・インタビュー・配信）です。Discordの同じボタンと、同じ処理です（Discordでのお知らせは、BOTが送ります）。取り消せないものは、押す前に確認します。",

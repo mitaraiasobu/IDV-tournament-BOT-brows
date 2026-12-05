@@ -7231,8 +7231,21 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     document.getElementById("msg").textContent = "";
     if (window.MusicPlayer && musicInit) MusicPlayer.set(null);
   }
+  var jumpSeen = null;                                       // 場面の移動（BOTの jump の数字が変わった）：覚えている「見せ終わった」を忘れて、最初から出し直す
+  function applyJump(data) {
+    var j = data.jump || 0;
+    if (jumpSeen === null) { jumpSeen = j; return false; }
+    if (j === jumpSeen) return false;
+    jumpSeen = j;
+    stopReplay();
+    clearTimeout(victoryTimer); clearTimeout(finalTimer); clearTimeout(championTimer); clearTimeout(resultRuleTimer);
+    victorySeen = { key: null, at: 0 }; finalSeen = { key: null, at: 0 }; championSeen = { key: null, at: 0 }; mvpSeen = { key: null, at: 0 };
+    resultRuleSeen = 0; prizeIdx = 0; mvpPrizeIdx = 0; lastSig = null;
+    return true;
+  }
   function render(data, force) {
     if (!data) data = { state: "idle" };
+    if (applyJump(data)) force = true;
     keepAvatars(data);
     applyPause(data.pause);                                                          // 一時停止（BOTが、配信管理者の「一時停止」で、止めた時刻を送る）
     pauseOverlay(data);                                                              // 「運営に問題が発生しました…」・再開の10秒カウントダウン
