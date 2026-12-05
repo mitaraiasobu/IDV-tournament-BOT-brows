@@ -2789,12 +2789,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .bpwrap .card .cap { color: #f4f0ea; text-shadow: 0 1px 4px #000; }
   html[data-wimg][data-design="winter"].stage .hunt .card .art { --pk-hd: 55.65; }
   /* PICKの登場：降りてきたランタンの窓に光がふくらみ、影の輪郭が浮かんで、キャラがはっきり見える（時間は、PICKが出てからの経過 --el から数える） */
+  /* pkShow の filter は、どの区切りも同じ関数を同じ順で並べる（1つでも欠けると、なめらかに変わらず、途中で突然切りかわる） */
   html[data-wimg][data-design="winter"].stage .card.reveal { --pk-rim: color-mix(in srgb, var(--tc) 55%, #fff); }
   html[data-wimg][data-design="winter"].stage .card.reveal canvas.lant { animation: pkRim 2.1s ease-in-out calc(.95s - var(--el, 0s)) both; }
   @keyframes pkRim { from { filter: drop-shadow(0 0 0 rgba(102,158,248,0)) drop-shadow(0 0 0 rgba(177,205,251,0)); } }
   html[data-wimg][data-design="winter"].stage .card.reveal .art > * { animation: pkShow 4.2s linear calc(0s - var(--el, 0s)) both; }
-  @keyframes pkShow { 0%, 38% { opacity: 0; filter: brightness(0) blur(7px) drop-shadow(0 0 9px var(--pk-rim)); }
-        57% { opacity: .94; filter: brightness(0) blur(5px) drop-shadow(0 0 12px var(--pk-rim)); }
+  @keyframes pkShow { 0%, 38% { opacity: 0; filter: brightness(0) saturate(.5) blur(7px) drop-shadow(0 0 9px var(--pk-rim)); }
+        57% { opacity: .94; filter: brightness(0) saturate(.5) blur(5px) drop-shadow(0 0 12px var(--pk-rim)); }
         70% { opacity: 1; filter: brightness(.38) saturate(.5) blur(3px) drop-shadow(0 0 11px var(--pk-rim)); }
         100% { opacity: 1; filter: brightness(1) saturate(1) blur(0) drop-shadow(0 0 0 transparent); } }
   html[data-wimg][data-design="winter"].stage .card.reveal .cap { animation: pkName .6s ease calc(3.15s - var(--el, 0s)) both; }
@@ -5095,6 +5096,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       q.fillStyle = g; q.fillRect(0, 0, W, H);
       o.globalAlpha = wfEase(.1, .9, a); o.drawImage(wf.tmp2, 0, 0); o.globalAlpha = 1;
     }
+    var rest = wfEase(2.2, 3.2, a);                                                   // 光が届かない上のほうの氷も、少しずつ灯った色へ（描き終わりで、突然変わらない）
+    if (rest > 0) { o.globalAlpha = rest; o.drawImage(pickLantern(c), 0, 0); o.globalAlpha = 1; }
     var al = wfEase(0, .7, a) * (1 - wfEase(1.5, 2.9, a));
     if (al > 0) {                                                                     // 火の形は描かない：光だけ
       var r = 60 + 270 * wfEase(0, 1.4, a), gl = o.createRadialGradient(316, LWIN.y1, 0, 316, LWIN.y1, r);
