@@ -2034,6 +2034,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .tm-ghost .fin-logo { width: 100% !important; height: 100% !important; font-size: 420px !important; border-width: 22px !important; box-shadow: none !important; animation: none !important; margin: 0 !important; }
   .tm-world .tm-ghost { left: -125px; top: 40px; width: 1000px; height: 1000px; }
   .tm-world .tm-ghost .fin-logo { font-size: 336px !important; border-width: 18px !important; }
+  .tm-world .tm-ghost.ghost75 .fin-logo { scale: .75; }                                   /* 臨時：IXのロゴは横に広く、はみ出すので、チーム紹介の大きい半透明だけ75% */
   @keyframes tmGhost { from { scale: 1; } to { scale: 1.1; } }
   .tm-mq { position: absolute; left: 0; z-index: 0; white-space: nowrap; font-family: var(--disp); font-size: 230px; line-height: 1.1; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--ic, var(--accent)) 55%, #fff); opacity: .15; pointer-events: none; text-shadow: none; }
   .tm-mq.t { top: -66px; animation: tmMqL 44s linear both; }
@@ -6400,7 +6401,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   // ── 場面の切り替わりの演出：光の帯が横切る／輪と光と粒が弾ける（形と色は、CSSで、デザインごとに変える） ──
   function fxWipe() { var w = el("div", "fx-wipe"); for (var i = 0; i < 3; i++) w.appendChild(el("i")); return w; }
   // ── チーム紹介の構図：左に、半透明の大きなロゴ／右に、ふつうの大きさのロゴとチーム名。カメラは、画面全体（.tm-world）を動かす ──
-  function ghostLogo(c, cls) { var g = el("div", "tm-ghost" + (cls ? " " + cls : "")); g.appendChild(finLogo(c || {})); return g; }
+  function ghostLogo(c, cls) { var g = el("div", "tm-ghost" + (cls ? " " + cls : "") + (c && c.abbr === "IX" ? " ghost75" : "")); g.appendChild(finLogo(c || {})); return g; }
   function marquee(text, cls) { var s = String(text || ""), one = s + "\u3000\u3000", n = Math.max(2, Math.ceil(40 / (s.length + 2))), all = ""; while (n--) all += one; return el("div", "tm-mq " + cls, all + all); }
   function teamBig(name) {
     var u = 0;
