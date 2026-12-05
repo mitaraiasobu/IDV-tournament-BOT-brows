@@ -2722,6 +2722,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .center .vs, html[data-wimg][data-design="winter"].stage .center .sc { display: grid; grid-template-columns: 1fr 1fr; position: relative; text-align: center; }
   html[data-wimg][data-design="winter"].stage .center .vs .tm, html[data-wimg][data-design="winter"].stage .center .sc div { min-width: 0; text-align: center; }
   html[data-wimg][data-design="winter"].stage .center .vs .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0; }
+  /* 点数の枠：ロゴを登録しているチームは、略称の文字の代わりにロゴ。ロゴが入るぶん、枠を上に広げる（MAPがあるときは、もう少し） */
+  html[data-wimg][data-design="winter"].stage .center.haslg { top: 868px; padding-top: 10px; }
+  html[data-wimg][data-design="winter"].stage .center.haslg:has(.map) { top: 836px; }
+  html[data-wimg][data-design="winter"].stage .center.haslg .vs { height: 80px; align-items: center; margin-bottom: 2px; }
+  html[data-wimg][data-design="winter"].stage .center.haslg .vs .tm.lg { display: flex; align-items: center; justify-content: center; overflow: visible; }
+  html[data-wimg][data-design="winter"].stage .center.haslg .sc div { font-size: 90px; }
+  .bplg { width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(150,200,255,.35)); }
   html[data-wimg][data-design="winter"].stage .sq.bs, html[data-wimg][data-design="winter"].stage .sq.bh { width: 64px; height: 64px; }
   html[data-wimg][data-design="winter"].stage .sq.bs.i0 { left: 510px !important; top: 966px !important; }
   html[data-wimg][data-design="winter"].stage .sq.bs.i1 { left: 580px !important; top: 966px !important; }
@@ -3608,9 +3615,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     c.appendChild(el("div", "ttl", lv.title || ""));
     var st = stSlot(lv, k); if (st) c.appendChild(st);                                   // 「STANDBY」の場所：マップが決まっていれば、MAP（ゴシック以外）
     var vs = el("div", "vs");
-    vs.appendChild(el("div", "tm", teamName(lv.survivor)));
+    vs.appendChild(vsTeam(lv.survivor));
     vs.appendChild(el("div", "mid", "VS"));
-    vs.appendChild(el("div", "tm", teamName(lv.hunter)));
+    vs.appendChild(vsTeam(lv.hunter));
+    if (vs.querySelector(".bplg")) c.className = "center haslg";
     c.appendChild(vs);
     var role = el("div", "role");
     role.appendChild(el("span", null, "SURVIVOR")); role.appendChild(el("span", null, "HUNTER"));
@@ -3637,6 +3645,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   // マップのBAN/PICK（決まったものから出す）：「MAP BAN：A・B」「MAP：C」。どちらもまだなら、出さない
   function isGothic() { return root.getAttribute("data-design") === "gothic"; }
   function isLantern() { return isGothic() || (winterStage() && root.hasAttribute("data-wimg")); }          // BAN/PICKが、ランタンの配置か
+  function vsTeam(t) {                                                                  // 点数の枠のチーム：ウィンターのランタンの配置で、ロゴを登録しているチームは、略称の文字の代わりにロゴ
+    var src = winterStage() && root.hasAttribute("data-wimg") ? logoSrc(t) : null;
+    if (!src) return el("div", "tm", teamName(t));
+    var d = el("div", "tm lg"), im = new Image();
+    im.className = "bplg"; im.alt = teamName(t); im.src = src; d.appendChild(im);
+    return d;
+  }
   function mapInfo(lv, k) {
     var bans = arr(lv.map_bans).filter(function (m) { return m && m.s <= k; });
     var pick = lv.map && lv.map.s <= k ? lv.map : null;
