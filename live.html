@@ -5477,7 +5477,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   // MVPインタビュー（MVP INTERVIEW）：選ばれた選手の名前（と、そのチーム）。
   function renderMvp(data, mode, wrap) {
     var mv = (data.finale || {}).mvp || {};
-    wrap.appendChild(el("div", "fin-title", mode === "mvp_interview" ? "MVP INTERVIEW" : "MVP"));
+    wrap.appendChild(el("div", "fin-title", mode === "mvp_interview" ? "INTERVIEW" : "MVP"));
     if (mode === "mvp_interview") {
       var list = el("div", "fin-players");
       arr((mv.interview || {}).players).forEach(function (n) { list.appendChild(el("div", "p", n)); });
@@ -5530,7 +5530,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       gap.appendChild(el("div", "iv-glow"));
       var gtag = el("div", "iv-tag");
       gtag.appendChild(el("span", "dot"));
-      gtag.appendChild(el("span", "tx", mode === "mvp_interview" ? "MVP Interview" : "Interview"));
+      gtag.appendChild(el("span", "tx", "Interview"));
       gtag.appendChild(ivKind(data, mode, src.label));
       gap.appendChild(gtag);
       var gmid = el("div", "iv-mid");
@@ -5548,7 +5548,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     wrap.appendChild(el("div", "iv-glow"));
     var tag = el("div", "iv-tag");
     tag.appendChild(el("span", "dot"));
-    tag.appendChild(el("span", "tx", mode === "mvp_interview" ? "MVP Interview" : "Interview"));
+    tag.appendChild(el("span", "tx", "Interview"));
     tag.appendChild(ivKind(data, mode, src.label));
     wrap.appendChild(tag);
     var mid = el("div", "iv-mid");
@@ -5600,7 +5600,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     wrap.appendChild(el("div", "iv-glow"));
     var tag = el("div", "iv-tag");
     tag.appendChild(el("span", "dot"));
-    tag.appendChild(el("span", "tx", mvp ? "MVP Interview" : "Interview"));
+    tag.appendChild(el("span", "tx", "Interview"));
     tag.appendChild(ivKind(data, mvp ? "mvp_interview" : "interview", en.label));
     wrap.appendChild(tag);
     var mid = el("div", "iv-mid");
@@ -5823,10 +5823,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       else if (data.state === "close") scene = "close";                             // 配信終了の音楽：閉会のごあいさつから「大会終了」の画面まで、同じ音楽（優勝・インタビューの音楽からは、閉会のごあいさつの始まりで切り替わる）
       else if (fm) {
         var adv = !!(data.finale && data.finale.advance);                             // 優勝ではない（決勝戦へ進出）：勝利のアニメーションから、開会と同じBGM（ラウンド終了時のBGMを設定していれば、そちら）
-        if (fm === "interview" || fm === "mvp_interview" || fm === "enter") scene = "interview";
+        var arranging = fm === "wait_iv" || (fm === "wait_mvp" && !((((data.finale || {}).mvp || {}).interview || {}).after));       // 「インタビューを調整しています」の画面
+        if (fm === "interview" || fm === "mvp_interview" || fm === "enter" || arranging) scene = "interview";                          // 調整中も、インタビューと同じ音楽
         else if (fm === "mvp" || fm === "mvp_prize" || fm === "wait_mvp") scene = adv ? "round_end" : "open";   // MVP発表：優勝BGMは流さない
-        else if (adv && (fm === "victory" || fm === "champion" || fm === "wait_iv" || fm === "wait_next")) scene = "round_end";
-        else if (fm === "prize" || fm === "wait_iv" || fm === "wait_next") scene = "interview";                                // 優勝の賞品の贈呈：基本の時間が過ぎているので、インタビューのBGM
+        else if (adv && (fm === "victory" || fm === "champion" || fm === "wait_next")) scene = "round_end";
+        else if (fm === "prize" || fm === "wait_next") scene = "interview";                                // 優勝の賞品の贈呈：基本の時間が過ぎているので、インタビューのBGM
         else if (fm === "champion") {                                                // 優勝発表：基本の表示時間は、優勝BGM。過ぎたら、インタビューのBGMに変える
           var left0 = CHAMP_SHOW_MS - (NOW() - championSeen.at);
           if (left0 > 0) { scene = "champion"; musicTimer = setTimeout(function () { if (lastData) updateMusic(lastData, lastFm); }, left0 + 80); }
@@ -5835,6 +5836,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       }
       else if (data.state === "hold") { scene = "wait"; waitedInHold = true; }       // 結果の確認待ち：背景は透明のまま、試合の間の音楽
       else if (data.state === "play") scene = replayOver(data.live) ? null : bpScene(m);              // BAN/PICKの表示の間は、BAN/PICKの音楽。表示が終わって背景が透明になったら、止める
+      else if (data.part_interview && (data.part_interview.entering || data.part_interview.current)) scene = "interview";             // 部の最後のインタビュー
       else if (data.state === "result") {                                           // 試合終了から30秒は、BAN/PICKの音楽のまま → そのあと、試合の間の音楽にフェードで切り替える
         var ended = m.ended ? Date.parse(m.ended) : NaN;
         if (isNaN(ended)) { if (resultSeenAt === 0) resultSeenAt = NOW(); ended = resultSeenAt; }
@@ -6047,7 +6049,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return w;
   }
   // 「キャスター交代」の画面は、半分ずつ：前の半分＝「キャスターを交代します」と、交代までのカウントダウン／後の半分＝（このとき退室・入室）「キャスターが交代しました」と、キャスター紹介までの別のカウントダウン
-  function swapClock(w, start, dur) {
+  function swapClock(w, start, dur, nextName) {
     var c = w.querySelector(".op-c"), title = w.querySelector(".op-title"), thanks = w.querySelector(".sw-thanks"), half = dur / 2, done = null, seen = false;
     if (!c || !(dur > 0)) return w;
     var cd = el("div", "sw-cd"), k = el("span", "k"), n = el("span", "n");
@@ -6059,6 +6061,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         title.textContent = after ? "キャスターが交代しました" : "キャスターを交代します";
         thanks.textContent = after ? "よろしくお願いします！" : "ご担当ありがとうございました！";
         k.textContent = after ? "キャスター紹介まで" : "交代まで";
+        if (after && nextName) k.textContent = nextName;                              // 閉会の前の交代：次は、ごあいさつ
       }
       n.textContent = "あと " + Math.max(0, Math.ceil((after ? dur : half) - e)) + "秒";
     }
@@ -6551,7 +6554,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     openTimer = setInterval(tick, 150);
   }
   function renderClose(data) {
-    var cl = data.close, started = false, greeting = false, brk = cl.kind === "break";        // brk＝配信の中断（大会は、まだ終わらない：優勝・賞品・「ありがとうございました」は、出さない）
+    var cl = data.close, started = false, greeting = false, swapping = false, brk = cl.kind === "break";        // brk＝配信の中断（大会は、まだ終わらない：優勝・賞品・「ありがとうございました」は、出さない）
     function nextText(nx) {                                                            // 次の配信の日時：「11月20日 20:00から」
       if (!nx || !nx.at) return "";
       var d = new Date(nx.at * 1000);
@@ -6561,6 +6564,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     function tick() {
       var nowS = NOW() / 1000, left = cl.t0 + cl.sec - nowS;
       if (left <= 0) { root.className = "stage black"; screenEl.replaceChildren(); return; }
+      if (cl.swap && nowS < cl.swap.start + cl.swap.sec) {                               // ごあいさつの担当への「キャスター交代」
+        if (!swapping) {
+          swapping = true;
+          root.className = "stage"; kind = "stage";
+          showScene("close:swap", swapClock(swapSync(rswapScene(cl.swap), nowS - cl.swap.start), cl.swap.start, cl.swap.sec, brk ? "ごあいさつまで" : "閉会のごあいさつまで"));
+          fit();
+        }
+        setNext(brk ? "本日のごあいさつ" : "閉会のごあいさつ", cl.greet_t0 * 1000);
+        return;
+      }
       if (nowS < cl.t0) {                                                                // 閉会（中断）のごあいさつ：担当のキャスターのアイコンを、画面の中央に
         if (!greeting) {
           greeting = true;
@@ -6693,6 +6706,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       segs.forEach(function (g) { add(g[0], at, g[1]); at += g[1]; });
     } else if (st === "close" && data.close) {
       var cl = data.close;
+      if (cl.swap) add("キャスター交代", cl.swap.start, cl.swap.sec);
       add(cl.kind === "break" ? "本日のごあいさつ" : "閉会のごあいさつ", cl.greet_t0, cl.t0 - cl.greet_t0);
       add(cl.kind === "break" ? "本日の全試合が終了" : "大会終了", cl.t0, cl.sec);
     } else if (st === "intro" && data.intro) {
