@@ -1997,6 +1997,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 30%, rgba(2,4,9,.86)), rgba(3,5,10,.8) 62%); box-shadow: -34px 0 0 -16px color-mix(in srgb, var(--ic) 55%, transparent), -80px 0 0 -52px color-mix(in srgb, var(--ic) 40%, transparent); }
   .tm-ghost { position: absolute; left: -250px; top: -85px; width: 1250px; height: 1250px; opacity: .2; pointer-events: none; animation: tmGhost 22s linear both; }
   .tm-ghost .fin-logo { width: 100% !important; height: 100% !important; font-size: 420px !important; border-width: 22px !important; box-shadow: none !important; animation: none !important; margin: 0 !important; }
+  .tm-world .tm-ghost { left: -125px; top: 40px; width: 1000px; height: 1000px; }
+  .tm-world .tm-ghost .fin-logo { font-size: 336px !important; border-width: 18px !important; }
   @keyframes tmGhost { from { scale: 1; } to { scale: 1.1; } }
   .tm-mq { position: absolute; left: 0; z-index: 0; white-space: nowrap; font-family: var(--disp); font-size: 230px; line-height: 1.1; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--ic, var(--accent)) 55%, #fff); opacity: .15; pointer-events: none; text-shadow: none; }
   .tm-mq.t { top: -66px; animation: tmMqL 44s linear both; }
@@ -2095,10 +2097,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 開会の参加チーム：中央に大きなロゴ、下にチーム名。手前から流れてきて、奥へ消える */
   .op-tun { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ic) 42%, transparent), transparent 55%); opacity: 0; animation: opTun 2s ease-out both; }
   @keyframes opTun { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.6); } }
-  .op-team .fin-logo { width: 420px; height: 420px; font-size: 150px; border-width: 12px; box-shadow: 0 0 90px color-mix(in srgb, var(--ic) 55%, transparent); }
+  .op-team .fin-logo { width: 336px; height: 336px; font-size: 120px; border-width: 10px; box-shadow: 0 0 90px color-mix(in srgb, var(--ic) 55%, transparent); }
   .op-team .op-nm { font-size: 110px; }
   .op-team .op-c { animation: opZoom 2s linear both; }
-  html[data-design="winter"] .op-team .fin-logo.auto { width: auto; height: auto; font-size: 280px !important; line-height: 1.05; padding: 0 30px; background: none !important; border: 0 !important; box-shadow: none !important; }
+  html[data-design="winter"] .op-team .fin-logo.auto { width: auto; height: auto; font-size: 224px !important; line-height: 1.05; padding: 0 30px; background: none !important; border: 0 !important; box-shadow: none !important; }
   html[data-design="winter"] .op-team .op-c { gap: 0; }
   /* 勝利・優勝：左に半透明の大きなロゴ */
   .tm-ghost.vc-g, .tm-ghost.gl-g { opacity: .13; z-index: 0; }
@@ -4079,6 +4081,29 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   // ── チームのロゴの画像：ロゴを使う大会は、配信のデータの logos（置き場所の12文字と版）から、画像をまとめて読む（版が変わったときだけ）。
   //    ロゴを使わない大会・画像を登録していないチームは、略称から作った、自動のロゴ（これまでどおり）。
   var logoMap = {}, logosVer = null, logosLoading = false;
+  // ロゴの大きさをそろえる：画像のまわりの透明な余白を切り落として、見える部分の大きさ（縦×横の平均）を、どのチームも同じにする。横長・縦長は、枠からはみ出さない大きさまで
+  var LOGO_FIT = 0.86;
+  function fitLogo(src) {
+    return new Promise(function (done) {
+      var im = new Image();
+      im.onerror = function () { done(src); };
+      im.onload = function () {
+        try {
+          var W = im.naturalWidth, H = im.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H;
+          var g = c.getContext("2d"); g.drawImage(im, 0, 0);
+          var a = g.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1, x, y;
+          for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (x1 < 0) { done(src); return; }
+          var w = x1 - x0 + 1, h = y1 - y0 + 1, S = 512, k = Math.min(S * LOGO_FIT / Math.sqrt(w * h), S / Math.max(w, h));
+          var o = document.createElement("canvas"); o.width = S; o.height = S;
+          var q = o.getContext("2d"); q.imageSmoothingQuality = "high";
+          q.drawImage(c, x0, y0, w, h, (S - w * k) / 2, (S - h * k) / 2, w * k, h * k);
+          done(o.toDataURL("image/png"));
+        } catch (e) { done(src); }
+      };
+      im.src = src;
+    });
+  }
   function ensureLogos(lg) {
     if (!lg || !lg.key || !window.TOURNAMENT_DATA_BASE) { if (logosVer !== null) { logoMap = {}; logosVer = null; } return; }
     if (lg.ver === logosVer || logosLoading) return;
@@ -4086,10 +4111,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     fetch(window.TOURNAMENT_DATA_BASE + lg.key + ".json?t=" + NOW(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        logoMap = (d && d.logos) || {};
-        logosVer = lg.ver;
-        logosLoading = false;
-        if (lastData) render(lastData, true);                                     // 画像がそろったので、描き直す
+        var raw = (d && d.logos) || {};
+        var ids = Object.keys(raw);
+        return Promise.all(ids.map(function (k) { return fitLogo(raw[k]); })).then(function (list) {
+          var map = {};
+          ids.forEach(function (k, i) { map[k] = list[i]; });
+          logoMap = map;
+          logosVer = lg.ver;
+          logosLoading = false;
+          if (lastData) render(lastData, true);                                   // 画像がそろったので、描き直す
+        });
       })
       .catch(function () { logosLoading = false; });
   }
