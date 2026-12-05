@@ -3071,7 +3071,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     });
     return CHIME;
   }
-  function playChime() {
+  var OTO_DELAY = Math.max(0, Number(params.get("otodelay")) || 0);        // &otodelay=120：映像はOBSで遅らせて、音は、このページの中で、同じ秒数だけ後から鳴らす
+  function playChime() { if (OTO_DELAY && window.MusicPlayer && MusicPlayer.later) MusicPlayer.later(chimeNow); else chimeNow(); }
+  function chimeNow() {
     var ctx = sfxCtx(), made = makeChime(); if (!ctx || !made) return;
     made.then(function (buf) { var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); }).catch(function () { /* 鳴らせないときは、そのまま */ });
   }
@@ -3098,10 +3100,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       var f = document.createElement("iframe"); f.title = "大会紹介"; f.setAttribute("allow", "autoplay");
       f.src = "intro.html?t=" + encodeURIComponent(show.key) + "#auto&loop&quiet"; node.appendChild(f);
     } else if (show.kind === "youtube" && show.id) {
-      p.ctl = ytController(show.id, show.start); if (show.sound) p.ctl.sound(); node.appendChild(p.ctl.wrap); p.ctl.reveal();
+      p.ctl = ytController(show.id, show.start); if (show.sound && !OTO_DELAY) p.ctl.sound(); node.appendChild(p.ctl.wrap); p.ctl.reveal();
     } else if (show.kind === "video" && show.url) {
       var v = document.createElement("video"), from = show.start || 0;
-      v.autoplay = true; v.playsInline = true; v.muted = !show.sound; v.src = show.url;
+      v.autoplay = true; v.playsInline = true; v.muted = !show.sound || OTO_DELAY > 0; v.src = show.url;      // 音を遅らせるときは、映像は消音。音は、音楽の部品で後から鳴らす
       var go = function () { var q = v.play(); if (q && q.catch) q.catch(function () { v.muted = true; v.play().catch(function () { /* 再生できないときは、そのまま */ }); }); };
       v.addEventListener("loadedmetadata", function () { if (from) v.currentTime = from; go(); });
       v.addEventListener("ended", function () { v.currentTime = from; go(); });              // 終わったら、開始位置から、くり返す
@@ -6171,6 +6173,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   function updateMusic(data, fm) {
     if (!window.MusicPlayer || !musicOn) return;
+    if (OTO_DELAY && MusicPlayer.delay) MusicPlayer.delay(data.lag_off ? 0 : OTO_DELAY);     // 配信をする人がOBSの遅延をオフにしたあとは、音も遅らせない
+    if (OTO_DELAY && data.state === "black" && preSounding(data)) { lastScene = "pre"; clearTimeout(holdTimer); MusicPlayer.set({ kind: data.pre.kind === "youtube" ? "youtube" : "audio", id: data.pre.id, url: data.pre.url, start: data.pre.start }); playTwice(null); return; }
     var m = data.music;
     if (!m) { MusicPlayer.set(null); return; }
     if (MusicPlayer.preload && window.PAGE_KIND !== "rules") {                       // 配信用の画面：音声ファイルは、先に読み込んでおく（BAN/PICKの曲から）
