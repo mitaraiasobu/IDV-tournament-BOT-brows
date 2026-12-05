@@ -2017,6 +2017,15 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"] .tm-nm { font-family: "WinterTitle", var(--wf); font-weight: 400; color: var(--ice); letter-spacing: .06em; }
   html[data-design="fantasy"] .tm-nm, html[data-design="gothic"] .tm-nm { font-family: var(--fa); font-weight: 400; color: var(--gold); }
   html[data-design="fantasy"] .tm-cut, html[data-design="gothic"] .tm-cut { border-left-color: var(--gold); }
+  /* ウィンターのチーム紹介：右の面は少し透かす。上下の流れる文字と、帯の英語（左上の題と同じ意味）は出さない。選手は、アイコンなしの名前を縦に並べ、細い線で区切る */
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-mq, html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-label, html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-m .pic { display: none; }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-cut { background: linear-gradient(90deg, color-mix(in srgb, color-mix(in srgb, var(--ic) 58%, #080e28) 46%, transparent), rgba(16,18,48,.3) 40%, rgba(4,8,26,.22)); }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-bar { height: 3px; opacity: .7; }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .iv-timer { background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.34) 22%); }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-mem { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; width: 640px; max-width: none; margin: 14px 0 0 190px; }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-m { display: block; padding: 15px 0 15px 8px; border: 0; border-radius: 0; font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif; font-weight: 500;
+    background: linear-gradient(90deg, color-mix(in srgb, color-mix(in srgb, var(--ic) 25%, #fff) 50%, transparent), transparent 88%) bottom / 100% 1px no-repeat; }
+  html[data-design="winter"]:not(.flow) .intro.tm-scene .tm-m span { display: block; width: 780px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(22px, calc(700px / var(--mu, 1)), 36px); line-height: 1.35; letter-spacing: .1em; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.85); }
   /* チーム紹介のカメラ：大きなロゴに寄る → 右のロゴへ一気に振る → 名前へ下りる → 引いて全体 → ゆっくり寄る */
   .tm-world.cam { animation: tmCam 6.4s cubic-bezier(.65,0,.25,1) 2s both, tmDolly 14s linear 8.4s forwards; }
   @keyframes tmCam {
@@ -6011,6 +6020,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       arr(players).slice(0, 5).forEach(function (pl, k) {
         var one = el("div", "tm-m"), pic = el("div", "pic");
         one.style.setProperty("--n", k);
+        one.style.setProperty("--mu", Array.prototype.reduce.call(pl.name || "", function (u, ch) { return u + (/[\x00-\x7f]/.test(ch) ? .65 : 1.1); }, 0) || 1);          // 長い名前は、文字を小さくして画面に収める
         if (pl.avatar) { var im = new Image(); im.src = pl.avatar; im.alt = ""; pic.appendChild(im); } else pic.textContent = (pl.name || "").slice(0, 1);
         one.appendChild(pic); one.appendChild(el("span", "", pl.name || "")); mem.appendChild(one);
       });
@@ -6132,7 +6142,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (ph.kind === "team") {
       var tm = ph.team;
       w = introBase(tm.color);
-      w.classList.add("t-hero");
+      w.classList.add("t-hero", "tm-scene");
       var sideTag = introTag(ph.side === "survivor" ? "サバイバーチーム" : "ハンターチーム");          // 真ん中に、どーんと出て、左上へ移る（どちらのチームか、すぐ分かる）
       sideTag.classList.add("hero", ph.side === "survivor" ? "sv" : "hn");
       w.appendChild(fxWipe());
