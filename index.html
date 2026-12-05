@@ -757,7 +757,7 @@
       var eb = el("div", "dset"), eh = el("div", "sh");
       eh.appendChild(el("span", "tag-ext", "延長戦"));
       if (m.extension.winner) eh.appendChild(el("span", "res w", sideName(m, m.extension.winner) + " 勝利"));
-      else if (m.extension.undecided) eh.appendChild(el("span", "res", "時間まで同一・管理者判断待ち"));
+      else if (m.extension.undecided) eh.appendChild(el("span", "res", "時間まで同じ。演繹点で判定中"));
       else if (m.extension.need_time) eh.appendChild(el("span", "res", "時間の入力待ち"));
       eb.appendChild(eh);
       if (m.extension.halves.length) eb.appendChild(halvesTable(m.extension.halves));
