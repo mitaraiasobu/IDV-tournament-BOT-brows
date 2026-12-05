@@ -1702,7 +1702,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .rl-face img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 14%; }
   :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); }                                          /* 画面の大きさに合わせる単位（1920×1080 のとき 1px）。待機の画面・右上の獲得条件は、これで大きさを決める */
   html.stage .wt { --u: 1px; }                                                                           /* 舞台（1920×1080を、まるごと縮める）のときは、そのまま px */
-  /* 試合中（後半戦だけ）：右上の「セット獲得条件」（ラウンドの勝ちが決まるときは「ラウンド勝利条件」）。ほかの飾りは、試合中は全部消す */
+  /* 試合中（後半戦だけ）：右上の「セット獲得条件」。ほかの飾りは、試合中は全部消す */
   #wincond { display: none; position: fixed; top: 0; right: 0; z-index: 60; padding: 0 calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); background: rgba(0,0,0,.55); border-radius: 0 0 0 calc(10 * var(--u)); text-align: left; color: #fff; pointer-events: none; text-shadow: 0 0 calc(10 * var(--u)) rgba(0,0,0,.8); }
   html.stage #wincond { --u: 1px; }                                                                      /* 舞台（まるごと縮める）のときは、そのまま px（2回縮まないように） */
   #wincond .wc-h { width: 0; min-width: 100%; white-space: nowrap; line-height: calc(34.5 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(30 * var(--u)); letter-spacing: .02em; color: #ffd24a; margin-bottom: calc(4 * var(--u)); }
@@ -1713,7 +1713,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .wc-l > * { grid-area: 1 / 1; font: inherit; white-space: nowrap; }
   .wc-l > i { visibility: hidden; }
   .wc-l > b { text-align: justify; text-align-last: justify; }
-  #wincond .wc-g + .wc-g { margin-top: calc(12 * var(--u)); }
   #wincond .wc-r { display: flex; align-items: center; gap: calc(14 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.25; }
   #wincond .wc-ic { width: calc(52 * var(--u)); height: calc(52 * var(--u)); flex: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
   #wincond .wc-ic.survivor { background: #1768ff; }
@@ -5413,7 +5412,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     loTimer = setTimeout(drawLoadout, left + 50);
   }
   var wcBox = document.getElementById("wincond"), wcKey = "";
-  function drawWinCond() {                                                              // 試合中（後半戦）の右上：セット獲得条件／ラウンド勝利条件。試合中以外は、出さない
+  function drawWinCond() {                                                              // 試合中（後半戦）の右上：セット獲得条件。試合中以外は、出さない
     if (!wcBox) return;
     var wc = replay && replay.lv && replay.lv.win_cond, rows = wc ? arr(wc.rows) : [];
     if (!(root.classList.contains("clear") && rows.length) || window.PAGE_KIND === "rules") { wcBox.style.display = "none"; return; }
@@ -5421,23 +5420,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (key !== wcKey) {
       wcKey = key;
       wcBox.replaceChildren();
-      var first = wc.first || "";                                                         // 一番上の見出しの下に、前半戦の結果
-      [["round", "ラウンド勝利条件"], ["set", wc.title || "セット獲得条件"]].forEach(function (g) {
-        var rs = rows.filter(function (x) { return x.kind === g[0]; });
-        if (!rs.length) return;
-        var grp = el("div", "wc-g");
-        grp.appendChild(el("div", "wc-h", g[1]));
-        if (first) grp.appendChild(el("div", "wc-h wc-f", first));
-        first = "";
-        rs.forEach(function (x) {
-          var r = el("div", "wc-r"), ic = el("i", "wc-ic " + x.side), src = (wc.icons || {})[x.side];
-          if (src) ic.style.setProperty("--m", 'url("' + imgUrl(src) + '")');
-          r.appendChild(ic);
-          var tx = el("span", "wc-t"); tx.appendChild(sideLabel(x.side)); tx.appendChild(document.createTextNode("：" + x.text)); r.appendChild(tx);
-          grp.appendChild(r);
-        });
-        wcBox.appendChild(grp);
+      var grp = el("div", "wc-g");                                                        // 見出しは1つだけ（ラウンドの勝ちが決まるチームの分も、同じ枠）
+      grp.appendChild(el("div", "wc-h", wc.title || "セット獲得条件"));
+      if (wc.first) grp.appendChild(el("div", "wc-h wc-f", wc.first));                     // 見出しの下に、前半戦の結果
+      rows.forEach(function (x) {
+        var r = el("div", "wc-r"), ic = el("i", "wc-ic " + x.side), src = (wc.icons || {})[x.side];
+        if (src) ic.style.setProperty("--m", 'url("' + imgUrl(src) + '")');
+        r.appendChild(ic);
+        var tx = el("span", "wc-t"); tx.appendChild(sideLabel(x.side)); tx.appendChild(document.createTextNode("：" + x.text)); r.appendChild(tx);
+        grp.appendChild(r);
       });
+      wcBox.appendChild(grp);
     }
     wcBox.style.display = "block";
     Array.prototype.forEach.call(wcBox.querySelectorAll(".wc-h"), fitHead);
