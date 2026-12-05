@@ -1702,7 +1702,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .rl-face img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 14%; }
   :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); }                                          /* 画面の大きさに合わせる単位（1920×1080 のとき 1px）。待機の画面・右上の獲得条件は、これで大きさを決める */
   html.stage .wt { --u: 1px; }                                                                           /* 舞台（1920×1080を、まるごと縮める）のときは、そのまま px */
-  /* 試合中（後半戦だけ）：右上の「セット獲得条件」。ほかの飾りは、試合中は全部消す */
+  /* 試合中：右上の枠。前半戦は「どの前半戦か・合計ポイント」、後半戦は「セット獲得条件」。ほかの飾りは、試合中は全部消す */
   #wincond { display: none; position: fixed; top: 0; right: 0; z-index: 60; padding: 0 calc(8 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); background: rgba(0,0,0,.55); border-radius: 0 0 0 calc(10 * var(--u)); text-align: left; color: #fff; pointer-events: none; text-shadow: 0 0 calc(10 * var(--u)) rgba(0,0,0,.8); }
   html.stage #wincond { --u: 1px; }                                                                      /* 舞台（まるごと縮める）のときは、そのまま px（2回縮まないように） */
   #wincond .wc-h { width: 0; min-width: 100%; white-space: nowrap; line-height: calc(34.5 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(30 * var(--u)); letter-spacing: .02em; color: #ffd24a; margin-bottom: calc(4 * var(--u)); }
@@ -1713,6 +1713,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .wc-l > * { grid-area: 1 / 1; font: inherit; white-space: nowrap; }
   .wc-l > i { visibility: hidden; }
   .wc-l > b { text-align: justify; text-align-last: justify; }
+  #wincond .wc-n { display: inline-block; vertical-align: bottom; max-width: calc(420 * var(--u)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }     /* 長いチーム名は、途中で省く */
   #wincond .wc-r { display: flex; align-items: center; gap: calc(14 * var(--u)); font-family: var(--cond); font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.25; }
   #wincond .wc-ic { width: calc(52 * var(--u)); height: calc(52 * var(--u)); flex: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
   #wincond .wc-ic.survivor { background: #1768ff; }
@@ -5474,7 +5475,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         var r = el("div", "wc-r"), ic = el("i", "wc-ic " + x.side), src = (wc.icons || {})[x.side];
         if (src) ic.style.setProperty("--m", 'url("' + imgUrl(src) + '")');
         r.appendChild(ic);
-        var tx = el("span", "wc-t"); tx.appendChild(sideLabel(x.side)); tx.appendChild(document.createTextNode("：" + x.text)); r.appendChild(tx);
+        var tx = el("span", "wc-t"); tx.appendChild(x.label ? el("span", "wc-n", x.label) : sideLabel(x.side)); tx.appendChild(document.createTextNode("：" + x.text)); r.appendChild(tx);     // 前半戦はチーム名、後半戦は陣営
         grp.appendChild(r);
       });
       wcBox.appendChild(grp);
