@@ -90,7 +90,7 @@
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
     var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cachedLufs(src.url), DBF = userDb(src);
-    var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S;
+    var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S, why = "";                 // why＝最後に再生できなかった理由（確かめる用）
     function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
       if (dead || ready) return;
       ready = true;
@@ -139,8 +139,9 @@
       if (!loaded) return;
       var ctx = gnode ? audioCtx() : null;
       if (ctx && ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* 無視 */ } }
-      a.play().then(function () { onBlocked(!!(ctx && ctx.state === "suspended")); }).catch(function (err) {
+      a.play().then(function () { why = ""; onBlocked(!!(ctx && ctx.state === "suspended")); }).catch(function (err) {
         if (dead) return;
+        why = (err && err.name) || "?";
         if (!err || err.name === "NotAllowedError") onBlocked(true);                              // 人の操作を待つ（見回りでも、鳴らし直す）
         else if (err.name !== "AbortError") reload(2000);
       });
@@ -156,6 +157,10 @@
       });
     }
     return {
+      info: function () {
+        return (a.paused ? "止まっている" : "再生中") + " " + Math.floor(a.currentTime || 0) + "秒／音量" + Math.round(a.volume * 100) + "％" + (a.muted ? "／ミュート" : "") +
+          "／読込" + a.readyState + (a.error ? "／エラー" + a.error.code : "") + (why ? "／" + why : "") + (gnode ? "／WebAudio " + audioCtx().state : "") + (blobs[src.url] ? "／先読み済み" : "");
+      },
       play: play,
       pause: function () { want = false; try { a.pause(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { vol = Math.max(0, Math.min(1, v)); apply1(); },
@@ -340,6 +345,12 @@
       if (cur) { if (on) cur.ctl.pause(); else cur.ctl.play(); }
     },
     preload: preload,
+    status: function () {                                                                     // いま鳴らしている曲の様子（配信用の画面の URL に &oto=1 を付けたときの表示）
+      if (!cur) return "曲なし";
+      var part = cur.key.split("|"), name = part[1].split("/").pop();
+      try { name = decodeURIComponent(name); } catch (e) { /* そのまま */ }
+      return name + "\n" + (held ? "一時停止中／" : "") + (cur.ctl.info ? cur.ctl.info() : "YouTube");
+    },
     volume: function () { return master; },
     lufs: function (url) { return measureLufs(url); },                                        // 確かめる用：その音声ファイルのラウドネス（LUFS）と、そろえる倍率
     gainFor: function (lufs) { return gainFor(lufs); },

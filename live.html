@@ -7257,6 +7257,15 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
 
   root.className = LATE ? "stage clear" : "flow";                                  // 引きつぎ用のページは、データが届くまでも透明
+  if (params.get("oto") === "1") {                                                  // 音を確かめる表示（URL に &oto=1）：画面の左上に、いまの状態・曲・再生の様子
+    var oto = document.createElement("div");
+    oto.id = "oto";
+    oto.style.cssText = "position:fixed;left:8px;top:8px;z-index:99999;white-space:pre;font:700 16px/1.5 monospace;color:#fff;background:rgba(0,0,0,.8);padding:6px 10px;border-radius:6px;pointer-events:none";
+    document.body.appendChild(oto);
+    setInterval(function () {
+      oto.textContent = "画面：" + ((lastData && lastData.state) || "?") + "／音の場面：" + (lastScene || "なし") + "\n" + (window.MusicPlayer && window.MusicPlayer.status ? window.MusicPlayer.status() : "音の部品なし");
+    }, 500);
+  }
   function rhMusic(on, playing) {                                                   // リハーサル：音楽の入・切（親のページの「♪ 音楽」）と、再生・一時停止（止めた位置のまま、待つ）
     musicOn = !!on;
     if (!window.MusicPlayer) return;

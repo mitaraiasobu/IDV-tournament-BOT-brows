@@ -520,6 +520,12 @@
     if (!bu.ok) { warns.push("紹介の場面（" + (bu.name ? bu.name + "・" : "") + "キャスター" + bu.n + "人）が " + msec(bu.total) + " になり、準備時間（" + (bu.limit / 60) + "分）に収まりません。短くしてください。"); TMOK = false; }
     var note = $("timenote"); note.textContent = ""; note.className = "note" + (warns.length ? " bad" : "");
     warns.forEach(function (w) { note.appendChild(el("div", "", "⚠ " + w)); });
+    if (TM.intro_short) {                                                           // 遅延で「短くする」を選んだあと：元に戻せる
+      note.appendChild(el("div", "", "⏩ 遅れを取り戻すために、紹介を短くしています。選手紹介は1人" + TM.intro_short.player_sec + "秒、チーム紹介は" + TM.intro_short.team_sec + "秒です。"));
+      var back = el("button", "", "⏪ 紹介を元の長さに戻す"); back.type = "button";
+      back.addEventListener("click", function () { brSend([{ op: "intro_restore" }], "元に戻しています…"); });
+      note.appendChild(back);
+    }
     if (!open) { $("flow").textContent = "配信開始の時刻が決まると、ここに、全体の流れが出ます（ラウンドの開始時刻と、配信開始の「何分前」から計算します）。"; return; }
     var ev = [];
     // 1枚のカード：{d, main, sub, cls, x：{cat, who（t＝チーム・c＝キャスター・m＝モデレーター）, dur, edit：[{key, label, unit, mid}], go：[設定のキー, ボタンの文], cast：試合（キャスターの入れ替え）, off}}
