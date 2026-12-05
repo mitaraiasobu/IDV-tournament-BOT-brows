@@ -6226,8 +6226,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       }
       heldScene = null; clearTimeout(holdTimer);
       lastScene = scene;
-      MusicPlayer.set(src || null, { fade: fade });
-      playTwice(src ? scene : null);
+      var newSong = MusicPlayer.set(src || null, { fade: fade }) !== false;
+      if (!newSong && againFor === null && (scene === "banpick" || scene === "final")) againFor = scene;      // 読み込み直して引きついだ曲は、鳴らし直さない
+      else playTwice(src ? scene : null);
       return;
     }
     MusicPlayer.set(src || null);

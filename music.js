@@ -138,18 +138,61 @@
   }
 
   // ── 音を遅らせる（配信用の画面だけ。URLの &otodelay=秒）：映像はOBSで遅らせて、音は、このページの中で、同じ秒数だけ後から鳴らす（OBSの音の遅延は使わない） ──
-  var late = 0, waiting = [], askedKey = "", askedHeld = false;
+  var late = 0, waiting = [], askedKey = "", askedHeld = false, askedRate = 1;
   function later(fn) {
     if (!late) { fn(); return; }
     var item = { fn: fn, t: null };
     item.t = setTimeout(function () { waiting.splice(waiting.indexOf(item), 1); fn(); }, late * 1000);
     waiting.push(item);
   }
+  // 読み込み直しても、音が続くように：曲の予定（いつ何をするか）を、このブラウザに覚えておく。映像は、OBSの遅延が前の画面をためているので、続く
+  var ops = [], beat = null, ALIVE_MS = 5000;
+  function store() { var t = /[?&]t=([^&]*)/.exec((window.location && location.search) || ""); return "idv_oto_plan:" + (t ? t[1] : ""); }
+  function save() {
+    var now = Date.now(), from = 0, i;
+    for (i = 0; i < ops.length; i++) if (ops[i].op === "set" && ops[i].at <= now) from = i;          // いまの曲より前は、忘れる（一時停止と速さは残す）
+    ops = ops.filter(function (o, k) { return k >= from || o.op === "hold" || o.op === "rate"; }).slice(-60);
+    try { localStorage.setItem(store(), JSON.stringify({ alive: now, ops: ops })); } catch (e) { /* 覚えられなくても、そのまま */ }
+  }
+  function run(o) {
+    if (o.op === "set") player.set(o.a, o.o); else if (o.op === "hold") player.hold(o.a); else if (o.op === "restart") player.restart(); else player.setRate(o.a);
+  }
+  function plan(op, a, o) {
+    if (!late) { run({ op: op, a: a, o: o }); return; }
+    var item = { at: Date.now() + late * 1000, op: op, a: a, o: o };
+    ops.push(item); save();
+    later(function () { run(item); });
+  }
+  function restore() {                                                                         // 読み込み直す前の予定を、引きつぐ（長く閉じていたものは、使わない）
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(store()) || "null"); } catch (e) { d = null; }
+    var now = Date.now();
+    if (!d || !d.ops || !(now - d.alive < (late + 60) * 1000)) return;
+    var song = null, since = 0, stop = false, speed = 1;
+    ops = d.ops;
+    ops.forEach(function (o) {
+      if (o.op === "set") { askedKey = key(o.a); } else if (o.op === "hold") askedHeld = o.a;
+      if (o.at > now) { waitFor(o); return; }
+      if (o.op === "set") { song = o.a; since = o.at; } else if (o.op === "restart") since = o.at; else if (o.op === "hold") stop = o.a; else speed = o.a;
+    });
+    if (speed !== 1) player.setRate(speed);
+    if (stop) player.hold(true);
+    if (song) player.set(song, { since: since });                                              // いま鳴っているはずの曲を、その位置から
+  }
+  function waitFor(o) {
+    var item = { fn: function () { run(o); }, t: null };
+    item.t = setTimeout(function () { waiting.splice(waiting.indexOf(item), 1); item.fn(); }, o.at - Date.now());
+    waiting.push(item);
+  }
   function setDelay(sec) {                                                                     // 0にしたら、待っているものは、すぐに順番どおり行う
     sec = cfg.raw ? Math.max(0, Math.min(180, Number(sec) || 0)) : 0;
     if (sec === late) return;
+    var first = !late;
     late = sec;
-    if (!sec) { var q = waiting; waiting = []; q.forEach(function (i) { clearTimeout(i.t); i.fn(); }); }
+    if (sec) { if (first) { restore(); beat = setInterval(save, ALIVE_MS); } return; }
+    var q = waiting; waiting = []; q.forEach(function (i) { clearTimeout(i.t); i.fn(); });
+    clearInterval(beat); ops = [];
+    try { localStorage.removeItem(store()); } catch (e) { /* 無視 */ }
   }
 
   // ── 確かめる表示（&oto=1）用：ページが再生している曲の信号の大きさ。再生の道すじは変えない（写しを測るだけ） ──
@@ -178,7 +221,7 @@
   }
 
   // ── 音声ファイル ──
-  function audioCtl(src, onBlocked) {
+  function audioCtl(src, onBlocked, since) {                                                  // since＝この曲が始まったはずの時刻（読み込み直したとき、その位置から）
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = takeAudio(), dead = false, heard = [], meter = meterOf(a);
     var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cfg.raw && peakOf(src.url) === undefined ? undefined : cachedLufs(src.url), DBF = userDb(src);
     var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S, why = "";                 // why＝最後に再生できなかった理由（確かめる用）
@@ -203,7 +246,7 @@
     function load() {
       loaded = true;
       a.preload = "auto"; a.src = blobs[src.url] || src.url; a.playbackRate = rate; apply1();
-      listen("loadedmetadata", function () { if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
+      listen("loadedmetadata", function () { if (since) { var at = S + (Date.now() - since) / 1000, len = a.duration; if (len > L && at >= len) at = L + (at - len) % (len - L); resumeAt = at; since = 0; } if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
       listen("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
       listen("error", function () { reload(2000); });                                              // 通信の失敗など：少し待って、読み込み直す
       if (want) play();
@@ -432,7 +475,7 @@
       if (!ok) { if (bar) bar.hidden = true; return; }
       buildBar();
       if (bar) bar.hidden = false;
-      var ctl = src.kind === "youtube" ? youtubeCtl(src, onBlocked) : audioCtl(src, onBlocked);
+      var ctl = src.kind === "youtube" ? youtubeCtl(src, onBlocked) : audioCtl(src, onBlocked, opts && opts.since);
       cur = { key: k, src: src, ctl: ctl, gain: old && fade ? 0 : 1, dead: false };
       ctl.setVolume(master * cur.gain);
       if (!held) ctl.play();
@@ -469,9 +512,9 @@
   window.MusicPlayer = {
     init: player.init, preload: player.preload, status: player.status, volume: player.volume, lufs: player.lufs, gainFor: player.gainFor, rawGain: player.rawGain,
     delay: setDelay, later: later,
-    set: function (src, opts) { var k = key(src); if (late && k === askedKey) return; askedKey = k; later(function () { player.set(src, opts); }); },
-    hold: function (on) { on = !!on; if (late && on === askedHeld) return; askedHeld = on; later(function () { player.hold(on); }); },
-    restart: function () { later(function () { player.restart(); }); },
-    setRate: function (r) { later(function () { player.setRate(r); }); }
+    set: function (src, opts) { var k = key(src); if (late && k === askedKey) return false; askedKey = k; plan("set", src, opts); return true; },     // false＝もう予定にある曲
+    hold: function (on) { on = !!on; if (late && on === askedHeld) return; askedHeld = on; plan("hold", on); },
+    restart: function () { plan("restart"); },
+    setRate: function (r) { if (late && r === askedRate) return; askedRate = r; plan("rate", r); }
   };
 })();
