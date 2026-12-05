@@ -87,9 +87,69 @@
     });
   }
 
+  // ── 配信用の画面は、音の部品（Audio）を作り直さず、使い回す。曲が変わるたびに新しく作ると、OBSに音が届かないことがある疑い（ふつうは1つ。フェードの間だけ2つ） ──
+  var pool = [];
+  function takeAudio() {
+    if (!cfg.raw) return new Audio();
+    for (var i = 0; i < pool.length; i++) if (!pool[i].busy) { pool[i].busy = true; return pool[i].el; }
+    var one = { el: new Audio(), busy: true };
+    pool.push(one);
+    return one.el;
+  }
+  function giveBack(el) { for (var i = 0; i < pool.length; i++) if (pool[i].el === el) pool[i].busy = false; }
+
+  // ── 配信用の画面は、曲が無いときも、音の流れを止めない ──
+  //   OBSの「音の遅延」は、ページから音が届いている間しか、ためた音を出せない。BAN/PICKのあとは試合中で無音になるため、2分遅れのBAN/PICKの曲が、出なかった。
+  //   聞こえない大きさ（16bitの最小の1目盛り。約-90dB）の音を、ずっと流しておく（まったくの無音だと、ブラウザが音の出力を止めることがある）。
+  var keeper = null, keeperWatch = null;
+  function quietWav() {
+    var rate = 8000, n = rate * 2, b = new DataView(new ArrayBuffer(44 + n * 2)), i, seed = 7;
+    function text(at, s) { for (var k = 0; k < s.length; k++) b.setUint8(at + k, s.charCodeAt(k)); }
+    text(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); text(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); text(36, "data"); b.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) { seed = (seed * 16807) % 2147483647; b.setInt16(44 + i * 2, seed % 2 ? 1 : -1, true); }
+    return new Blob([b.buffer], { type: "audio/wav" });
+  }
+  function keepStream() {
+    if (keeper) return;
+    try {
+      var el = document.createElement("audio");                                              // 画面には置かない（一時停止で、止められないように）
+      el.loop = true; el.src = URL.createObjectURL(quietWav());
+      keeper = el;
+      var go = function () { if (!keeper.paused) return; var q = keeper.play(); if (q && q.catch) q.catch(function () { /* 次の見回りで、もう一度 */ }); };
+      go();
+      keeperWatch = setInterval(go, 3000);
+    } catch (e) { keeper = null; }
+  }
+
+  // ── 確かめる表示（&oto=1）用：ページが再生している曲の信号の大きさ。再生の道すじは変えない（写しを測るだけ） ──
+  function meterOf(a) {
+    var an = null, node = null;
+    return {
+      text: function () {
+        try {
+          if (!an) {
+            var ctx = a.captureStream && a.readyState >= 2 ? audioCtx() : null;
+            if (!ctx) return "";
+            var st = a.captureStream();
+            if (!st.getAudioTracks().length) return "";
+            if (ctx.state === "suspended") ctx.resume();
+            node = ctx.createMediaStreamSource(st); an = ctx.createAnalyser(); an.fftSize = 2048; node.connect(an);
+          }
+          var buf = new Float32Array(an.fftSize), sum = 0;
+          an.getFloatTimeDomainData(buf);
+          for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          var db = 10 * Math.log10(sum / buf.length + 1e-12);
+          return db < -90 ? "／曲の信号なし" : "／曲の信号" + Math.round(db) + "dB";
+        } catch (e) { return "／曲の信号は測れない"; }
+      },
+      close: function () { try { if (node) node.disconnect(); } catch (e) { /* 無視 */ } an = node = null; }
+    };
+  }
+
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
-    var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
+    var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = takeAudio(), dead = false, heard = [], meter = meterOf(a);
     var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cfg.raw ? null : cachedLufs(src.url), DBF = userDb(src);
     var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S, why = "";                 // why＝最後に再生できなかった理由（確かめる用）
     function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
@@ -108,12 +168,13 @@
         load();
       });
     }
+    function listen(name, fn) { heard.push([name, fn]); a.addEventListener(name, fn); }
     function load() {
       loaded = true;
       a.preload = "auto"; a.src = blobs[src.url] || src.url; a.playbackRate = rate; apply1();
-      a.addEventListener("loadedmetadata", function () { if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
-      a.addEventListener("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
-      a.addEventListener("error", function () { reload(2000); });                                  // 通信の失敗など：少し待って、読み込み直す
+      listen("loadedmetadata", function () { if (resumeAt) { try { a.currentTime = resumeAt; } catch (e) { /* 無視 */ } } });
+      listen("ended", function () { if (dead) return; try { a.currentTime = L; a.play().catch(function () { /* 無視 */ }); } catch (e) { /* 無視 */ } });
+      listen("error", function () { reload(2000); });                                              // 通信の失敗など：少し待って、読み込み直す
       if (want) play();
     }
     function reload(ms) {
@@ -160,13 +221,20 @@
     return {
       info: function () {
         return (a.paused ? "止まっている" : "再生中") + " " + Math.floor(a.currentTime || 0) + "秒／音量" + Math.round(a.volume * 100) + "％" + (a.muted ? "／ミュート" : "") +
-          "／読込" + a.readyState + (a.error ? "／エラー" + a.error.code : "") + (why ? "／" + why : "") + (gnode ? "／WebAudio " + audioCtx().state : "") + (blobs[src.url] ? "／先読み済み" : "");
+          "／読込" + a.readyState + (a.error ? "／エラー" + a.error.code : "") + (why ? "／" + why : "") + (gnode ? "／WebAudio " + audioCtx().state : "") + (blobs[src.url] ? "／先読み済み" : "") + (gnode ? "" : meter.text());
       },
       play: play,
       pause: function () { want = false; try { a.pause(); } catch (e) { /* 無視 */ } },
       setVolume: function (v) { vol = Math.max(0, Math.min(1, v)); apply1(); },
       setRate: function (r) { try { a.playbackRate = r; } catch (e) { /* 無視 */ } },
-      destroy: function () { dead = true; clearTimeout(wait); clearTimeout(retry); clearInterval(watch); try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ } try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ } }
+      destroy: function () {
+        dead = true; clearTimeout(wait); clearTimeout(retry); clearInterval(watch); meter.close();
+        heard.forEach(function (h) { if (a.removeEventListener) a.removeEventListener(h[0], h[1]); });     // 使い回すので、前の曲の見張りは外す
+        heard = [];
+        try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* 無視 */ }
+        try { if (gnode) gnode.disconnect(); } catch (e) { /* 無視 */ }
+        giveBack(a);
+      }
     };
   }
 
@@ -315,7 +383,7 @@
       cfg.ui = !!(opts && opts.ui);
       cfg.volume = opts && typeof opts.volume === "number" ? Math.max(0, Math.min(1, opts.volume)) : 1;
       cfg.raw = !!(opts && opts.raw);
-      if (cfg.raw) TRIM = 1;                                                                  // 配信用の画面：音量は変えない
+      if (cfg.raw) { TRIM = 1; keepStream(); }                                                // 配信用の画面：音量は変えない・音の流れを止めない
       master = cfg.ui && savedMuted() ? 0 : cfg.volume;
     },
     // opts.fade：切り替えるとき、いまの音楽を小さくしながら、新しい音楽を大きくする時間（ミリ秒）
@@ -334,11 +402,13 @@
       buildBar();
       if (bar) bar.hidden = false;
       var ctl = src.kind === "youtube" ? youtubeCtl(src, onBlocked) : audioCtl(src, onBlocked);
-      cur = { key: k, ctl: ctl, gain: old && fade ? 0 : 1, dead: false };
+      cur = { key: k, src: src, ctl: ctl, gain: old && fade ? 0 : 1, dead: false };
       ctl.setVolume(master * cur.gain);
       if (!held) ctl.play();
       if (old && fade) ramp(cur, 0, 1, fade);
     },
+    // いまの曲を、いったん止めて、はじめから鳴らし直す
+    restart: function () { if (!cur || held) return; var s = cur.src; this.set(null); this.set(s); },
     // 一時停止（on=true）：いまの位置で止める。on=false：続きから流す。止めている間に曲が変わったら、新しい曲は、止めたまま待つ
     hold: function (on) {
       on = !!on;
@@ -349,10 +419,11 @@
     },
     preload: preload,
     status: function () {                                                                     // いま鳴らしている曲の様子（配信用の画面の URL に &oto=1 を付けたときの表示）
-      if (!cur) return "曲なし";
+      var kept = keeper ? (keeper.paused ? "\n音の流れ：止まっている" : "\n音の流れ：維持中") : "";
+      if (!cur) return "曲なし" + kept;
       var part = cur.key.split("|"), name = part[1].split("/").pop();
       try { name = decodeURIComponent(name); } catch (e) { /* そのまま */ }
-      return name + "\n" + (held ? "一時停止中／" : "") + (cur.ctl.info ? cur.ctl.info() : "YouTube");
+      return name + "\n" + (held ? "一時停止中／" : "") + (cur.ctl.info ? cur.ctl.info() : "YouTube") + kept;
     },
     volume: function () { return master; },
     lufs: function (url) { return measureLufs(url); },                                        // 確かめる用：その音声ファイルのラウドネス（LUFS）と、そろえる倍率
