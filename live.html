@@ -621,9 +621,10 @@
   html[data-design="winter"].leaving #stage::before { animation: auroraW 6.2s ease-in-out infinite alternate-reverse, fadeOutW 1s .2s ease forwards; }         /* 試合中へ切り替わるとき：背景（1秒）と同じように、すっと消す */
   html[data-design="winter"].leaving #stage::after { animation: glintW 7s ease-in-out infinite alternate, fadeOutW 1s .2s ease forwards; }
   html[data-design="winter"].clear #stage::before, html[data-design="winter"].clear #stage::after { display: none; }                   /* 試合中（背景が透明で、ゲーム画面が見えるとき）：オーロラ・氷のかざりは、出さない */
-  html[data-design="winter"] #stage:has(#bgmedia > *) #bg::after, html[data-design="winter"] #stage:has(#bgmedia > *) .in-bg::after, html[data-design="winter"] #stage:has(#bgmedia > *) .in-half .bgc::after,
-  html[data-design="winter"]:has(#bgmedia > *) #bg::after, html[data-design="winter"]:has(#bgmedia > *) .in-bg::after, html[data-design="winter"]:has(#bgmedia > *) .in-half .bgc::after { display: none; }          /* 背景画像・動画が設定されているところでは、オーロラは、どこにも出さない（紹介の場面の背景も） */
+  html[data-design="winter"] #stage:has(#bgmedia > *) #bg::after,
+  html[data-design="winter"]:has(#bgmedia > *) #bg::after { display: none; }          /* 背景画像・動画が見えているところでは、オーロラを出さない */
   html[data-design="winter"] #stage:has(#bgmedia > *)::before { display: none; }                                                     /* 設定した背景（画像・動画）があるときは、オーロラを、その手前に出さない（背景の中のオーロラは、背景のうしろ） */
+  html[data-design="winter"] #stage:has(#bgmedia > *):has(#screen > .intro)::before { display: block; }   /* 紹介は、夜の空が背景をかくすので、オーロラを出す */
   @keyframes auroraW { from { background-position: 0 -20px, 0 20px; } to { background-position: 0 20px, 0 -20px; } }       /* となり合うひだが、上と下へ、交互に */
   @keyframes auroraDoor { from { transform: translateX(-3.5%) scaleY(.88); } to { transform: translateX(3.5%) scaleY(1.1); } }
   html[data-design="winter"] #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: var(--deco) 0 0 / 100% 100% no-repeat; animation: glintW 7s ease-in-out infinite alternate; }
@@ -1936,12 +1937,12 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* 開会の間は、後ろに隠れて見えない背景は描かない。見えているオーロラは、位置の塗り直しではなく、層ごと上下に動かす（かくつきを防ぐ） */
   .in-au2 { display: none; }
   html[data-design="winter"]:not(:has(#bgmedia > *)):has(#screen > .op) #bg { display: none; }
-  html[data-design="winter"].stage:not(:has(#bgmedia > *)):has(#screen > .op) #stage::before { display: none; }
+  html[data-design="winter"].stage:has(#screen > .op) #stage::before { display: none; }
   html[data-design="winter"] .op .in-bg::after { background: var(--aur-a) 0 0 / 100% 100% no-repeat; will-change: translate; animation: auroraUp 4.6s ease-in-out var(--aud, 0s) infinite alternate; }
-  html[data-design="winter"]:not(:has(#bgmedia > *)) .op .in-bg > .in-au2 { display: block; position: absolute; left: -6%; right: -6%; top: -2%; height: 76%; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: .88;
+  html[data-design="winter"] .op .in-bg > .in-au2 { display: block; position: absolute; left: -6%; right: -6%; top: -2%; height: 76%; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: .88;
         background: var(--aur-a2) 0 0 / 100% 100% no-repeat; will-change: translate; animation: auroraDown 4.6s ease-in-out var(--aud, 0s) infinite alternate; }
   html[data-design="winter"] .op-ttl .in-bg::after { animation: auroraUp 4.6s ease-in-out var(--aud, 0s) infinite alternate, opAurora 4.5s ease-in .8s backwards; }
-  html[data-design="winter"]:not(:has(#bgmedia > *)) .op-ttl .in-bg > .in-au2 { animation: auroraDown 4.6s ease-in-out var(--aud, 0s) infinite alternate, opAurora 4.5s ease-in .8s backwards; }
+  html[data-design="winter"] .op-ttl .in-bg > .in-au2 { animation: auroraDown 4.6s ease-in-out var(--aud, 0s) infinite alternate, opAurora 4.5s ease-in .8s backwards; }
   @keyframes auroraUp { from { translate: 0 -20px; } to { translate: 0 20px; } }
   @keyframes auroraDown { from { translate: 0 20px; } to { translate: 0 -20px; } }
   /* 大会名の退場：ぱっと切り替えず、少し手前へ寄りながら消える */
