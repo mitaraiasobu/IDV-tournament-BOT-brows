@@ -155,7 +155,7 @@
     try { localStorage.setItem(store(), JSON.stringify({ alive: now, ops: ops })); } catch (e) { /* 覚えられなくても、そのまま */ }
   }
   function run(o) {
-    if (o.op === "set") player.set(o.a, o.o); else if (o.op === "hold") player.hold(o.a); else if (o.op === "restart") player.restart(); else player.setRate(o.a);
+    if (o.op === "set") player.set(o.a, o.o); else if (o.op === "hold") player.hold(o.a); else if (o.op === "rate") player.setRate(o.a);
   }
   function plan(op, a, o) {
     if (!late) { run({ op: op, a: a, o: o }); return; }
@@ -173,7 +173,7 @@
     ops.forEach(function (o) {
       if (o.op === "set") { askedKey = key(o.a); } else if (o.op === "hold") askedHeld = o.a;
       if (o.at > now) { waitFor(o); return; }
-      if (o.op === "set") { song = o.a; since = o.at; } else if (o.op === "restart") since = o.at; else if (o.op === "hold") stop = o.a; else speed = o.a;
+      if (o.op === "set") { song = o.a; since = o.at; } else if (o.op === "hold") stop = o.a; else if (o.op === "rate") speed = o.a;
     });
     if (speed !== 1) player.setRate(speed);
     if (stop) player.hold(true);
@@ -481,8 +481,6 @@
       if (!held) ctl.play();
       if (old && fade) ramp(cur, 0, 1, fade);
     },
-    // いまの曲を、いったん止めて、はじめから鳴らし直す
-    restart: function () { if (!cur || held) return; var s = cur.src; player.set(null); player.set(s); },
     // 一時停止（on=true）：いまの位置で止める。on=false：続きから流す。止めている間に曲が変わったら、新しい曲は、止めたまま待つ
     hold: function (on) {
       on = !!on;
@@ -508,13 +506,12 @@
     setRate: function (r) { r = r > 0 ? r : 1; if (r === rate) return; rate = r; if (cur && cur.ctl.setRate) cur.ctl.setRate(rate); }
   };
 
-  // 外から使う形：曲の切り替え・一時停止・鳴らし直しは、音を遅らせているとき、その秒数だけ後に行う
+  // 外から使う形：曲の切り替え・一時停止・速さは、音を遅らせているとき、その秒数だけ後に行う
   window.MusicPlayer = {
     init: player.init, preload: player.preload, status: player.status, volume: player.volume, lufs: player.lufs, gainFor: player.gainFor, rawGain: player.rawGain,
     delay: setDelay, later: later,
     set: function (src, opts) { var k = key(src); if (late && k === askedKey) return false; askedKey = k; plan("set", src, opts); return true; },     // false＝もう予定にある曲
     hold: function (on) { on = !!on; if (late && on === askedHeld) return; askedHeld = on; plan("hold", on); },
-    restart: function () { plan("restart"); },
     setRate: function (r) { if (late && r === askedRate) return; askedRate = r; plan("rate", r); }
   };
 })();

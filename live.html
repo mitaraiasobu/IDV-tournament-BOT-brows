@@ -6164,17 +6164,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     return !isNaN(st) && NOW() - st >= replayTotal(lv) + EXIT_MS;
   }
   function bpScene(m) { return m.final && (m.scenes || {}).final ? "final" : "banpick"; }                     // 決勝戦のBAN/PICKは、別の音楽（設定があれば）
-  var againFor = null, againTimer = null, BP_AGAIN_MS = 10000;
-  function playTwice(scene) {                                                     // BAN/PICKの音楽は2回鳴らす：いつもの時に鳴らして、10秒後に、はじめから鳴らし直す
-    if (scene !== "banpick" && scene !== "final") scene = null;
-    if (scene === againFor) return;
-    againFor = scene; clearTimeout(againTimer);
-    if (scene) againTimer = setTimeout(function () { if (MusicPlayer.restart) MusicPlayer.restart(); }, BP_AGAIN_MS);
-  }
   function updateMusic(data, fm) {
     if (!window.MusicPlayer || !musicOn) return;
     if (OTO_DELAY && MusicPlayer.delay) MusicPlayer.delay(data.lag_off ? 0 : OTO_DELAY);     // 配信をする人がOBSの遅延をオフにしたあとは、音も遅らせない
-    if (OTO_DELAY && data.state === "black" && preSounding(data)) { lastScene = "pre"; clearTimeout(holdTimer); MusicPlayer.set({ kind: data.pre.kind === "youtube" ? "youtube" : "audio", id: data.pre.id, url: data.pre.url, start: data.pre.start }); playTwice(null); return; }
+    if (OTO_DELAY && data.state === "black" && preSounding(data)) { lastScene = "pre"; clearTimeout(holdTimer); MusicPlayer.set({ kind: data.pre.kind === "youtube" ? "youtube" : "audio", id: data.pre.id, url: data.pre.url, start: data.pre.start }); return; }
     var m = data.music;
     if (!m) { MusicPlayer.set(null); return; }
     if (MusicPlayer.preload && window.PAGE_KIND !== "rules") {                       // 配信用の画面：音声ファイルは、先に読み込んでおく（BAN/PICKの曲から）
@@ -6186,7 +6179,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     else {
       var scene;
       clearTimeout(musicTimer);
-      if (data.pause != null && (m.scenes || {}).pause) { lastScene = "pause"; heldScene = null; clearTimeout(holdTimer); playTwice(null); MusicPlayer.set((m.scenes || {}).pause); return; }   // 一時停止中：一時停止の音楽
+      if (data.pause != null && (m.scenes || {}).pause) { lastScene = "pause"; heldScene = null; clearTimeout(holdTimer); MusicPlayer.set((m.scenes || {}).pause); return; }   // 一時停止中：一時停止の音楽
       if (data.state === "black") scene = (data.open_go && data.open_go * 1000 - NOW() > PRE_QUIET_SEC * 1000 && !preSounding(data)) ? "wait" : null;              // 真っ黒：音楽は止める（優勝画面などの音楽より、先に決める）。ただし、開始前の画面（開始までのカウントダウン）は、開始前の音楽（無ければ、待機の音楽）
       else if (data.state === "open") scene = "open";                               // 配信開始の音楽：開会の演出が全部終わるまで、途中で切らない（挨拶・ルール紹介・キャスター交代まで）
       else if (data.state === "close") scene = "close";                             // 配信終了の音楽：閉会のごあいさつから「大会終了」の画面まで、同じ音楽（優勝・インタビューの音楽からは、閉会のごあいさつの始まりで切り替わる）
@@ -6226,9 +6219,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       }
       heldScene = null; clearTimeout(holdTimer);
       lastScene = scene;
-      var newSong = MusicPlayer.set(src || null, { fade: fade }) !== false;
-      if (!newSong && againFor === null && (scene === "banpick" || scene === "final")) againFor = scene;      // 読み込み直して引きついだ曲は、鳴らし直さない
-      else playTwice(src ? scene : null);
+      MusicPlayer.set(src || null, { fade: fade });
       return;
     }
     MusicPlayer.set(src || null);
