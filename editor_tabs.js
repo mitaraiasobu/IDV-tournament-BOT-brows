@@ -901,6 +901,18 @@
       if (r3.childNodes.length) rc.appendChild(r3);
     }
     root.appendChild(rc);
+    // 延長戦の手動調整
+    var xc = box(el, "⚔ 延長戦の手動調整", "延長戦が止まった・おかしくなったときに、手で直します。Discordの「延長戦の手動調整」と同じです。いまの状態に合うボタンだけが出ます。");
+    if (!(R.ext || []).length) xc.appendChild(el("div", "note", "いまは、延長戦の試合がありません。"));
+    (R.ext || []).forEach(function (x) {
+      var c = el("div", "card"); c.style.marginTop = "8px";
+      c.appendChild(el("div", "", x.title));
+      (x.lines || []).forEach(function (t) { c.appendChild(el("div", "note", t)); });
+      var row = el("div", "row"); row.style.cssText = "flex-wrap:wrap;gap:6px;margin-top:6px";
+      (x.actions || []).forEach(function (a) { row.appendChild(btnx(el, a.danger ? "danger" : "", a.label, function () { if (confirm(a.label + "\n\n" + a.confirm)) K.send([{ op: "ext_fix", match: x.match, act: a.id }], "実行中…"); })); });
+      c.appendChild(row); xc.appendChild(c);
+    });
+    root.appendChild(xc);
     // 失格
     var qc = box(el, "🚫 失格・取り消し", "失格にすると、いまの試合（相手が未定なら次の試合）から、対戦相手の勝ちになります。前のラウンドの結果は動きません。");
     (R.teams || []).filter(function (t) { return t.dq; }).forEach(function (t) {
