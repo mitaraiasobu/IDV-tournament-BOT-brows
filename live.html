@@ -1464,6 +1464,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .intro.has-gb .iv-tag { left: auto; right: 50px; width: max-content; white-space: nowrap; }
   .intro.has-gb .iv-tag:not(.hero) { animation-name: none; }
   .intro.has-gb .in-half .box { top: 218px; }
+  /* ウィンターのVS（試合開始まで）：左下のキャスターのアイコンに名前がかくれないように、左上にグローバルBANがあっても、ないときと同じ高さ。
+     SURVIVORの文字に重ならないように、左上の枠は、顔を4つずつ折り返して細くする */
+  html[data-design="winter"] .intro.vsx.has-gb .in-half .box { top: 120px; }
+  html[data-design="winter"] .intro.vsx.has-gb .gbp .fs.sv { max-width: 184px; }
+  html[data-design="winter"] .intro.vsx.has-gb .gbp .fs.hn { max-width: 102px; }
   /* 選手紹介：この大会の使用キャラ */
   .in-used { padding: 8px 26px 12px; border-left: 9px solid var(--ic); background: rgba(0,0,0,.5); max-width: 1000px; align-self: flex-start; }
   .in-used .k { font-family: var(--cond); font-size: 24px; color: var(--sub); letter-spacing: .14em; margin-bottom: 6px; }
