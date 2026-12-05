@@ -1231,10 +1231,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
         animation: lanternDrop .75s calc(0s - var(--el, 0s)) cubic-bezier(.45, 0, .9, .6), lanternSwing 9.8s calc(.75s - var(--el, 0s)) ease-in-out,
                    lanternIdle var(--per, 7s) calc(10.55s - var(--el, 0s)) ease-in-out infinite; }
   html[data-design="gothic"].stage .card.empty { display: none; }
-  /* BANされたキャラ（ゴシック以外）：まず中央に、キャラの顔を大きく出す → 赤い斜線が引かれて、白黒になる → BANの並びへ移る（全体で4.8秒。BANの手順は5秒） */
-  html:not([data-design="gothic"]).stage .sq.pop.used { z-index: 40; animation: banMove 4.8s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
-  html:not([data-design="gothic"]).stage .sq.pop.used img, html:not([data-design="gothic"]).stage .sq.pop.used .emo { animation: banGray 4.8s linear calc(var(--el, 0s) * -1) both; }
-  html:not([data-design="gothic"]).stage .sq.pop.used::after { animation: banSlash .4s ease-out calc(2.5s - var(--el, 0s)) both; }
+  /* BANされたキャラ（ゴシック以外）：まず中央に、キャラの顔を大きく出す → 赤い斜線が引かれて、白黒になる → BANの並びへ移る（全体で4.3秒。BANの手順は5秒） */
+  html:not([data-design="gothic"]).stage .sq.pop.used { z-index: 40; animation: banMove 4.3s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
+  html:not([data-design="gothic"]).stage .sq.pop.used img, html:not([data-design="gothic"]).stage .sq.pop.used .emo { animation: banGray 4.3s linear calc(var(--el, 0s) * -1) both; }
+  html:not([data-design="gothic"]).stage .sq.pop.used::after { animation: banSlash .4s ease-out calc(2.25s - var(--el, 0s)) both; }
   @keyframes banMove {
     0% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3); opacity: 0; }
     7% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(4.4); opacity: 1; }
@@ -2807,6 +2807,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="winter"].stage:has(.bpwrap .wf-front) body::after { display: none !important; }
   html[data-design="winter"].stage:has(.bpwrap .wf-front) #bgmedia::after { display: none; }
   html[data-design="winter"].stage:has(.bpwrap .wf-back.forest) #stage::before, html[data-design="winter"].stage:has(.bpwrap .wf-back.forest) #stage::after { display: none; }
+  /* 衣装の演出（#media の画像・動画・YouTube）が出ている間は、森を消して見せる（#media は #screen より下の層） */
+  html[data-design="winter"] .bpwrap .wf-back { transition: opacity .6s ease; }
+  html[data-design="winter"]:has(#media.on > img) .bpwrap .wf-back, html[data-design="winter"]:has(#media.on > video:not([data-pre])) .bpwrap .wf-back,
+  html[data-design="winter"]:has(#media.on > .ytwrap:not([data-pre]) .ytbox.on) .bpwrap .wf-back { opacity: 0; }
   html[data-wimg][data-design="winter"].stage.leaving .bpwrap .wf { animation: fadeOutW 1s .2s ease forwards; }
   html[data-design="winter"].clear .bpwrap .wf { display: none; }
   /* ═══ 勝利 → 戦績：勝ったチームは消して出し直さない。ロゴと名前が、上から降りてくる自分のランタンへ、そのまま入る → 定位置へ。相手は、そのあと横から入る ═══ */
@@ -5171,6 +5175,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var cut = q.createLinearGradient(0, 330, 0, 395); cut.addColorStop(0, "rgba(0,0,0,0)"); cut.addColorStop(1, "#000"); q.fillStyle = cut; q.fillRect(0, 330, 960, 210);
     x.save(); x.globalCompositeOperation = "lighter"; x.drawImage(wf.light, 0, 0, 1920, 1080); x.restore();
   }
+  var WF_MEDIA = "#media.on > img, #media.on > video:not([data-pre]), #media.on > .ytwrap:not([data-pre]) .ytbox.on";      // 衣装の演出が、見えている
   function wfDraw() {
     if (!wf.wrap || !wf.front || !wf.front.isConnected) return;
     var t = wfNow(), u = wf.stormAt === null ? -1 : t - wf.stormAt, forest = !!wf.tree;      // ウィンターのBAN/PICKは、いつも森（大会の背景の画像・動画があっても）
@@ -5179,7 +5184,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     b.clearRect(0, 0, 1920, 1080); f.clearRect(0, 0, 1920, 1080);
     if (forest) { if (!wf.base) wfTreeLayers(); b.drawImage(wf.base, 0, 0); wfForestLight(b, t); }
     wfSnow(b, t, u, 0);
-    if (forest) {                                                                     // 足もとの霧は、ゆっくり流れる（吹雪では速く）
+    if (forest && !document.querySelector(WF_MEDIA)) {                                // 足もとの霧は、ゆっくり流れる（吹雪では速く）。衣装の演出の上には、かけない
       [[640, 400, 13, .22], [800, 350, -21, .32]].forEach(function (L) {
         var o = ((t * L[2] - wfStormTime(u) * 110) % 2048 + 2048) % 2048;
         f.globalAlpha = L[3]; for (var X = o - 2048; X < 1920; X += 2048) f.drawImage(wf.fog, X, L[0], 2048, L[1]);
@@ -5335,13 +5340,15 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     }
   }
 
-  // ═══ 「試合開始」が押されたあと：BAN/PICKを1手順ずつ出して（BANは5秒（ゴシックは10秒）・PICKは20秒。最後の手順は、BANでも10秒）、アニメーションで透明にする ═══
+  // ═══ 「試合開始」が押されたあと：BAN/PICKを1手順ずつ出して（BANは5秒（ゴシックは10秒）・PICKは20秒。全体で5秒短くするため、各手順から少しずつ引く。最後の手順は、BANでも10秒）、アニメーションで透明にする ═══
   // 時間は、「試合開始」の時刻（play_started_at）から、このブラウザの時計で数える（BOTの操作に合わせてリアルタイムには出ない）。
   var BAN_MS = 5000, GOTHIC_BAN_MS = 10000, PICK_MS = 20000, LAST_MS = 10000, EXIT_MS = 1200;       // ゴシックは、BANされたキャラを中央に出している時間が5秒長いので、BANの手順も10秒
   var replay = null;
-  function stepMs(lv, k) {                                          // k手順目を出している時間（BANは5秒（ゴシックは10秒）・PICKは20秒。最後の手順は、少なくとも10秒）
+  var CUT_MS = 5000, CUT_MAX_MS = 625;                              // 全体で5秒短く：どの手順も、同じだけ少し短くする（手順が少ないときは、1手につき0.625秒まで）
+  function stepMs(lv, k) {                                          // k手順目を出している時間（もと：BANは5秒（ゴシックは10秒）・PICKは20秒。最後の手順は、少なくとも10秒。そこから CUT を引く）
     var d = arr(lv.step_kinds)[k] === "pick" ? PICK_MS : (root.getAttribute("data-design") === "gothic" ? GOTHIC_BAN_MS : BAN_MS);
-    return k >= (lv.n_steps || 1) - 1 ? Math.max(d, LAST_MS) : d;
+    var n = lv.n_steps || 1;
+    return (k >= n - 1 ? Math.max(d, LAST_MS) : d) - Math.min(CUT_MAX_MS, CUT_MS / n);
   }
   function stepStart(lv, k) {                                        // k手順目が出はじめる、「試合開始」からの時間（ミリ秒）
     var t = 0;
