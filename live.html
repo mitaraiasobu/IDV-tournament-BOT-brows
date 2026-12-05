@@ -5743,7 +5743,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (wait >= 0) { clearTimeout(championTimer); championTimer = setTimeout(function () { if (lastData) render(lastData, true); }, wait + 60); }
     return on;
   }
-  var skipTimer = null;
+  var skipTimer = null, holdTimer = null;
   function finaleMode(data) {
     var f = data && data.finale;
     if (!f || data.state === "play" || data.state === "hold" || data.state === "open" || data.state === "close" || data.state === "black") return null;        // 配信の開始・終了の場面では、優勝画面は出さない
@@ -5756,6 +5756,15 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       finalSeen = { key: finalSeen.key, at: tm.t0 * 1000 };
       championSeen = { key: ckey0, at: tm.t0 * 1000 + FINAL_RESULT_MS };
       if (tm.mvp_at) mvpSeen = { key: JSON.stringify(mvAwards.map(function (a) { return a.name; })), at: tm.mvp_at * 1000 };
+    }
+    var held = false;                                                                    // MVPや最後の表が先に決まっても、優勝（進出）の発表と贈呈は、最後まで見せる
+    if (tm && (st === "mvp" || st === "bracket") && !f.entering) {
+      var flowEnd = championSeen.at + CHAMP_SHOW_MS + pzTotal(arr((f.prizes || {}).champion));
+      if (NOW() < flowEnd) {
+        st = ""; held = true;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(function () { if (lastData) render(lastData, true); }, flowEnd - NOW() + 80);
+      }
     }
     if (st === "bracket" && f.bracket) return "bracket";                                  // 最後のトーナメント表
     var en = f.entering;                                                                  // インタビュー選手の「入室のお知らせ」（20秒。そのあとに、BOTが入室させる）
@@ -5808,7 +5817,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       if (waitC) return "wait_iv";                                          // インタビューが始まるまで、待つ画面
       if (!iv.enabled && f.bracket) return "bracket";
     }
-    if (!iv.enabled && f.bracket && !pzC.length) {                          // インタビューを使わない大会：優勝画面のあと、最後のトーナメント表
+    if (!held && !iv.enabled && f.bracket && !pzC.length) {                 // インタビューを使わない大会：優勝画面のあと、最後のトーナメント表
       var cleft = CHAMPION_MS - cage;
       if (cleft <= 0) return "bracket";
       setNext("トーナメント表", NOW() + cleft);

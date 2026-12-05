@@ -548,6 +548,8 @@
     // ── 開会 ──
     add(addMin(open, -TM.caster_call_min), "待機ボイスへ呼ぶ", "", "", { cat: "準備", big: "開会", who: "c", edit: [E("caster_call_min", "配信開始の", "分前")] });
     var openSec = openOther() + (TM.open_greet_sec || 0), openEnd = addSec(open, openSec);
+    var lastPart = Math.max(0, (TM.parts || []).length - 1);
+    function xk(base, p) { return p ? base + "_p" + (p + 1) : base; }                  // 開会・閉会・インタビューの担当は、部ごと
     add(open, "配信開始", "", "",
         { cat: "開会", big: "開会", who: "cm", dur: msec(openSec), xcast: "open",
           edit: [E("lead_min", TM.stream_round_name + "の開始の", "分前"), E("open_greet_sec", "開会のごあいさつ", "秒"), E("swap_sec", "キャスター交代", "秒")] });
@@ -565,14 +567,14 @@
         add(prevEnd, "成績の画面", "", "", { cat: "贈呈", big: bg, who: "", edit: [E("final_result_sec", "", "秒")] });
         add(a0, "決勝戦へ進出の画面", "", "", { cat: "贈呈", big: bg, who: "tc", edit: [E("finale_advance_sec", "紹介のあと", "秒")] });
         add(a1, "進出チームのインタビュー", opt.interview ? "" : "なし", "",
-            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(piv), edit: pEd, xcast: "interview" } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
+            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(piv), edit: pEd, xcast: xk("interview", pi - 1) } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
         add(a2, "MVPの発表", opt.mvp ? "" : "なし", "", opt.mvp ? { cat: "MVP", big: bg, who: "c", edit: [E("finale_mvp_sec", "", "秒")] } : { cat: "MVP", big: bg, off: true, go: ["mvp", "⚙ 使う設定にする"] });
         if (opt.mvp) add(a3, "賞品の贈呈（MVP）", "", "", { cat: "贈呈", big: bg, who: "tc", dur: msec(pz) + "×ページ数", edit: [E("finale_prize_sec", "1ページ", "秒")] });
         if (opt.mvp) add(a4, "MVPのインタビュー", opt.interview ? "" : "なし", "",
-            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(pmvi), edit: pEd, xcast: "interview" } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
-        add(a5, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・「ありがとうございました」は出ません）", "", { cat: "閉会", big: bg, who: "c", xcast: "close", edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
+            opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(pmvi), edit: pEd, xcast: xk("interview", pi - 1) } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
+        add(a5, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・「ありがとうございました」は出ません）", "", { cat: "閉会", big: bg, who: "c", xcast: xk("close", pi - 1), edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
       }
-      if (st && lead != null && lead !== "") add(addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: "open" });
+      if (st && lead != null && lead !== "") add(addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: xk("open", pi) });
     });
     var last = null;
     (TM.mod_rounds || []).forEach(function (mr) {                                       // モデレーター：ラウンドごとの見守り（担当は、エントリーのページの「🛡 モデレーター」で決める）
@@ -622,12 +624,12 @@
       add(t0, "優勝の発表", "", "", { cat: "優勝", big: "表彰", who: "tc", edit: [E("finale_champ_sec", "", "秒"), E("finale_advance_sec", "決勝戦へ進出の画面は、紹介のあと", "秒")] });
       add(t1, "賞品の贈呈（優勝）", "", "", { cat: "贈呈", big: "表彰", who: "tc", dur: msec(fp) + "×ページ数", edit: [E("finale_prize_sec", "1ページ", "秒")] });
       add(t2, "優勝チームのインタビュー", opt.interview ? "" : "なし", "",
-          opt.interview ? { cat: "インタビュー", big: "表彰", who: "tcm", dur: msec(iv), edit: ivEd, xcast: "interview" } : { cat: "インタビュー", big: "表彰", off: true, go: ["interview", "⚙ 使う設定にする"] });
+          opt.interview ? { cat: "インタビュー", big: "表彰", who: "tcm", dur: msec(iv), edit: ivEd, xcast: xk("interview", lastPart) } : { cat: "インタビュー", big: "表彰", off: true, go: ["interview", "⚙ 使う設定にする"] });
       add(t3, "MVPの発表", opt.mvp ? "" : "なし", "", opt.mvp ? { cat: "MVP", big: "表彰", who: "c", edit: [E("finale_mvp_sec", "", "秒")] } : { cat: "MVP", big: "表彰", off: true, go: ["mvp", "⚙ 使う設定にする"] });
       if (opt.mvp) add(t4, "賞品の贈呈（MVP）", "", "", { cat: "贈呈", big: "表彰", who: "tc", dur: msec(fp) + "×ページ数", edit: [E("finale_prize_sec", "1ページ", "秒")] });
       if (opt.mvp) add(t5, "MVPのインタビュー", opt.interview ? "" : "なし", "",
-          opt.interview ? { cat: "インタビュー", big: "表彰", who: "tcm", dur: msec(mvi), edit: ivEd, xcast: "interview" } : { cat: "インタビュー", big: "表彰", off: true, go: ["interview", "⚙ 使う設定にする"] });
-      add(t6, "閉会のごあいさつ", "", "", { cat: "閉会", big: "閉会", who: "c", xcast: "close", edit: [E("close_greet_sec", "", "秒")] });
+          opt.interview ? { cat: "インタビュー", big: "表彰", who: "tcm", dur: msec(mvi), edit: ivEd, xcast: xk("interview", lastPart) } : { cat: "インタビュー", big: "表彰", off: true, go: ["interview", "⚙ 使う設定にする"] });
+      add(t6, "閉会のごあいさつ", "", "", { cat: "閉会", big: "閉会", who: "c", xcast: xk("close", lastPart), edit: [E("close_greet_sec", "", "秒")] });
       add(t7, "「大会終了」の画面", "", "", { cat: "閉会", big: "閉会", who: "", edit: [E("end_screen_sec", "", "秒")] });
       add(t8, "配信終了", "", "", { cat: "閉会", big: "閉会", who: "" });
     } else note.appendChild(el("div", "", "試合の終了予定が出せないため、配信終了の時刻は、出ていません（⚙ 大会設定で、試合の想定時間を入れてください）。"));

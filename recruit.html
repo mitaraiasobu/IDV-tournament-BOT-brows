@@ -1451,7 +1451,7 @@
         lab("身体的性別"); sel("sex", S.sexes);
         lab("異性とのペア"); sel("pair", S.pairs);
         if (arr(S.decos).length) { lab("🎀 アイコンの装飾（キャスター演出ブラウザで、あなたのアイコンにつきます）"); var ds = el("select");
-          if (!arr(S.decos).some(function (x) { return x[0] === SF.deco; })) SF.deco = arr(S.decos)[0][0];      // 装飾なしは、えらべない。はじめは、1つめ
+          if (!arr(S.decos).some(function (x) { return x[0] === SF.deco; })) SF.deco = arr(S.decos)[Math.floor(Math.random() * arr(S.decos).length)][0];      // 装飾なしは、えらべない。はじめは、ランダム
           arr(S.decos).forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; if (SF.deco === x[0]) o.selected = true; ds.appendChild(o); });
           ds.addEventListener("change", function () { SF.deco = ds.value; }); f.appendChild(ds); }
         // 参加できるラウンド（1つ以上）は、キャスター日程ブラウザができるまで、聞かない（機能は残してある）

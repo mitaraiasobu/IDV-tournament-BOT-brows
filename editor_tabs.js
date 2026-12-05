@@ -600,7 +600,7 @@
   var SF = { dates: null, times: null };
   // ───── 🎙 スタッフ・日程：管理者ロール・情報閲覧ロール・ロールの同期 ─────
   function renderRoles(root, K) {
-    var el = K.el, R = (K.data() || {}).roles || {}, RS = K.state("roles", { a: null, v: null });
+    var el = K.el, R = (K.data() || {}).roles || {}, RS = K.state("roles", { a: null, v: null, s: null });
     var c = box(el, "🛡 ロール", "Discordの「🎙 スタッフ設定→🛡 管理者ロール／🎙 情報閲覧ロール」「🎭 ロールの同期」と同じです。ロールの名前は、BOTが1分ごとにDiscordから読み直します（すでにあるロールから選びます）。");
     if (!R.ready) c.appendChild(el("div", "note", "⏳ ロールの一覧は、まだ届いていません（BOTが動いていれば、1分ほどで届きます。開き直してください）。"));
     var opts = [["", "（指定しない）"]].concat((R.roles || []).map(function (r) { return [r.t, "@" + r.name]; }));
@@ -617,6 +617,7 @@
     }
     one("a", R.admin || {}, "管理者ロール（この大会）", "このロールの人は、真の管理者と同じように、この大会の設定・運用ができます。キャスター・モデレーターの応募が来たときの、メンション先にもなります。変えると、BOTが「BOT管理」チャンネルに知らせます。", "role_admin_set");
     one("v", R.viewer || {}, "情報閲覧ロール（全大会で共通）", "管理者のほかに、このロールの人が、選手・チームの情報を見られます。", "role_viewer_set");
+    one("s", R.share || {}, "画面共有ロール（この大会）", R.share_note || "このロールの人は、BOTがボイスチャンネルから退室させません。", "role_share_set");
     var S = R.sync || {}, sw = el("div", ""); sw.style.marginTop = "10px";
     sw.appendChild(el("div", "", "🎭 ロールの同期"));
     sw.appendChild(el("div", "note", "大会・チームのロールを用意して、登録済みの全選手に付け直します（BOTが止まっていた間の抜けなどの補修）。"));
@@ -696,7 +697,7 @@
           var t = el("div", "", d.name); t.style.cssText = "font-weight:700;margin:6px 0;word-break:break-all"; cell.appendChild(t);
           var br = el("div", "row"), ed = el("button", "", "✏ 直す"), x = el("button", "", "🗑"); ed.type = x.type = "button"; x.style.color = "#ff7070";
           ed.addEventListener("click", function () { DE.id = d.id; DE.name = d.name; DE.url = d.url; K.redraw(); });
-          x.addEventListener("click", function () { if (confirm("装飾「" + d.name + "」を消します（選んでいたキャスターは、出番の5分前までに選び直さないと、ランダムでつきます）。よろしいですか？")) K.send([{ op: "deco_remove", id: d.id }], "消しています…"); });
+          x.addEventListener("click", function () { if (confirm("装飾「" + d.name + "」を消します（選んでいたキャスターには、ほかの装飾がランダムでつきます）。よろしいですか？")) K.send([{ op: "deco_remove", id: d.id }], "消しています…"); });
           br.appendChild(ed); br.appendChild(x); cell.appendChild(br);
         }
         gal.appendChild(cell);
@@ -956,7 +957,7 @@
       var so = el("button", "primary", "▶ 配信開始"); so.type = "button"; so.disabled = S.awaiting_open == null ? !!S.open_started : !S.awaiting_open; so.addEventListener("click", function () { if (confirm("生配信演出ブラウザで、開会の演出を始めます（1回だけ）。よろしいですか？")) K.send([{ op: "stream_open" }], "配信開始を頼んでいます…"); });
       var brk = S.close_kind === "break";
       var sx = el("button", "", brk ? "⏹ 本日の配信を終了" : "⏹ 配信終了"); sx.type = "button"; sx.addEventListener("click", function () { if (confirm(brk ? "ごあいさつ →「本日の全試合が終了しました」の画面 → 暗転、と進めます（大会は終わりません。優勝・賞品・「ありがとうございました」は出しません）。よろしいですか？" : "閉会のごあいさつ →「大会終了」の画面 → 暗転、と進めます。よろしいですか？")) K.send([{ op: "stream_close" }], brk ? "本日の配信終了を頼んでいます…" : "配信終了を頼んでいます…"); });
-      var sz = el("button", "", "↺ 最初（真っ黒）に戻す"); sz.type = "button"; sz.addEventListener("click", function () { if (confirm("生配信演出ブラウザを、真っ黒に戻します。よろしいですか？")) K.send([{ op: "stream_reset" }], "戻しています…"); });
+      var sz = el("button", "", "↺ 最初（真っ黒）に戻す"); sz.type = "button"; sz.addEventListener("click", function () { if (confirm("生配信演出ブラウザを真っ黒に戻します。戻してから2分後に、開会の演出が自動で始まります。BAN/PICKや試合の最中は、終わるのを待ってから戻します。試合は、開会の演出と紹介が終わるまで始まりません。よろしいですか？")) K.send([{ op: "stream_reset" }], "戻しています…"); });
       sr.appendChild(so); sr.appendChild(sx); sr.appendChild(sz); sc.appendChild(sr);
       sc.appendChild(el("div", "note", "いま：" + (S.close_started ? (S.on_break ? "本日の配信は終了しました（次は第" + S.part + "部）" : "配信終了の演出を始めました") : S.open_started ? "配信の演出が始まっています" : "まだ始めていません") + "。主催者名・決め台詞は「⚙ 大会設定」、配信開始の時刻は「⏱ 時間管理」で決めます。"));
       root.appendChild(sc);
@@ -975,10 +976,14 @@
         mc.appendChild(mb);
       }
       if (M.enabled) {                                                                         // MVP選出の終了（終了すると、もう選べない）／MVPインタビューだけの終了
-        if (M.closed) mc.appendChild(el("div", "note", "🏁 MVP選出は、終了しました（もうMVPは選べません）。"));
+        if (M.locked) mc.appendChild(el("div", "note", "🏁 MVP選出は、終了しました（もうMVPは選べません）。"));
+        else if (M.closed) mc.appendChild(el("div", "note", "🏁 現時点の選出は、終了しました。大会終了まで、いつでもMVPを選べます。"));
         else {
-          var mx = el("button", "", "🏁 MVP選出を終了する（もう選べなくなります）"); mx.type = "button";
-          mx.addEventListener("click", function () { if (confirm("MVP選出を終了します。もうMVPを選べなくなります。MVPを選ばずに終えるときも、これを押します。よろしいですか？")) K.send([{ op: "mvp_close" }], "MVP選出を終了しています…"); });
+          var mlabel = M.final ? "MVP選出を終了する" : "現時点の選出を終了";
+          var mnote = M.final ? "もうMVPを選べなくなります。MVPが条件の賞品は、このあと確定します。" : "大会終了まで、いつでもMVPを選べます。";
+          mc.appendChild(el("div", "note", mnote));
+          var mx = el("button", "", "🏁 " + mlabel); mx.type = "button";
+          mx.addEventListener("click", function () { if (confirm(mlabel + "。" + mnote + "MVPを選ばないときも、これを押します。よろしいですか？")) K.send([{ op: "mvp_close" }], "選出を終了しています…"); });
           mc.appendChild(mx);
         }
         if (M.interview && !M.interview_closed) {
