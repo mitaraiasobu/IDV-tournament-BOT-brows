@@ -298,7 +298,7 @@
     if (withDb) {                                                                   // 音楽：曲ごとの音量の調整（小さくする向きだけ）。YouTubeは、詳細統計情報の「cont.」を見て、大きい曲だけ
       db = inp(el, cur.db || "", 8, "例：-6（空なら、そのまま）"); db.style.maxWidth = "9em";
       c.appendChild(field(el, "音量の調整（dB。0〜-30。小さくするだけです）", db));
-      c.appendChild(el("div", "note", "YouTubeの曲は、音量が自動ではそろいません。大きい曲だけ、ここで小さくしてください（YouTubeの動画を右クリック →「詳細統計情報」の「Volume / Normalized」の cont. が、-14dB より大きい曲）。おすすめは、GitHubの音声ファイルです（自動でそろいます）。"));
+      c.appendChild(el("div", "note", "配信の画面では、曲の音量をそのまま流します。全体の大きさはOBSで調整してください。大きすぎる曲だけ、ここで小さくできます。"));
     }
     if (cur.text) c.appendChild(el("div", "note", "いま：" + cur.text));
     var r = el("div", "row"), sv = el("button", "primary", "💾 保存"); sv.type = "button";
@@ -394,7 +394,7 @@
       });
       pc2.appendChild(sr2); pc2.appendChild(el("div", "note", "音を出すと、動画が流れている間は開始前の音楽が止まります。出さないと、開始前の音楽が流れます。")); root.appendChild(pc2);
       // 音楽
-      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。おすすめは、GitHubに置いた音声ファイルです。曲ごとの音量が、自動でそろいます（YouTubeは、そろいません）。⚠ YouTubeの埋め込み再生は、処理がとても重いので非推奨です。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
+      var mc = box(el, "🎵 ブラウザ音楽（場面ごと）", "配信用の画面（OBSのブラウザソース）に、場面ごとに音楽を流します。URLは、YouTube か、音声ファイル（.mp3 .wav .ogg .m4a など）です。おすすめは、GitHubに置いた音声ファイルです。配信の画面では、曲の音量をそのまま流します。⚠ YouTubeの埋め込み再生は、処理がとても重いので非推奨です。⚠ 音楽の利用規約・著作権に、ご注意ください。配信や大会のページで流してよいか、必ず確認してから設定してください。ブラウザによっては、ページを開いたあと、1回タップするまで、音が出ないことがあります。");
       (D.music || []).forEach(function (m) {
         if (m.key === "intro") return;                                                     // 紹介動画の音楽は、「🎬 紹介動画」タブで
         var d = document.createElement("details"); d.style.cssText = "border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0"; d.open = !!K.open("mz:" + m.key); d.addEventListener("toggle", function () { K.open("mz:" + m.key, d.open); });

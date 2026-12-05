@@ -4,6 +4,7 @@
    使い方：MusicPlayer.init({ ui: true|false, volume: 0〜1 }) → MusicPlayer.set(音源 or null)（音源が同じなら、何もしない）。
    ui:true（公開のページ）…… 左下に、音量のバーを出す。開くたびに、小さめ（volume）から始まる。バーで大きくできる。🔇にしたら、次回以降も🔇（この端末に覚える）。
    ui:false（OBSの配信用の画面）…… 音量は、そのまま（OBSの側で調整する）。
+   raw:true（配信用の画面）…… 全体の下げ（7.5dB）も、ラウドネスをそろえるのも、しない。曲のファイルの音量のまま流す（大会設定の「音量の調整」は、効く）。
    ブラウザは、人が何も操作していないページで、音を鳴らすのを止めることがある。そのときは、画面を1回タップ（クリック）すると、鳴りはじめる。 */
 (function () {
   var TRIM = Math.pow(10, -7.5 / 20);                                                         // 全体の音量を、7.5dB下げる（大きすぎるため。YouTubeも、音声ファイルも）
@@ -89,7 +90,7 @@
   // ── 音声ファイル ──
   function audioCtl(src, onBlocked) {
     var S = Math.max(0, parseInt(src.start, 10) || 0), L = src.loop === "zero" ? 0 : S, a = new Audio(), dead = false;
-    var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cachedLufs(src.url), DBF = userDb(src);
+    var vol = master, norm = 1, gnode = null, want = false, ready = false, loaded = false, known = cfg.raw ? null : cachedLufs(src.url), DBF = userDb(src);
     var wait = null, watch = null, retry = null, lastT = -1, stall = 0, resumeAt = S, why = "";                 // why＝最後に再生できなかった理由（確かめる用）
     function setup(lufs) {                                                                       // 測り終えたら（または覚えていたら）、音量をそろえて鳴らす準備
       if (dead || ready) return;
@@ -313,6 +314,8 @@
     init: function (opts) {
       cfg.ui = !!(opts && opts.ui);
       cfg.volume = opts && typeof opts.volume === "number" ? Math.max(0, Math.min(1, opts.volume)) : 1;
+      cfg.raw = !!(opts && opts.raw);
+      if (cfg.raw) TRIM = 1;                                                                  // 配信用の画面：音量は変えない
       master = cfg.ui && savedMuted() ? 0 : cfg.volume;
     },
     // opts.fade：切り替えるとき、いまの音楽を小さくしながら、新しい音楽を大きくする時間（ミリ秒）
