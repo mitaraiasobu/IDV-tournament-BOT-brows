@@ -1462,6 +1462,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   .gbp .h { font-family: var(--cond); font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: .12em; color: #ffd24a; }
   .gbp .r { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
   .gbp .fin-logo { width: 72px !important; height: 72px !important; min-width: 72px; font-size: 34px !important; line-height: 72px !important; flex: none; margin: 0 !important; }
+  .gbp .fin-logo.ix { width: 36px !important; height: 36px !important; min-width: 36px; font-size: 17px !important; line-height: 36px !important; }
   .gbp .fs { display: flex; flex-wrap: wrap; gap: 4px; max-width: 380px; }
   .gbp .fs.hn { padding-left: 10px; border-left: 2px solid rgba(255,255,255,.35); max-width: 190px; }
   .gbp .rl-face { width: 43px; height: 43px; border-width: 2px; font-size: 20px; box-shadow: none; animation: none !important; border-color: #4f8dff; }
@@ -5076,28 +5077,28 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     if (!lantImg) return;
     Array.prototype.forEach.call(root_.querySelectorAll("canvas.lant"), function (cv) {
       cv.style.color = "var(--tc)";
-      var paint = pickLantern;                                                         // BAN/PICKも戦績も、同じ塗り方：窓だけチームの色、枠は黒と銀
+      // BAN/PICKも戦績も、同じ塗り方：窓だけチームの色、枠は黒と銀
       var q = document.createElement("canvas"); q.width = q.height = 1;
       var y = q.getContext("2d"); y.fillStyle = getComputedStyle(cv).color; y.fillRect(0, 0, 1, 1);
       var rgb = Array.prototype.slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3), card_ = cv.closest(".card");
       cv.wfColor = rgb;
       if (card_) pickLantern(rgb, true);                                              // 光がともる前の絵も、先に作っておく（PICKが出た瞬間に作ると、そこで止まる）
       if (card_ && card_.classList.contains("reveal")) { wfReveal(cv, card_); wfRun(); return; }       // いま出たPICK：光がともるところから描く
-      var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(paint(rgb), 0, 0, cv.width, cv.height);
+      var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(pickLantern(rgb, false, !card_), 0, 0, cv.width, cv.height);
     });
     paintBpPanels(root_);
   }
   // 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：BAN/PICKのランタンの色。窓だけチームの色
   // ── BAN/PICKのランタン：中央の四角い窓（ガラス）だけをチームの色にして、その光を枠の内側へこぼす。枠は、黒に近いところを黒に、霜とつららは銀に ──
-  var LWIN = { x0: 242, x1: 391, y0: 1289, y1: 1622 }, LWIN_ART = 300, pickMade = {};   // 窓の位置（ランタンの画像の中）。絵の窓（高さ300）を、名札の下のはしまで伸ばして使う
+  var LANT_WIN = { x0: 242, x1: 391, y0: 1289, y1: 1622 }, LWIN = LANT_WIN, LWIN_ART = 300, pickMade = {};   // 窓の位置（ランタンの画像の中）。絵の窓（高さ300）を、名札の下のはしまで伸ばして使う
   function lanternIcicle(x, y) { if (y > 1322) return false; var t = (y - 1289) / 33.3; return x > 291 + 7.5 * t && x < 306 - 5 * t; }        // 窓の上に下がる、つららは染めない
-  function pickLantern(c, unlit) {                                                   // unlit：光がともる前（光がこぼれていない枠と、暗い窓）
-    var key = c.join(",") + (unlit ? "-u" : "");
+  function pickLantern(c, unlit, art) {                                                   // unlit：光がともる前（光がこぼれていない枠と、暗い窓）
+    var key = c.join(",") + (unlit ? "-u" : "") + (art ? "-a" : ""), LWIN = art ? { x0: LANT_WIN.x0, x1: LANT_WIN.x1, y0: LANT_WIN.y0, y1: LANT_WIN.y0 + LWIN_ART } : LANT_WIN;   // art：戦績は、窓を伸ばさない（絵のままの大きさ）
     if (pickMade[key]) return pickMade[key];
     var W = lantImg.naturalWidth, H = lantImg.naturalHeight, ww = LWIN.x1 - LWIN.x0, wh = LWIN.y1 - LWIN.y0;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var x = cv.getContext("2d"); x.drawImage(lantImg, 0, 0);
-    x.clearRect(LWIN.x0, LWIN.y0, ww, wh); x.drawImage(lantImg, LWIN.x0, LWIN.y0, ww, LWIN_ART, LWIN.x0, LWIN.y0, ww, wh);
+    if (!art) { x.clearRect(LWIN.x0, LWIN.y0, ww, wh); x.drawImage(lantImg, LWIN.x0, LWIN.y0, ww, LWIN_ART, LWIN.x0, LWIN.y0, ww, wh); }
     try {
       var d = x.getImageData(0, 0, W, H), p = d.data, team = toHls(c[0], c[1], c[2]), mx = Math.max(c[0], c[1], c[2], 1);
       var hs = [], i, px, py;
@@ -6495,7 +6496,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     box.appendChild(el("div", "h", "GLOBAL BAN"));
     arr(list).forEach(function (t) {
       var r = el("div", "r");
-      r.appendChild(finLogo(t));
+      var lg = finLogo(t); if (t && t.abbr === "IX") lg.classList.add("ix");          // IXは横に広く、枠からはみ出すので、半分の大きさ
+      r.appendChild(lg);
       [["sv", t.survivor], ["hn", t.hunter]].forEach(function (x) {
         if (!arr(x[1]).length) return;
         var fs = el("div", "fs " + x[0]);
