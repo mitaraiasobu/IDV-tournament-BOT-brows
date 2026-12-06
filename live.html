@@ -2424,17 +2424,17 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team { top: 0; width: 640px; height: 1080px; padding: 0; display: block; background: none; clip-path: none; box-shadow: none; isolation: isolate; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.a { left: 80px; right: auto; } html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b { right: 80px; left: auto; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team::before, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team::after { content: none; }
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team canvas.lant { display: block; position: absolute; left: -58px; top: -1154px; width: 552px; height: 2201px; z-index: 0; pointer-events: none; filter: drop-shadow(0 16px 26px rgba(0,6,20,.65)); }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team canvas.lant { display: block; position: absolute; left: -58px; top: -1154px; width: 552px; height: 2201px; z-index: 0; pointer-events: none; filter: drop-shadow(0 0 9px rgba(102,158,248,.3)) drop-shadow(0 0 3px rgba(177,205,251,.24)) drop-shadow(0 16px 26px rgba(0,6,20,.65)); }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b canvas.lant { left: 146px; transform: scaleX(-1); }
   .rs-team canvas.lant { display: none; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .art, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b .art { position: absolute; left: 228px; top: 388px; width: 184px; height: 348px; display: block; overflow: visible; background: none; clip-path: none; border-radius: 24px; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .art::before, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .art::after { content: none; }
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; z-index: 2; opacity: .16;
-        --ct-h: 348px; --ct-cx: 92px; --ct-bottom: 338px; --ct-hmax: 358px; --ct-hd: 46px; }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; z-index: 2;
+        --ct-h: 348px; --ct-cx: 92px; --ct-bottom: 338px; --ct-hmax: 358px; --ct-hd: 54px; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg.hunt { --ct-hd: 0px; --ct-fhgt: 348px; }
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg img { position: absolute; left: 10%; top: auto; bottom: 3%; width: 80%; height: 82%; max-width: none; object-fit: contain; object-position: 50% 100%; filter: brightness(0) invert(1); transform: none; }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg img { position: absolute; left: 10%; top: auto; bottom: 3%; width: 80%; height: 82%; max-width: none; object-fit: contain; object-position: 50% 100%; filter: brightness(0); opacity: .38; transform: none; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg.hunt img { left: 50%; top: 0; bottom: auto; width: auto; height: 100%; transform: translateX(-50%); }
-  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg .emo { position: absolute; left: 0; right: 0; bottom: 3%; display: block; text-align: center; font-size: 130px; line-height: 1; filter: brightness(0) invert(1); }
+  html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .cimg .emo { position: absolute; left: 0; right: 0; bottom: 3%; display: block; text-align: center; font-size: 130px; line-height: 1; filter: brightness(0); opacity: .34; }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .logo, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b .logo { position: absolute; left: 50%; right: auto; top: 14px; width: 84px; height: 84px; margin: 0 0 0 -42px; z-index: 6; clip-path: none !important; border-radius: 50% !important;
         border: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 46px; color: #fff; text-shadow: 0 0 3px #00081a, 0 2px 12px rgba(0,8,26,.95); }
   html[data-wimg][data-design="winter"].stage .rs.wt .rs-team .tn, html[data-wimg][data-design="winter"].stage .rs.wt .rs-team.b .tn { position: absolute; left: 2px; right: 2px; top: 108px; width: auto; margin: 0; z-index: 6; transform: none; white-space: normal; overflow-wrap: anywhere; text-align: center; font-size: 29px; line-height: 1.15; letter-spacing: .02em; }
@@ -5068,44 +5068,11 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var h = mx === r ? (((g - b) / d) % 6 + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
     return [h / 6, l, Math.min(1, d / Math.max(1e-6, 1 - Math.abs(2 * l - 1)))];
   }
-  function lanternHue(p) {                                                           // 元の画像の、明るいところの色合いのまん中の値
-    var bins = new Array(360).fill(0), total = 0, i, L;
-    for (i = 0; i < p.length; i += 4) {
-      L = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2];
-      if (p[i + 3] > 200 && L > 90 && L < 180) { bins[Math.min(359, Math.floor(toHls(p[i], p[i + 1], p[i + 2])[0] * 360))]++; total++; }
-    }
-    for (var n = 0, k = 0; k < 360; k++) { n += bins[k]; if (n * 2 >= total) return (k + .5) / 360; }
-    return .62;
-  }
-  function tintLantern(c) {                                                          // 白・青に近い明るいところは、色合いをチームの色に差しかえる（明暗は、元の絵のまま）。黒に近いところは、青みを抜いて黒に
-    var key = c.join(",");
-    if (lantMade[key]) return lantMade[key];
-    var cv = document.createElement("canvas"); cv.width = lantImg.naturalWidth; cv.height = lantImg.naturalHeight;
-    var x = cv.getContext("2d"); x.drawImage(lantImg, 0, 0);
-    try {
-      var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data, ref = lanternHue(p), team = toHls(c[0], c[1], c[2]);
-      var sat = Math.min(1, team[2] * 1.15), lift = (team[1] - .55) * .45, gray = [.92, .9, .95];
-      for (var i = 0; i < p.length; i += 4) {
-        if (!p[i + 3]) continue;
-        var L = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2], w = Math.max(0, Math.min(1, (L - 38) / 67)), col = [0, 0, 0];
-        w = w * w * (3 - 2 * w);
-        if (w) {
-          var o = toHls(p[i], p[i + 1], p[i + 2]), h = (((team[0] + (o[0] - ref) * .25) % 1) + 1) % 1;
-          var l = Math.max(0, Math.min(1, o[1] + lift * Math.sin(Math.PI * o[1]))), ch = (1 - Math.abs(2 * l - 1)) * o[2] * sat, hp = h * 6, xx = ch * (1 - Math.abs(hp % 2 - 1)), m = l - ch / 2;
-          var q = hp < 1 ? [ch, xx, 0] : hp < 2 ? [xx, ch, 0] : hp < 3 ? [0, ch, xx] : hp < 4 ? [0, xx, ch] : hp < 5 ? [xx, 0, ch] : [ch, 0, xx];
-          col = [(q[0] + m) * 255, (q[1] + m) * 255, (q[2] + m) * 255];
-        }
-        for (var k = 0; k < 3; k++) p[i + k] = L * gray[k] * (1 - w) + col[k] * w;
-      }
-      x.putImageData(d, 0, 0);
-    } catch (e) { }
-    return (lantMade[key] = cv);
-  }
   function paintLanterns(root_) {
     if (!lantImg) return;
     Array.prototype.forEach.call(root_.querySelectorAll("canvas.lant"), function (cv) {
       cv.style.color = "var(--tc)";
-      var paint = cv.closest(".card") ? pickLantern : tintLantern;                     // BAN/PICKのランタンは、窓だけチームの色。戦績は、これまでどおり
+      var paint = pickLantern;                                                         // BAN/PICKも戦績も、同じ塗り方：窓だけチームの色、枠は黒と銀
       var q = document.createElement("canvas"); q.width = q.height = 1;
       var y = q.getContext("2d"); y.fillStyle = getComputedStyle(cv).color; y.fillRect(0, 0, 1, 1);
       var rgb = Array.prototype.slice.call(y.getImageData(0, 0, 1, 1).data, 0, 3), card_ = cv.closest(".card");
