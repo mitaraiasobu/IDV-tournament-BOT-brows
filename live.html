@@ -3246,6 +3246,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     softOut();
     var b = document.getElementById("nextscene");
     if (drawWaitClock()) { if (b) b.remove(); return; }
+    if (b) b.remove();                                                                 // 右下の「決め台詞　00:01」などの残り時間は、出さない（2026-12-06 ユーザーの指示）
+    return;
     if (!NEXTS || window.PAGE_KIND === "rules" || screenEl.querySelector(".iv-timer, .rs-next")) { if (b) b.remove(); return; }     // 右下に時間の表示がある場面では、重ねて出さない
     if (!b) {
       b = el("div", "nextscene"); b.id = "nextscene";
