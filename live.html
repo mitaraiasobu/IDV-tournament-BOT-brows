@@ -1974,6 +1974,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html.pre #bgmedia, html.pre #media, html.pre #msg { display: none; }
   #preshow { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; overflow: hidden; }
   #preshow.on { opacity: 1; }
+  #preadv { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; overflow: hidden; }          /* 開始前に、「決勝戦へ進出」を流す（動画の指定が無いとき） */
+  #preadv.on { opacity: 1; }
   #preshow iframe, #preshow video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
   #preshow video { background: #000; }
   .preglow { transition: opacity 1.2s ease; }
@@ -3162,6 +3164,8 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   }
   function preSounding(d) { return !!(d.pre && d.pre.mode === "video" && d.pre.sound && d.open_go * 1000 - NOW() > PRE_HIDE_SEC * 1000); }    // 開始前の動画の音を出している間は、音楽を止める
   function renderPre(d) {
+    var advKey = (!d.pre && d.pre_adv && arr(d.pre_adv.teams).length === 2) ? JSON.stringify(d.pre_adv) : null;
+    if (advKey && PRE && PRE.advKey === advKey && PRE.go === d.open_go * 1000 && screenEl.querySelector("#preadv")) return;      // データの更新では、「決勝戦へ進出」の演出を、やり直さない
     stopPre();
     var glow = document.createElement("div"); glow.className = "preglow";
     var box = document.createElement("div"); box.id = "precount";
@@ -3169,7 +3173,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var num = document.createElement("b"); box.appendChild(lab); box.appendChild(num);
     var soon = document.createElement("div"); soon.id = "presoon"; soon.textContent = "まもなく始まります.....";
     screenEl.replaceChildren(glow, soon, box);
-    PRE = { go: d.open_go * 1000, muted: false, timer: null };
+    var adv = null;
+    if (advKey) {                  // 動画などの指定が無く、前の部が「決勝戦へ進出」で終わった：その画面を、待機に流す
+      adv = el("div", ""); adv.id = "preadv";
+      adv.appendChild(faceOff(d.pre_adv.title, arr(d.pre_adv.teams), "pre:" + d.pre_adv.title, null, "まもなく始まります....."));
+      screenEl.insertBefore(adv, soon);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { adv.classList.add("on"); root.classList.add("preshow-on"); }); });
+    }
+    PRE = { go: d.open_go * 1000, muted: false, timer: null, advKey: advKey };
     makeChime();                                                                  // 鈴の音は、先に作っておく（20秒前に、遅れずに鳴らす）
     function tick() {
       if (!PRE) return;
@@ -3180,6 +3191,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
       soon.classList.toggle("on", soonNow);
       box.classList.toggle("off", quietNow);
       var showing = !!d.pre && left > PRE_HIDE_SEC;                                       // 開始の少し前に消して、「まもなく始まります」の静かな空に戻す
+      if (adv) { var advOn = left > PRE_HIDE_SEC; adv.classList.toggle("on", advOn); root.classList.toggle("preshow-on", advOn); }
       if (showing) startPreShow(d.pre);
       else if (PRESHOW) { stopPreShow(true); if (lastData) updateMusic(lastData, lastFm); }
       if (left > PRE_SOON_SEC) PRE_CHIMED = null;
@@ -4699,7 +4711,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     cv.advDraw = draw;
     return cv;
   }
-  function faceOff(title, ts, key, next) {                                            // 決勝戦へ進出：まっ暗な中で、1チームずつ灯りが点いて紹介する。そのあと、まん中に「決勝戦へ進出」と日時。お祝いの言葉は添えない
+  function faceOff(title, ts, key, next, soonText) {                                            // 決勝戦へ進出：まっ暗な中で、1チームずつ灯りが点いて紹介する。そのあと、まん中に「決勝戦へ進出」と日時。お祝いの言葉は添えない
     var wrap = el("div", "intro enter vsx adv-face");
     wrap.setAttribute("data-gala", key); wrap.setAttribute("data-mode", "champion");
     var two = okColor(ts[0].color) && okColor(ts[1].color) && ts[0].color.toLowerCase() !== ts[1].color.toLowerCase();   // 左右は、かならず色を分ける（同じ色なら、はじめの色）
@@ -4731,7 +4743,10 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var part = function (cls, html) { var p = el("div", cls); if (html) p.innerHTML = html; mid.appendChild(p); return p; };
     part("adv-ttl", iceText(title, 50, 560, 10, false));
     part("adv-rule");
-    if (when) {
+    if (soonText) {                                                                      // 開始前の待機：日時のかわりに、「まもなく始まります.....」
+      part("adv-date", iceText(soonText, 42, 560, 3, true));
+      part("adv-rule low");
+    } else if (when) {
       var dt = part("adv-date", iceText(when.d, 72, 560, 4, true) + iceText(when.t, 88, 560, 6, true));
       dt.setAttribute("data-when", when.d + " " + when.t);
       part("adv-rule low");
