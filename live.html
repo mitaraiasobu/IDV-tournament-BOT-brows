@@ -75,7 +75,7 @@
   .sq { position: absolute; width: 78px; height: 78px; background: var(--glass); border: 2px solid rgba(120,140,220,.45); border-radius: 4px;
         box-shadow: 0 6px 16px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .sq.used { border-color: rgba(224,72,90,.85); box-shadow: 0 0 14px rgba(224,72,90,.45), 0 6px 16px rgba(0,0,0,.45); }
-  .sq.used::after { content: ""; position: absolute; inset: 0; pointer-events: none;           /* BANされたキャラに、赤い斜線 */
+  .sq.used::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;           /* 赤い斜線：並んだマスには出さない（キャラが見えなくなるため。白黒だけ）。BANの発表の演出の間だけ出す */
     background: linear-gradient(to top right, transparent calc(50% - 2px), rgba(224,72,90,.95) calc(50% - 2px), rgba(224,72,90,.95) calc(50% + 2px), transparent calc(50% + 2px)); }
   .sq img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .sq.used img, .sq.used .emo { filter: grayscale(1) brightness(.7); }
@@ -125,7 +125,7 @@
   html[data-design].stage .center .st.map .mb, .cp .head .st.map .mb { font-size: 20px; font-weight: 700; color: var(--sub); max-width: 100%; overflow-wrap: anywhere; }
   html[data-design].stage .center .st.map .mp, .cp .head .st.map .mp { font-size: 36px; font-weight: 900; color: var(--sub); max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; }
   html[data-design].stage .center .st.map .mp b, .cp .head .st.map .mp b { color: var(--text); }
-  .center .map s, .cp .map s { opacity: .75; }
+  .center .map .mbn, .cp .map .mbn { opacity: .85; }       /* BANされたマップの名前：線は引かない（読めなくなるため） */
 
   /* キャラに対応する画像・動画：他の要素よりも**下の層**に、画面の背景として出す。縦横の比率は変えずに、画面を埋めるまで拡大する
      （長いほうの辺に合わせて拡大。はみ出した分は切る）。カードなどの表示は、この上に重なる */
@@ -950,10 +950,16 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="fantasy"].stage .hunt .card .art img { object-fit: cover; object-position: 50% 0; transform: none; }
   html[data-design="fantasy"].stage .card .cap { position: absolute; left: 50%; top: 276px; transform: translateX(-50%); z-index: 5; height: auto; max-width: 300px; padding: 4px 22px 6px; font-size: 24px; line-height: 1.2;
         background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 94%, transparent), color-mix(in srgb, var(--tc) 30%, var(--ink))); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); box-shadow: 0 5px 12px rgba(0,0,0,.55); }
-  @keyframes pickFlip { from { transform: perspective(1100px) rotateY(0deg); } to { transform: perspective(1100px) rotateY(360deg); } }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ファンタジーの鏡の大きさと登場の演出 */
+  /* PICK：鏡がY軸に180度回転して、同時に鏡の内側がきらりと光り（キャラの上に光）、キャラが現れる。真横になったところで向きを入れ替えるので、キャラや名前は左右反転しない */
+  @keyframes pickFlip { 0% { transform: perspective(1400px) rotateY(0deg); animation-timing-function: ease-in; } 49.99% { transform: perspective(1400px) rotateY(90deg); }
+        50% { transform: perspective(1400px) rotateY(-90deg); animation-timing-function: ease-out; } 100% { transform: perspective(1400px) rotateY(0deg); } }
   @keyframes pickShow { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
-  html[data-design="fantasy"].stage .card.pop { animation: pickFlip 1.1s ease-in-out both; }
+  html[data-design="fantasy"].stage .card.pop { animation: pickFlip 1.1s linear both; }
   html[data-design="fantasy"].stage .card.pop .art img, html[data-design="fantasy"].stage .card.pop .art .emo { animation: pickShow 1.1s steps(1, end) both; }
+  @keyframes mirrorGlint { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(120%) skewX(-20deg); } }
+  html[data-design="fantasy"].stage .card.pop .art::after { content: ""; display: block; position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; z-index: 2; pointer-events: none;
+        background: linear-gradient(90deg, transparent 22%, rgba(255,255,255,.88) 34%, rgba(255,255,255,.96) 62%, transparent 74%); animation: mirrorGlint .85s cubic-bezier(.45,.05,.35,1) .32s both; }
   /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：ファンタジーのBAN/PICKの配置、ファンタジーとゴシックのキャラの顔アップ */
   html[data-design="fantasy"].stage .card .art { --pk-hd: 36; --pk-top: 9; }          /* 顔アップ：顔の位置のデータで、頭の大きさ・高さをそろえる */
   html[data-design="gothic"].stage .card .art { --pk-hd: 28; --pk-top: 12; }
@@ -962,13 +968,14 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-design="fantasy"].stage .bar::before { display: none; }
   html[data-design="fantasy"].stage .surv, html[data-design="fantasy"].stage .hunt { display: block; flex: none; gap: 0; }
   html[data-design="fantasy"].stage .sq[style*="top: 680px"] { margin-top: 0; }
-  html[data-design="fantasy"].stage .surv .card { --s: 1.2; } html[data-design="fantasy"].stage .hunt .card { --s: 2; }
+  html[data-design="fantasy"].stage .surv .card { --s: 1.55; } html[data-design="fantasy"].stage .hunt .card { --s: 2.5; }
+  html[data-design="fantasy"].stage .sq, html[data-design="fantasy"].stage .hdr, html[data-design="fantasy"].stage .center { z-index: 6; }
   html[data-design="fantasy"].stage .card { position: absolute; width: calc(227px * var(--s)); height: calc(340px * var(--s)); margin: 0; }
-  html[data-design="fantasy"].stage .surv .card:nth-child(1) { left: 34px; top: 96px; }
-  html[data-design="fantasy"].stage .surv .card:nth-child(2) { left: 244px; top: 380px; }
-  html[data-design="fantasy"].stage .surv .card:nth-child(3) { left: 454px; top: 96px; }
-  html[data-design="fantasy"].stage .surv .card:nth-child(4) { left: 664px; top: 380px; }
-  html[data-design="fantasy"].stage .hunt .card { left: 1293px; top: 110px; }
+  html[data-design="fantasy"].stage .surv .card:nth-child(1) { left: 40px; top: 40px; }
+  html[data-design="fantasy"].stage .surv .card:nth-child(2) { left: 225px; top: 360px; }
+  html[data-design="fantasy"].stage .surv .card:nth-child(3) { left: 410px; top: 40px; }
+  html[data-design="fantasy"].stage .surv .card:nth-child(4) { left: 595px; top: 360px; }
+  html[data-design="fantasy"].stage .hunt .card { left: 1236px; top: 40px; }
   html[data-design="fantasy"].stage .card .art { left: calc(47px * var(--s)); top: calc(31px * var(--s)); width: calc(143px * var(--s)); height: calc(261px * var(--s));
         -webkit-mask: url("Fantasy/teamframe_color.png") calc(-47px * var(--s)) calc(-31px * var(--s)) / calc(227px * var(--s)) calc(340px * var(--s)) no-repeat; mask: url("Fantasy/teamframe_color.png") calc(-47px * var(--s)) calc(-31px * var(--s)) / calc(227px * var(--s)) calc(340px * var(--s)) no-repeat; }
   html[data-design="fantasy"].stage .card .cap { top: calc(276px * var(--s)); max-width: calc(300px * var(--s)); font-size: calc(20px * var(--s)); }
@@ -1287,7 +1294,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   /* BANされたキャラ（ゴシック以外）：まず中央に、キャラの顔を大きく出す → 赤い斜線が引かれて、白黒になる → BANの並びへ移る（全体で4.3秒。BANの手順は5秒） */
   html:not([data-design="gothic"]).stage .sq.pop.used { z-index: 40; animation: banMove 4.3s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
   html:not([data-design="gothic"]).stage .sq.pop.used img, html:not([data-design="gothic"]).stage .sq.pop.used .emo { animation: banGray 4.3s linear calc(var(--el, 0s) * -1) both; }
-  html:not([data-design="gothic"]).stage .sq.pop.used::after { animation: banSlash .4s ease-out calc(2.25s - var(--el, 0s)) both; }
+  html:not([data-design="gothic"]).stage .sq.pop.used::after { animation: banSlash .4s ease-out calc(2.25s - var(--el, 0s)) both, banSlashOut .86s linear calc(3.44s - var(--el, 0s)) forwards; }
   @keyframes banMove {
     0% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3); opacity: 0; }
     7% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(4.4); opacity: 1; }
@@ -1295,12 +1302,13 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     100% { transform: none; opacity: 1; }
   }
   @keyframes banGray { 0%, 60% { filter: none; } 66%, 100% { filter: grayscale(1) brightness(.7); } }
-  @keyframes banSlash { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes banSlash { from { clip-path: inset(0 100% 0 0); opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+  @keyframes banSlashOut { from { opacity: 1; } to { opacity: 0; } }       /* 下の並びへ移るあいだに、斜線はすっと消える */
   /* BANされたキャラ（ゴシック）：まず中央に、キャラの顔を大きく出す → 6秒後に斜線が引かれて、白黒になる → 画面の下の、BANの並びへ移る（全体で8.4秒。BANの手順は10秒） */
   html[data-design="gothic"].stage .sq.pop.used { z-index: 40; animation: gtBanMove 8.4s cubic-bezier(.3,.7,.2,1) calc(var(--el, 0s) * -1) both; }
   html[data-design="gothic"].stage .sq.pop.used img, html[data-design="gothic"].stage .sq.pop.used .emo { animation: gtBanGray 8.4s linear calc(var(--el, 0s) * -1) both; }
   html[data-design="gothic"].stage .sq.used::after { inset: auto; left: -4%; top: 100%; width: 150%; height: 4px; background: rgba(224,72,90,.95); box-shadow: 0 0 6px rgba(224,72,90,.7); transform-origin: 0 50%; transform: rotate(-45deg); }
-  html[data-design="gothic"].stage .sq.pop.used::after { transform: rotate(-45deg) scaleX(0); animation: gtBanSlash .45s ease-out calc(6.44s - var(--el, 0s)) both; }
+  html[data-design="gothic"].stage .sq.pop.used::after { transform: rotate(-45deg) scaleX(0); animation: gtBanSlash .45s ease-out calc(6.44s - var(--el, 0s)) both, banSlashOut 1.16s linear calc(7.24s - var(--el, 0s)) forwards; }
   @keyframes gtBanMove {
     0% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3); opacity: 0; }
     4.05% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(4.7); opacity: 1; }
@@ -1308,9 +1316,9 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     100% { transform: none; opacity: 1; }
   }
   @keyframes gtBanGray { 0%, 76.12% { filter: none; } 77.33%, 100% { filter: grayscale(1) brightness(.7); } }
-  @keyframes gtBanSlash { from { transform: rotate(-45deg) scaleX(0); } to { transform: rotate(-45deg) scaleX(1); } }
+  @keyframes gtBanSlash { from { transform: rotate(-45deg) scaleX(0); opacity: 1; } to { transform: rotate(-45deg) scaleX(1); opacity: 1; } }
   html[data-design="gothic"].stage.leaving .card, html[data-design="gothic"].stage.leaving .card.pop { animation: lanternUp 1.1s ease-in both; }
-  html[data-design="gothic"].stage.leaving .bpwrap .sq, html[data-design="gothic"].stage.leaving .bpwrap .hdr, html[data-design="gothic"].stage.leaving .bpwrap .center { animation: sinkOut 1.1s ease-in both; }
+  html[data-design="gothic"].stage.leaving .bpwrap .matchinfo, html[data-design="gothic"].stage.leaving .bpwrap .sq, html[data-design="gothic"].stage.leaving .bpwrap .hdr, html[data-design="gothic"].stage.leaving .bpwrap .center { animation: sinkOut 1.1s ease-in both; }
   html[data-design="gothic"].leaving #screen { animation: none; }
   .idle { padding: 30vh 1em 0; text-align: center; font-size: 1.8em; font-weight: 800; letter-spacing: .08em; color: var(--sub); }
   /* 優勝画面（CHAMPION）・インタビュー画面（INTERVIEW）：テーマカラーから作る。ファンタジー・ゴシックは、金の色と専用の文字で */
@@ -2827,6 +2835,41 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .center.haslg .vs .tm.lg { display: flex; align-items: center; justify-content: center; overflow: visible; }
   html[data-wimg][data-design="winter"].stage .center.haslg .sc div { font-size: 90px; }
   .bplg { width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(150,200,255,.35)); }
+  .bplg.auto { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(255,255,255,.75); background: var(--lgbg, #3a3f55); color: #fff; font-size: 26px; font-weight: 900; font-style: normal; letter-spacing: 0; text-shadow: 0 1px 4px #000; }
+  html[data-design].stage .center .vs .tm.lg { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; overflow: visible; }
+  html[data-design="gothic"].stage .center.haslg, html[data-design="fantasy"].stage .center.haslg, html[data-wimg][data-design="winter"].stage .center.haslg, html[data-wimg][data-design="winter"].stage .center.haslg:has(.map) { top: 852px; padding-top: 8px; }
+  html[data-design="gothic"].stage .center.haslg .vs, html[data-design="fantasy"].stage .center.haslg .vs, html[data-wimg][data-design="winter"].stage .center.haslg .vs { height: 90px; align-items: center; margin-bottom: 0; }
+  html[data-design="gothic"].stage .center.haslg .sc div, html[data-design="fantasy"].stage .center.haslg .sc div, html[data-wimg][data-design="winter"].stage .center.haslg .sc div { font-size: 86px; line-height: 1.05; }
+  html[data-design="rock"].stage .center.haslg .st { display: none; }          /* ロック：ロゴのぶん、点数が下に切れないように、途中の「BAN / PICK」は出さない */
+  html[data-design="rock"].stage .center.haslg .bplg { width: 62px; height: 62px; font-size: 22px; }
+  /* 🔒ユーザーによってデザインを確定済みのため変更不可、ユーザーによる明確な指示があれば可能。対象：BAN/PICKの上の試合とマップの表示・マップの演出・点数の枠のロゴ・BANの斜線の出し方 */
+  /* いまの試合（上の中央）：ラウンド・セット・MAP BAN・MAPを、1行ずつ */
+  .matchinfo { position: absolute; left: 780px; top: 22px; width: 460px; box-sizing: border-box; z-index: 6; padding: 10px 18px 12px; text-align: center; border-radius: 8px;
+        background: rgba(8,8,14,.8); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+  .matchinfo .mi-round { font-size: 24px; line-height: 1.3; color: var(--sub); letter-spacing: .08em; }
+  .matchinfo .mi-title { font-size: 40px; line-height: 1.3; font-weight: 900; color: var(--text); letter-spacing: .04em; }
+  .matchinfo .map { margin-top: 8px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); overflow-wrap: anywhere; }
+  .matchinfo .mb { height: 30px; font-size: 21px; line-height: 30px; white-space: nowrap; overflow: hidden; color: var(--sub); }
+  .matchinfo .mp { height: 46px; font-size: 34px; line-height: 46px; white-space: nowrap; overflow: hidden; font-weight: 900; color: var(--sub); }
+  .matchinfo .mp b { color: var(--text); }
+  .matchinfo .mbn { opacity: .85; }
+  .matchinfo .mb, .matchinfo .mp { display: grid; grid-template-columns: 200px minmax(0, 1fr); text-align: left; }
+  .matchinfo .k { text-align: right; white-space: nowrap; }
+  .matchinfo .v { white-space: nowrap; overflow: hidden; }
+  /* マップのBAN/PICKの演出：中央に大きく文字を出してから、上の表示へ縮みながら移る。BANは、中央に出している間だけ斜線を引き、上へ移るときに消す（上の表示の名前には、線を引かない） */
+  .mapfx { position: absolute; left: 960px; top: 430px; z-index: 45; pointer-events: none; white-space: nowrap; text-align: center; padding: 30px 130px 44px; transform: translate(-50%, -50%);
+        background: radial-gradient(closest-side, rgba(0,0,0,.86), rgba(0,0,0,.66) 62%, transparent); animation: mapFx 4.2s cubic-bezier(.45,0,.2,1) calc(var(--el, 0s) * -1) both; }
+  .mapfx .l { font-size: 50px; line-height: 1.3; font-weight: 800; letter-spacing: .22em; color: #ff8d97; text-shadow: 0 2px 10px #000; }
+  .mapfx.pick .l { color: var(--accent); }
+  .mapfx .n { font-size: 132px; line-height: 1.25; font-weight: 900; letter-spacing: .04em; color: #fff; text-shadow: 0 4px 22px #000; }
+  .mapfx .n { position: relative; display: inline-block; }
+  .mapfx.ban .n::after { content: ""; position: absolute; left: -24px; right: -24px; top: 12px; bottom: 12px; pointer-events: none;
+        background: linear-gradient(to top right, transparent calc(50% - 5px), rgba(224,72,90,.96) calc(50% - 5px), rgba(224,72,90,.96) calc(50% + 5px), transparent calc(50% + 5px));
+        animation: banSlash .4s ease-out calc(1.5s - var(--el, 0s)) both, banSlashOut .7s linear calc(3.02s - var(--el, 0s)) forwards; }
+  @keyframes mapFx { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 10%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        94% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(.18); } }
+  .matchinfo .mfx-wait { animation: mapFxIn .25s linear calc(3.95s - var(--el, 0s)) both; }
+  @keyframes mapFxIn { from { opacity: 0; } to { opacity: 1; } }
   html[data-wimg][data-design="winter"].stage .sq.bs, html[data-wimg][data-design="winter"].stage .sq.bh { width: 64px; height: 64px; }
   html[data-wimg][data-design="winter"].stage .sq.bs.i0 { left: 510px !important; top: 966px !important; }
   html[data-wimg][data-design="winter"].stage .sq.bs.i1 { left: 580px !important; top: 966px !important; }
@@ -2877,7 +2920,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
   html[data-wimg][data-design="winter"].stage .card { --k: calc(var(--dir, 1) * var(--amp, 1) * var(--ar, 1)); transform-origin: calc(312px * var(--s)) 0; animation: lanternDrop .75s calc(0s - var(--el, 0s)) cubic-bezier(.45, 0, .9, .6), lanternSwing 9.8s calc(.75s - var(--el, 0s)) ease-in-out, lanternIdle var(--per, 7s) calc(10.55s - var(--el, 0s)) ease-in-out infinite; }
   html[data-wimg][data-design="winter"].stage .card.empty { display: none; }
   html[data-wimg][data-design="winter"].stage.leaving .card, html[data-wimg][data-design="winter"].stage.leaving .card.pop { animation: lanternUp 1.1s ease-in both; }
-  html[data-wimg][data-design="winter"].stage.leaving .bpwrap .sq, html[data-wimg][data-design="winter"].stage.leaving .bpwrap .hdr, html[data-wimg][data-design="winter"].stage.leaving .bpwrap .center { animation: sinkOut 1.1s ease-in both; }
+  html[data-wimg][data-design="winter"].stage.leaving .bpwrap .matchinfo, html[data-wimg][data-design="winter"].stage.leaving .bpwrap .sq, html[data-wimg][data-design="winter"].stage.leaving .bpwrap .hdr, html[data-wimg][data-design="winter"].stage.leaving .bpwrap .center { animation: sinkOut 1.1s ease-in both; }
   html[data-wimg][data-design="winter"].leaving #screen { animation: none; }
   html[data-wimg][data-design="winter"].stage .card { clip-path: none; padding: 0; }
   html[data-wimg][data-design="winter"].stage .card::before, html[data-wimg][data-design="winter"].stage .card::after { display: none; }
@@ -3754,8 +3797,7 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     slots(lv.survivor_picks, k).forEach(function (it, i) { surv.appendChild(card(it, hasP ? ((it && it.p) || "") : (spn ? (spn[i] || "") : undefined), k)); });
     bar.appendChild(surv);
     var c = el("div", "center");
-    c.appendChild(el("div", "ttl", lv.title || ""));
-    var st = stSlot(lv, k); if (st) c.appendChild(st);                                   // 「STANDBY」の場所：マップが決まっていれば、MAP（ゴシック以外）
+    var st = stSlot(lv, k); if (st) c.appendChild(st);                                   // 途中は「BAN / PICK」。試合の名前とMAPは、上の中央（matchInfo）
     var vs = el("div", "vs");
     vs.appendChild(vsTeam(lv.survivor));
     vs.appendChild(el("div", "mid", "VS"));
@@ -3765,7 +3807,6 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     var role = el("div", "role");
     role.appendChild(el("span", null, "SURVIVOR")); role.appendChild(el("span", null, "HUNTER"));
     c.appendChild(role);
-    if (isLantern()) { var mi = mapInfo(lv, k); if (mi) c.appendChild(mi); }              // ランタンの配置：マップのBAN/PICKは、点数の枠の中、点数の上に
     var sc = el("div", "sc");
     [lv.survivor, lv.hunter].forEach(function (t) {
       var d = el("div", null, String((t && t.points) || 0));
@@ -3779,53 +3820,88 @@ html[data-design="winter"] .intro.enter .in-slash { -webkit-mask-image: linear-g
     (hp.length ? hp : [null]).forEach(function (it) { hunt.appendChild(card(it, lv.hunter_player === undefined ? undefined : (lv.hunter_player || ""), k)); });
     bar.appendChild(hunt);
     wrap.appendChild(bar);
+    var info = matchInfo(lv, k); if (info) wrap.appendChild(info);
     screenEl.replaceChildren(wrap);
+    fitMapRows(wrap);
+    mapPop(wrap, lv, k);
     if (winterStage()) { paintLanterns(wrap); wfAttach(wrap); }
     banPopLayout(wrap);                                                           // 位置が決まってから（画面に入れたあと）、中央との距離を測る
   }
 
-  // マップのBAN/PICK（決まったものから出す）：「MAP BAN：A・B」「MAP：C」。どちらもまだなら、出さない
+  // マップのBAN/PICK（決まったものから出す）：「MAP BAN：A・B」「MAP PICK：C」。どちらもまだなら、出さない
   function isGothic() { return root.getAttribute("data-design") === "gothic"; }
-  function isLantern() { return isGothic() || (winterStage() && root.hasAttribute("data-wimg")); }          // BAN/PICKが、ランタンの配置か
-  function vsTeam(t) {                                                                  // 点数の枠のチーム：ウィンターのランタンの配置で、ロゴを登録しているチームは、略称の文字の代わりにロゴ
-    var src = winterStage() && root.hasAttribute("data-wimg") ? logoSrc(t) : null;
-    if (!src) return el("div", "tm", teamName(t));
-    var d = el("div", "tm lg"), im = new Image();
-    im.className = "bplg"; im.alt = teamName(t); im.src = src; d.appendChild(im);
+  function isLantern() { return isGothic() || root.getAttribute("data-design") === "fantasy" || (winterStage() && root.hasAttribute("data-wimg")); }          // BAN/PICKが、上に吊るす配置（ランタン・鏡）か
+  function vsTeam(t) {                                                                  // 点数の枠のチーム：ロゴだけ（登録した画像。無ければ略称の自動ロゴ）。チーム名は出さない
+    var d = el("div", "tm lg"), src = logoSrc(t), lg;
+    if (src) { lg = new Image(); lg.className = "bplg"; lg.alt = teamName(t); lg.src = src; }
+    else {
+      lg = el("div", "bplg auto", teamName(t).slice(0, 3));
+      if (t && /^#[0-9a-fA-F]{6}$/.test(t.color || "")) lg.style.setProperty("--lgbg", t.color);
+    }
+    d.appendChild(lg);
     return d;
+  }
+  function matchRound(lv) { return [lv.round, lv.format].filter(Boolean).join("　"); }
+  function matchInfo(lv, k) {                                                           // 配信の画面：いまの試合（ラウンド・セット）と、MAPのBAN/PICKを、上の中央に行を分けて出す
+    var box = el("div", "matchinfo");
+    if (matchRound(lv)) box.appendChild(el("div", "mi-round", matchRound(lv)));
+    if (lv.title) box.appendChild(el("div", "mi-title", lv.title));
+    var mi = mapInfo(lv, k); if (mi) box.appendChild(mi);
+    return box.childNodes.length ? box : null;
+  }
+  function fitMapRows(wrap) {                                                          // 長いマップ名：行を増やさず、字を小さくして1行に収める（枠の大きさを変えない）
+    Array.prototype.forEach.call(wrap.querySelectorAll(".matchinfo .v"), function (row) {
+      var px = parseFloat(getComputedStyle(row).fontSize);
+      while (row.scrollWidth > row.clientWidth && px > 12) { px -= 1; row.style.fontSize = px + "px"; }
+    });
+  }
+  var MAP_FX = 4.2;                                                                     // マップの演出の長さ（秒）。BANの手順（5秒）より短く
+  function mapPop(wrap, lv, k) {                                                        // この手順で決まったマップ（BAN／決定）：中央に大きく出してから、上の表示へ収まる
+    var pick = lv.map && lv.map.s === k ? lv.map : null;
+    var items = pick ? [pick] : arr(lv.map_bans).filter(function (m) { return m && m.s === k; });
+    var box = wrap.querySelector(".matchinfo");
+    if (!items.length || !box) return;
+    var targets = Array.prototype.slice.call(box.querySelectorAll(pick ? ".mp b" : ".mbn[data-now]"));
+    if (!targets.length) return;
+    var el0 = replay ? Math.max(0, (NOW() - replay.start - stepStart(replay.lv, items[0].s)) / 1000) : 0;       // 画面を描き直しても、演出が最初からやり直しにならない
+    if (el0 >= MAP_FX) return;
+    var fx = el("div", "mapfx" + (pick ? " pick" : " ban"));
+    fx.appendChild(el("div", "l", pick ? "MAP PICK" : "MAP BAN"));
+    fx.appendChild(el("div", "n", items.map(function (m) { return m.name; }).join("・")));
+    var x = 0, y = 0, e = targets[0];                                                   // 収まる先（上の表示の中の名前）の中央
+    x += e.offsetWidth / 2; y += e.offsetHeight / 2;
+    while (e && e !== wrap) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    fx.style.setProperty("--dx", (x - 960) + "px"); fx.style.setProperty("--dy", (y - 430) + "px");
+    fx.style.setProperty("--el", el0.toFixed(2) + "s");
+    if (!pick) targets = targets.concat(Array.prototype.slice.call(box.querySelectorAll(".msep[data-now]")));      // 区切りの「・」も、名前と一緒に出す
+    targets.forEach(function (t) { t.classList.add("mfx-wait"); t.style.setProperty("--el", el0.toFixed(2) + "s"); });
+    wrap.appendChild(fx);
   }
   function mapInfo(lv, k) {
     var bans = arr(lv.map_bans).filter(function (m) { return m && m.s <= k; });
     var pick = lv.map && lv.map.s <= k ? lv.map : null;
-    if (!bans.length && !pick) return null;
+    var plan = kind === "stage" ? (lv.map_slots || {}) : {};                            // 配信の画面：手順にあるマップの行は、決まる前から場所を取る（枠の大きさを変えない）
+    var banRow = bans.length || plan.ban > 0, pickRow = pick || lv.map || plan.pick > 0;
+    if (kind !== "stage") { if (!bans.length && !pick) return null; pickRow = pick; }
+    else if (!banRow && !pickRow) return null;
     var mp = el("div", "map");
-    if (isLantern()) {                                                                   // ランタンの配置：点数の上に、1行で
-      if (bans.length) {
-        mp.appendChild(document.createTextNode("MAP BAN："));
-        bans.forEach(function (m, i) { if (i) mp.appendChild(document.createTextNode("・")); mp.appendChild(el("s", null, m.name)); });
-      }
-      if (pick) {
-        if (bans.length) mp.appendChild(document.createTextNode("　"));
-        mp.appendChild(document.createTextNode("MAP：")); mp.appendChild(el("b", null, pick.name));
-      }
-      return mp;
-    }
-    mp.className = "st map";                                                             // 「STANDBY」「BAN / PICK」の場所に、MAPを大きく（BANは、その上に小さく）
-    if (bans.length) {
+    if (kind !== "stage") mp.className = "st map";
+    if (banRow) {
       var mb = el("div", "mb");
-      mb.appendChild(document.createTextNode("MAP BAN："));
-      bans.forEach(function (m, i) { if (i) mb.appendChild(document.createTextNode("・")); mb.appendChild(el("s", null, m.name)); });
+      mb.appendChild(el("span", "k", "MAP BAN："));
+      var mbv = el("span", "v"); mb.appendChild(mbv);                                  // 見出しと名前の場所は固定：名前が増えても、文字が動かない
+      bans.forEach(function (m, i) { if (i) { var sp = el("span", "msep", "・"); if (m.s === k) sp.setAttribute("data-now", "1"); mbv.appendChild(sp); } var n = el("span", "mbn", m.name); if (m.s === k) n.setAttribute("data-now", "1"); mbv.appendChild(n); });
       mp.appendChild(mb);
     }
-    if (pick) {
+    if (pickRow) {
       var mpk = el("div", "mp");
-      mpk.appendChild(document.createTextNode("MAP：")); mpk.appendChild(el("b", null, pick.name));
+      mpk.appendChild(el("span", "k", "MAP PICK：")); var mpv = el("span", "v"); mpv.appendChild(el("b", null, pick ? pick.name : "")); mpk.appendChild(mpv);
       mp.appendChild(mpk);
     }
     return mp;
   }
   function stSlot(lv, k) {                                                               // 上の見出しの場所：マップが決まっていればMAP。なければ、途中は「BAN / PICK」・最後（待機）は、何も出さない（「STANDBY」の文字は、やめた）
-    var mi = isLantern() && kind === "stage" ? null : isGothic() ? null : mapInfo(lv, k);
+    var mi = kind === "stage" || isGothic() ? null : mapInfo(lv, k);
     if (mi) return mi;
     return k >= (lv.n_steps || 1) - 1 ? null : el("div", "st", "BAN / PICK");
   }
