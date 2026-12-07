@@ -792,8 +792,24 @@
     var MIN_N = 3, T = p.trend || {};
     function G(a) { return N(a); }
     function rate(a, inc) { a = A(a); var g = N(a); return g ? ((a[0] || 0) + (inc ? a[1] || 0 : 0)) / g : 0; }
-    function barRow(box, name, wdlv, inc) {                                              // 名前｜棒｜割合｜試合数｜参考：列の幅は固定（桁が違っても、ずれない）
-      var g = G(wdlv), q = rate(wdlv, inc), few = g < MIN_N;
+    function biased(row, inc) {                                                          // 1つのチームだけの結果か。理由の文（無ければ、空）。どのチームかは、データにも無い
+      var w = A(row.wdl), tm = A(row.tm), om = A(row.om), out = [];
+      if (tm[0] === 1) return ["この条件で試合をしたのは、ある1つのチームのみです。"];
+      if ((w[0] || 0) + (inc ? w[1] || 0 : 0) >= 2 && tm[inc ? 2 : 1] === 1) out.push("勝ったのは、ある1つのチームのみです。");
+      if ((w[2] || 0) >= 2 && om[1] === 1) out.push("相手の側で勝ったのは、ある1つのチームのみです。");
+      return out;
+    }
+    function oneTeam(r, row, inc) {                                                      // 行の下の「! 特定チームのみ」。押すと、説明が開く（列の幅は変えない）
+      var why = biased(row, inc); if (!why.length) return;
+      var w = e("div", null, "grid-column:1 / -1;margin-top:3px;min-width:0");
+      var b = e("button", "! 特定チームのみ", "font:inherit;font-size:11px;font-weight:700;cursor:pointer;color:var(--warn, #e0a83c);background:transparent;border:1px solid var(--warn, #e0a83c);border-radius:999px;padding:1px 8px");
+      var t = e("div", why.join("") + "1つのチームの作戦がはまっただけ、ということもあります。どのチームかは、公開しません。", "font-size:12px;color:var(--sub);margin-top:3px;overflow-wrap:anywhere");
+      t.hidden = true; b.type = "button"; b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", function () { t.hidden = !t.hidden; b.setAttribute("aria-expanded", t.hidden ? "false" : "true"); });
+      w.appendChild(b); w.appendChild(t); r.appendChild(w);
+    }
+    function barRow(box, name, row, inc) {                                              // 名前｜棒｜割合｜試合数｜参考：列の幅は固定（桁が違っても、ずれない）
+      var wdlv = row.wdl, g = G(wdlv), q = rate(wdlv, inc), few = g < MIN_N;
       var r = e("div", null, "display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) 3.2em 3em 2.8em;column-gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums");
       var n = e("div", null, "min-width:0;overflow-wrap:anywhere"); n.appendChild(typeof name === "string" ? chip(name) : name); r.appendChild(n);
       var track = e("div", null, "height:10px;border-radius:5px;background:var(--line);overflow:hidden");
@@ -801,6 +817,7 @@
       r.appendChild(e("div", Math.round(q * 100) + "%", "text-align:right;font-weight:700;white-space:nowrap"));
       r.appendChild(e("div", g + "戦", "text-align:right;white-space:nowrap"));
       var tag = e("div", null, "text-align:center"); if (few) tag.appendChild(e("span", "参考", "font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 3px;white-space:nowrap")); r.appendChild(tag);
+      oneTeam(r, row, inc);
       box.appendChild(r);
     }
     function ranked(list, inc) {                                                         // 3戦以上を、勝率の高い順。そのあとに「参考」（試合数の多い順）
@@ -813,7 +830,7 @@
     function bars(box, title, list, inc) {
       sub(box, title);
       if (!A(list).length) { box.appendChild(e("div", "まだ、ありません。", NONE)); return; }
-      var s = scroller(box); ranked(list, inc).forEach(function (r) { barRow(s, r.name, r.wdl, inc); });
+      var s = scroller(box); ranked(list, inc).forEach(function (r) { barRow(s, r.name, r, inc); });
     }
     function pickList(box, key, names) {                                                  // 顔を押して選ぶ
       if (!names.length) { box.appendChild(e("div", "まだ、ありません。", NONE)); return null; }
@@ -831,16 +848,54 @@
     }
     function pairs(inc) {                                                                 // サバイバーの2人組（同じ組を、2回数えない）
       var out = [];
-      A(T.survivors).forEach(function (s) { A(s.mate).forEach(function (m) { if (s.name < m.name) out.push({ a: s.name, b: m.name, wdl: m.wdl }); }); });
+      A(T.survivors).forEach(function (s) { A(s.mate).forEach(function (m) { if (s.name < m.name) out.push({ a: s.name, b: m.name, wdl: m.wdl, tm: m.tm, om: m.om }); }); });
       return out;
     }
     function pairName(r) { var w = e("div", null, "display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"); w.appendChild(chip(r.a)); w.appendChild(chip(r.b)); return w; }
-    function insights(inc) {                                                             // 気づき：3戦以上で、ふだんの勝率との差が大きいもの
+    var ONE = "は、ある1つのチームのみです";                                                  // 1チームの作戦が刺さっているだけ、ということが多いので、注意書きする
+    function pc(n, of) { return Math.round(n / of * 100) + "%"; }
+    function bpCards() {                                                                 // BAN・PICKから読めるもの（「警戒されている」で、弱いとは限らない）
+      var B = p.bp || {}, out = [];
+      function card(kind, x, text, label, who, note, map) {
+        out.push({ kind: kind, text: text, label: label, q: x.n / x.of, g: x.of, count: "（" + x.of + "回中" + x.n + "回）", note: note || "", map: map || "",
+          warn: x.t === 1 && who ? "※" + who + ONE : "", score: x.n / x.of });
+      }
+      function usual(x, name, lead) { var b = A(x.base); return b[1] ? name + "は、" + lead + pc(b[0], b[1]) + "（" + b[1] + "回中" + b[0] + "回）" : ""; }
+      A(B.map_pick).forEach(function (x) { card("map_pick_" + x.side, x, x.map + "では、" + x.name + "がよく出る", x.map + "で使われた割合", "そのマップで使ったの", usual(x, x.name, "全マップでは"), x.map); });
+      A(B.map_ban).forEach(function (x) { card("map_ban_" + x.side, x, x.map + "では、" + x.name + "がよくBANされる", x.map + "でBANされた割合", "そのマップでBANしたの", usual(x, x.name, "全マップでは"), x.map); });
+      A(B.hunter_map_bans).forEach(function (x) { card("hunter_map", x, x.name + "を使う側は、" + x.other + "を避けている", x.other + "をBANした割合", "そうBANしたの", "", x.other); });
+      A(B.hunter_bans).forEach(function (x) { card("ban_hunter", x, x.name + "を使う側は、" + x.other + "を警戒している", x.other + "をBANした割合", "そうBANしたの", usual(x, x.other, "全体では")); });
+      A(B.reaction).forEach(function (x) { card("reaction", x, x.name + "がPICKされると、" + x.other + "が警戒される", "そのあと" + x.other + "がBANされた割合", "そうBANしたの", usual(x, x.other, "全体では")); });
+      A(B.first_ban).forEach(function (x) { card("first_ban", x, x.name + "は、真っ先にBANされやすい", "最初のBANで選ばれた割合", "最初にBANしたの"); });
+      A(B.first_pick).forEach(function (x) { card("first_pick", x, x.name + "は、真っ先にPICKされやすい", "最初のPICKで選ばれた割合", "最初にPICKしたの"); });
+      return out;
+    }
+    function tipGrid(box, tips) {
+      var grid = e("div", null, "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px");
+      tips.forEach(function (x) {
+        var c = e("div", null, "border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0");
+        c.appendChild(e("div", x.text, "font-weight:800;font-size:14px;overflow-wrap:anywhere"));
+        c.appendChild(e("div", x.label, "font-size:12px;color:var(--sub);margin-top:6px;overflow-wrap:anywhere"));
+        var big = e("div", Math.round(x.q * 100) + "%", "font-size:26px;font-weight:800;font-variant-numeric:tabular-nums");
+        big.appendChild(e("span", x.count || "（" + x.g + "戦）", "font-size:13px;font-weight:700")); c.appendChild(big);
+        if (x.note) c.appendChild(e("div", x.note, "font-size:12px;color:var(--sub)"));
+        if (x.warn) c.appendChild(e("div", x.warn, "font-size:12px;margin-top:6px;color:var(--warn, #e0a83c);overflow-wrap:anywhere"));
+        grid.appendChild(c);
+      });
+      box.appendChild(grid);
+    }
+    function insights(inc) {                                                             // 気づき：3戦以上で、ふだんの勝率との差が大きいもの（種類ごとに3つまで）
       var list = [];
       function find(kind, owner, others, make) {
         A(others).forEach(function (o) {
+          var map = /マップ$/.test(kind), tm = A(o.tm), om = A(o.om);
+          function warn(up) {
+            if (up) return tm[inc ? 2 : 1] === 1 ? "※" + (map ? o.name + "で" + owner.name + "を使って" : owner.name + "で" + o.name + "に") + "勝利したの" + ONE : "";
+            if (tm[0] === 1) return "※" + (map ? o.name + "で" + owner.name + "を使ったの" : o.name + "を相手に" + owner.name + "を使ったの") + ONE;
+            return om[1] === 1 ? "※" + (map ? o.name + "で" : o.name + "がいる試合で") + owner.name + "に勝ったの" + ONE : "";
+          }
           var g = G(o.wdl), q = rate(o.wdl, inc), base = rate(owner.wdl, inc), diff = q - base;
-          if (g >= MIN_N && G(owner.wdl) > g && Math.abs(diff) >= 0.2) list.push({ kind: kind, text: make(owner.name, o.name, diff > 0), q: q, note: g + "戦。" + owner.name + "の全体では" + Math.round(base * 100) + "%", up: diff > 0, score: Math.abs(diff) * Math.sqrt(g) });
+          if (g >= MIN_N && G(owner.wdl) > g && Math.abs(diff) >= 0.2) list.push({ kind: kind, text: make(owner.name, o.name, diff > 0), q: q, g: g, note: "全体では" + Math.round(base * 100) + "%（" + G(owner.wdl) + "戦）", up: diff > 0, label: owner.name + "の勝率", warn: warn(diff > 0), score: Math.abs(diff) * Math.sqrt(g) });
         });
       }
       A(T.hunters).forEach(function (h) {
@@ -853,10 +908,12 @@
       });
       pairs(inc).forEach(function (r) {
         var g = G(r.wdl), q = rate(r.wdl, inc);
-        if (g >= MIN_N && q >= 0.65) list.push({ kind: "組み合わせ", text: r.a + "と" + r.b + "は、好相性", q: q, note: g + "戦", up: true, score: (q - 0.4) * Math.sqrt(g) });
+        if (g >= MIN_N && q >= 0.65) list.push({ kind: "組み合わせ", text: r.a + "と" + r.b + "は、好相性", q: q, g: g, note: "", up: true, label: "組み合わせた時の勝率", warn: A(r.tm)[inc ? 2 : 1] === 1 ? "※" + r.a + "と" + r.b + "を組み合わせて勝利したの" + ONE : "", score: (q - 0.4) * Math.sqrt(g) });
       });
+      list = list.concat(bpCards());
       var count = {};
-      return list.sort(function (a, b) { return b.score - a.score; }).filter(function (x) { count[x.kind] = (count[x.kind] || 0) + 1; return count[x.kind] <= 3; });
+      return list.sort(function (a, b) { return b.g - a.g || b.score - a.score; })   // 試合数が多い（信用できる）ものから。同じなら、差が大きいものから
+        .filter(function (x) { count[x.kind] = (count[x.kind] || 0) + 1; return count[x.kind] <= 3; });
     }
     function drawTrend(to) {
       var box = sec(to, "傾向", "このキャラはどのマップ・相手に強いか。" + MIN_N + "戦より少ないものは「参考」です（試合数が少ないので、目安にしてください）。");
@@ -873,21 +930,16 @@
       if (view === "tips") {
         var tips = insights(inc);
         if (!tips.length) { body.appendChild(e("div", "まだ、はっきりした傾向はありません（" + MIN_N + "戦以上の組み合わせが増えると、出てきます）。", NONE)); return; }
-        var grid = e("div", null, "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px");
-        tips.forEach(function (x) {
-          var c = e("div", null, "border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0");
-          c.appendChild(e("div", x.kind, "font-size:11px;font-weight:700;color:" + (x.up ? "var(--ok, #45c07c)" : "var(--ng, #ff7070)")));
-          c.appendChild(e("div", x.text, "font-weight:800;font-size:14px;overflow-wrap:anywhere"));
-          c.appendChild(e("div", Math.round(x.q * 100) + "%", "font-size:26px;font-weight:800;font-variant-numeric:tabular-nums"));
-          c.appendChild(e("div", x.note, "font-size:12px;color:var(--sub)")); grid.appendChild(c);
-        });
-        body.appendChild(grid); return;
+        tipGrid(body, tips);
+        body.appendChild(e("div", "BANの数は「警戒されている」という意味で、そのキャラが強い・弱いとは限りません。", NONE)); return;
       }
       if (view === "map") {
         var maps = []; A(T.hunters).concat(A(T.survivors)).forEach(function (c) { A(c.maps).forEach(function (m) { if (maps.indexOf(m.name) < 0) maps.push(m.name); }); });
         var mp = pickList(body, "map", maps); if (!mp) return;
+        var here = bpCards().filter(function (x) { return x.map === mp; });
+        if (here.length) { sub(body, "このマップのBAN・PICK"); tipGrid(body, here); }
         [["hunters", "このマップのハンターの勝率"], ["survivors", "このマップのサバイバーの勝率"]].forEach(function (k) {
-          bars(body, k[1], A(T[k[0]]).map(function (c) { var m = A(c.maps).filter(function (x) { return x.name === mp; })[0]; return m ? { name: c.name, wdl: m.wdl } : null; }).filter(Boolean), inc);
+          bars(body, k[1], A(T[k[0]]).map(function (c) { var m = A(c.maps).filter(function (x) { return x.name === mp; })[0]; return m ? { name: c.name, wdl: m.wdl, tm: m.tm, om: m.om } : null; }).filter(Boolean), inc);
         });
         return;
       }
@@ -903,7 +955,7 @@
       if (view === "pair") {
         var list = ranked(pairs(inc), inc);
         if (!list.length) { body.appendChild(e("div", "まだ、ありません。", NONE)); return; }
-        var sc = scroller(body); list.forEach(function (r) { barRow(sc, pairName(r), r.wdl, inc); }); return;
+        var sc = scroller(body); list.forEach(function (r) { barRow(sc, pairName(r), r, inc); }); return;
       }
       A(mine.members).slice().sort(function (a, b) { return (b.me ? 1 : 0) - (a.me ? 1 : 0); }).forEach(function (r) {
         var d = fold(body, "tr-" + r.name, r.name + (r.me ? "（あなた）" : "")); if (!A(r.chars).length && !A(r.schars).length) { d.appendChild(e("div", "まだ、キャラの記録がありません。", NONE)); return; }
