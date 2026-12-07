@@ -2350,21 +2350,34 @@
     d.appendChild(liveMsg());
     show();
   }
+  function closedMenu(d) {                                                            // 募集していない間（受け付けの前・終わった大会）の ☰ メニュー
+    var mb = document.getElementById("menubtn"), k = d && /^[A-Za-z0-9]{12}$/.test(d.rulebook || "") ? d.rulebook : "";
+    mb.hidden = !k; mb.textContent = "☰ メニュー"; mb.style.color = "";
+    var close = function () { MENU_OPEN = false; ["menupanel", "menushade"].forEach(function (i) { var x = document.getElementById(i); if (x) x.remove(); }); };
+    if (!k) { close(); return; }
+    mb.onclick = function () {
+      if (document.getElementById("menupanel")) { close(); return; }
+      MENU_OPEN = true;
+      var sh = el("div"); sh.id = "menushade"; sh.addEventListener("click", close); document.body.appendChild(sh);
+      var pn = el("div"); pn.id = "menupanel";
+      var mh = el("div", ""); mh.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px"; mh.appendChild(el("h2", "", "☰ メニュー"));
+      var mx = el("button", "", "✕"); mx.type = "button"; mx.setAttribute("aria-label", "メニューを閉じる"); mx.style.cssText = "padding:4px 12px;font-size:20px;line-height:1"; mx.addEventListener("click", close); mh.appendChild(mx); pn.appendChild(mh);
+      if (d.stats) { var sb = el("button", "on", "📊 大会結果・集計"); sb.type = "button"; sb.addEventListener("click", function () { close(); window.scrollTo(0, 0); }); pn.appendChild(sb); }
+      var hb = el("button", "", "🏠 大会ホームページ・ルール"); hb.type = "button";
+      hb.addEventListener("click", function () { try { localStorage.setItem("rb_back:" + k, location.href); } catch (e) { /* そのまま */ } location.href = "rulebook.html?t=" + k; });
+      pn.appendChild(hb); document.body.appendChild(pn);
+    };
+  }
   var LASTSIG = "";
   function load() {
     fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.closed) {                                                             // 募集が終わった（抽選のあとなど）：大会ルールだけは、読めるように
-        var ld = document.getElementById("lead"); ld.textContent = ONLY ? "いまは、キャスター日程を使えません。" : d && d.finished ? "この大会は終了しました。大会のホームページ・ルールは、下のボタンから見られます。" : "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
+        var ld = document.getElementById("lead"); ld.textContent = ONLY ? "いまは、キャスター日程を使えません。" : d && d.finished ? "" : "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
         if (d && d.title) document.getElementById("ttl").textContent = d.title;
-        if (d && /^[A-Za-z0-9]{12}$/.test(d.rulebook || "") && !document.getElementById("rbopen")) {
-          var rr = el("div", "row"), rbtn = el("button", "go", "📖 大会ルールを見る"); rbtn.type = "button"; rbtn.id = "rbopen";
-          rbtn.addEventListener("click", function () { try { localStorage.setItem("rb_back:" + d.rulebook, location.href); } catch (e) { /* そのまま */ } location.href = "rulebook.html?t=" + d.rulebook; });
-          rr.appendChild(rbtn); ld.parentNode.insertBefore(rr, ld.nextSibling);
-        }
+        D = d || D; if (!ONLY) closedMenu(d);                                        // 募集していない間も、☰ メニューから行き先を選ぶ
         if (d && d.stats && !ONLY) { document.getElementById("mine").textContent = ""; document.getElementById("grid").textContent = ""; document.getElementById("empty").hidden = true; finishedView(d); }
         return;
       }
-      var rbo = document.getElementById("rbopen"); if (rbo) rbo.parentNode.remove();      // 募集がまた始まった
       var fbx = document.getElementById("finbox"); if (fbx) fbx.remove();
       D = d; loadRulebook(); if (me && d.cs) admInit();
       var r = d.result;
