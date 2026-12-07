@@ -862,6 +862,14 @@
       var dw0 = el("div", "hm");
       dw0.appendChild(hmSec("📅 大会日時", datesBox(arr0(t.dates), t.dates_note))); main.appendChild(dw0); navButtons(main); return;
     }
+    if (t.builtin === "stats") {                                                         // 📊 集計：全体とTop3だけ（自分のチームの分は、本人用のURLのエントリーのページ）
+      var sw = el("div", "stw"); main.appendChild(sw);
+      var sb = backUrl(), nt = el("div", "msg", "自分のチームの集計（チーム全体・チーム内の選手ごと）は、チームの選手・リーダー・マネージャーだけが、メンバー募集のページの「📊 集計」で見られます。");
+      sw.appendChild(nt);
+      if (sb) { try { var su = new URL(sb); su.searchParams.set("p", "stats"); var sa = el("a", "", "📊 自分のチームの集計を見る"); sa.href = su.href; sa.style.cssText = "display:inline-block;margin:6px 0 12px;font-weight:700"; sw.appendChild(sa); } catch (e) { /* リンクは出さない */ } }
+      if (t.stats) sw.appendChild(RBF.statsView(t.stats, null)); else sw.appendChild(el("div", "msg", "集計を読み込めませんでした。"));
+      navButtons(main); return;
+    }
     if (t.builtin === "flow") { var fw = el("div", "flw"); main.appendChild(fw); drawFlow(fw, t.flow || {}); navButtons(main); return; }
     var secs = t.sections || [], c = counts(t);
     var tl = el("div", "tools"); tl.appendChild(el("span", "prog", secs.length ? (c[0] === c[1] ? "✓ このタブは全部読みました" : "読んだ：" + c[0] + " / " + c[1]) : ""));

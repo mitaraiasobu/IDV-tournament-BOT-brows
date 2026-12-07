@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>エントリー</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://cdn.discordapp.com https://media.discordapp.net; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self' https://cdn.discordapp.com https://media.discordapp.net; connect-src https:; base-uri 'none'; form-action 'none'">
 <!--
   メンバー募集のページ（どの大会にも共通の1枚）。
   ・URLの ?t=（募集用の12文字）で、window.TOURNAMENT_DATA_BASE ＋ その12文字 .json（BOTが書いた、募集中のチーム）を読む。
@@ -240,6 +240,60 @@
       if (!PROFOPEN && PAGE !== "profile") PF = null;                                 // 開いていなければ、いまの内容で入れ直す（ページで書いている途中は、消さない）
       return true;
     }).catch(function () { me.wait = false; return true; });
+  }
+  function openSealed(blob) {                                                         // 📊 自分のチームの集計を、本人の鍵で開く（core/stats_page.py の seal と同じ作り方：使い捨ての値16バイト + 暗号文）
+    var raw = atob(blob), all = new Uint8Array(raw.length), key = hexb(me.key), jobs = [];
+    for (var i = 0; i < raw.length; i++) all[i] = raw.charCodeAt(i);
+    var nonce = all.subarray(0, 16), ct = all.subarray(16);
+    for (var b = 0; b * 32 < ct.length; b++) { var m = new Uint8Array(key.length + 22); m.set(key); m[key.length] = 115; m[key.length + 1] = 120; m.set(nonce, key.length + 2); m[key.length + 20] = (b >> 8) & 255; m[key.length + 21] = b & 255; jobs.push(crypto.subtle.digest("SHA-256", m)); }
+    return Promise.all(jobs).then(function (hs) {
+      var out = new Uint8Array(ct.length);
+      for (var i = 0; i < ct.length; i++) out[i] = ct[i] ^ new Uint8Array(hs[Math.floor(i / 32)])[i % 32];
+      return JSON.parse(new TextDecoder().decode(out));
+    });
+  }
+  var SX_SEEN = "";
+  function unwrapStats() {                                                            // 戻り値：中身が変わったら true
+    var u = U(), blob = me && me.key && u && u.sx ? u.sx : "";
+    if (blob === SX_SEEN) return Promise.resolve(false);
+    SX_SEEN = blob;
+    if (!blob) { if (me) me.sx = null; return Promise.resolve(true); }
+    return openSealed(blob).then(function (o) { me.sx = o; return true; }).catch(function () { me.sx = null; return true; });      // 前のURL（古い鍵）では、開けない
+  }
+  var FIN_SIG = "", FIN_ERR = "";
+  function finishedView(d) {                                                          // 募集していない間（受け付けの前・終わった大会）：📊 全体の集計とTop3は、だれでも。本人用のURLなら、自分のチームの分も（アカウントパスワードがあれば、確かめてから）
+    D = d;
+    var box = document.getElementById("finbox");
+    if (!box) { box = el("div"); box.id = "finbox"; var at = document.getElementById("mine"); at.parentNode.insertBefore(box, at); }
+    var u = U(), locked = !!(me && me.key && u && u.sx && u.pwv);
+    var check = locked && PH ? verOf(PH).then(function (v) { return v === u.pwv; }) : Promise.resolve(!locked);
+    check.then(function (open) {
+      return (open ? unwrapStats() : Promise.resolve(false)).then(function () {
+        var mineS = open && me && u && u.sx ? me.sx : null;
+        var sig = JSON.stringify([d.stats, mineS, open, FIN_ERR]);
+        if (sig === FIN_SIG && box.firstChild) return;                                 // 4秒ごとの読み直しで、入力中の欄を消さない
+        FIN_SIG = sig; box.textContent = "";
+        if (!d.stats || !window.RBF || !RBF.statsView) return;
+        var c = el("div", "card"); c.appendChild(el("h2", "", "📊 大会結果・集計"));
+        if (me && !open) {
+          c.appendChild(el("div", "lead", "あなたのチームの集計を見るには、アカウントパスワードを入れてください。忘れたときは、Discordの「大会結果・集計」ボタンから、URLを作り直してください。"));
+          var i = el("input"); i.type = "password"; i.maxLength = 20; i.autocomplete = "current-password";
+          var go = el("button", "go", "開く"); go.type = "button";
+          go.addEventListener("click", function () {
+            phOf(i.value).then(function (ph) { return verOf(ph).then(function (v) {
+              if (v !== u.pwv) { FIN_ERR = "アカウントパスワードが違います。"; } else { PH = ph; FIN_ERR = ""; try { sessionStorage.setItem("rc_ph_" + me.uid, ph); } catch (e) { /* そのまま */ } }
+              finishedView(D);
+            }); });
+          });
+          i.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) go.click(); });
+          var r = el("div", "row"); r.appendChild(i); r.appendChild(go); c.appendChild(r);
+          if (FIN_ERR) c.appendChild(el("div", "badtxt", "⚠ " + FIN_ERR));
+        } else if (!mineS) {
+          c.appendChild(el("div", "lead", me ? "全体の集計と、勝率Top3です。自分のチームの集計は、この大会のチームの選手・リーダー・マネージャーだけに出ます（開いた直後は、少し待つと出ます）。" : "全体の集計と、勝率Top3です。自分のチームの集計は、Discordの「大会結果・集計」ボタンから開くと見られます。"));
+        }
+        c.appendChild(RBF.statsView(d.stats, mineS)); box.appendChild(c);
+      });
+    });
   }
   function teamName(id) { return ((D && D.team_names) || {})[String(id)] || ("チーム" + id); }
   var EXF = { survivor: "サバイバー", hunter: "ハンター", both: "どちらでも/両陣営OK", both_only: "必ず両陣営" };
@@ -1079,7 +1133,7 @@
   var OFF_TEXT = "エントリー・情報編集期間は終了しました。";
   function offPages(u, list) {                                                       // 期間が終わったら：選手の項目は暗くする。キャスター・モデレーター・マネージャー・問い合わせは、いつでも
     if (!(D && D.locked)) return list;
-    var keep = { manager: 1, caster: 1, moderator: 1, inquiry: 1 };
+    var keep = { manager: 1, caster: 1, moderator: 1, inquiry: 1, stats: 1 };          // 集計は、大会が終わっても、いつでも
     if (u && u.leader) keep.team = 1;                                                 // リーダーの交代は、いつでも
     return list.map(function (p) { return keep[p[0]] ? p : [p[0], p[1], false, OFF_TEXT]; });
   }
@@ -1087,7 +1141,7 @@
     if (!me) {                                                                         // 公開用のURL：チーム一覧と大会ルールだけ（ほかは、本人用のURLで）
       var nm = "Discordのエントリーボタンから開くと使えます";
       return [["profile", "🪪 あなたの選手情報", false, nm], ["home", "🏠 チームへ応募", true], ["create", "🆕 チーム作成", false, nm], ["wishes", "📨 あなたの応募", false, nm],
-              ["manager", "🧑‍💼 マネージャー登録", false, nm], ["caster", "🎙 キャスター", false, nm], ["moderator", "🛡 モデレーター", false, nm], ["inquiry", "💬 お問い合わせ", false, nm]];
+              ["stats", "📊 集計", true], ["manager", "🧑‍💼 マネージャー登録", false, nm], ["caster", "🎙 キャスター", false, nm], ["moderator", "🛡 モデレーター", false, nm], ["inquiry", "💬 お問い合わせ", false, nm]];
     }
     var lead = !!(u && u.leader), member = !!(u && u.team), mgr = !!(u && u.mteam), ok = !!(me && me.prof && u && u.pf_ok);
     var pend = u && u.leader ? arr(u.apps).filter(function (a) { return a.status === "pending"; }).length : 0;
@@ -1099,11 +1153,20 @@
     out.push(lead ? ["recruit", "📝 募集投稿・届いた応募" + (pend ? "（" + pend + "）" : ""), true]            // リーダー：募集投稿（届いた応募も、ここ）／そうでない人：あなたの応募
                   : ["wishes", "📨 あなたの応募", !!(u && arr(u.wishes).length), "まだ、どのチームにも応募していません"]);
     return offPages(u, out.concat([
+      ["stats", "📊 集計", true],
       ["manager", "🧑‍💼 マネージャー登録", !lead && !member, "チームのリーダー・選手は、マネージャーになれません"],
       ["caster", "🎙 キャスター", !!(D && D.staff && D.staff.caster), "この大会では、いま募集していません"],
       ["moderator", "🛡 モデレーター", !!(D && D.staff && D.staff.moderator), "この大会では、いま募集していません"],
       ["inquiry", "💬 お問い合わせ", true],
     ]));
+  }
+  function statsPage(mine) {                                                          // 📊 集計：全体とTop3は、だれでも。自分のチームの分は、チームの選手・リーダー・マネージャーが、本人用のURLで（データの中の、本人の鍵で包んだ分）
+    var c = el("div", "card"); c.appendChild(el("h2", "", "📊 集計"));
+    var st = D.stats, mineS = me && me.sx ? me.sx : null;
+    c.appendChild(el("div", "lead", mineS ? "あなたのチームの集計と、全体の集計です。大会の前でも後でも、いつでも見られます。"
+      : me ? "全体の集計と、勝率Top3です。自分のチームの集計は、チームの選手・リーダー・マネージャーだけが見られます。" : "全体の集計と、勝率Top3です。自分のチームの集計は、Discordのエントリーボタンから開くと見られます。"));
+    if (st && window.RBF && RBF.statsView) c.appendChild(RBF.statsView(st, mineS)); else c.appendChild(el("div", "msg", "集計を読み込めませんでした。"));
+    mine.appendChild(c);
   }
   function needsAttention(u, key) {                                                  // メニューの赤い❗：チーム情報に未登録のものがある／返事待ちの応募が届いている
     if (!u || D.locked) return false;
@@ -1981,7 +2044,7 @@
       var jt = el("button", "", "🆕 チーム作成"); jt.type = "button"; jt.addEventListener("click", joinPrompt); jr.appendChild(jt);
       jc.appendChild(jr); mine.appendChild(jc);
     }
-    if (D.locked && (!me || PAGE === "home" || !pages(u).some(function (pg) { return pg[0] === PAGE && pg[2]; }))) {
+    if (D.locked && PAGE !== "stats" && (!me || PAGE === "home" || !pages(u).some(function (pg) { return pg[0] === PAGE && pg[2]; }))) {
       mine.appendChild(el("div", "subwarn", "🔒 " + OFF_TEXT));
       if (me) mine.appendChild(el("div", "lead", "キャスター・モデレーター・マネージャーは、右上の「☰ メニュー」から、いつでも使えます。"));
     }
@@ -1990,7 +2053,7 @@
       mine.appendChild(el("div", "subwarn", "⚠ 短い間に加入・脱退をくり返したため、クールタイム中です（あと約" + Math.floor(lm / 60) + "時間" + (lm % 60) + "分）。そのあいだは、応募・チーム作りはできません。"));
     }
     if (me && !pages(u).some(function (pg) { return pg[0] === PAGE && pg[2]; })) PAGE = "home";        // そのページが無くなった（チームを抜けた など）：最初のページへ
-    var PG = me ? PAGE : "home"; var params0 = new URLSearchParams(location.search);
+    var PG = me ? PAGE : PAGE === "stats" ? "stats" : "home"; var params0 = new URLSearchParams(location.search);
     try { var su = new URL(location.href); if (PG === "home") su.searchParams.delete("p"); else su.searchParams.set("p", PG); su.searchParams.delete("go"); if (su.href !== location.href) { if (su.searchParams.get("p") !== params0.get("p") && !POPPING) history.pushState(null, "", su.href); else history.replaceState(null, "", su.href); } POPPING = false; } catch (e) { /* そのまま */ }          // いま開いているタブを、URLに残す（?p=caster）
     var pgName = (pages(u).filter(function (pg) { return pg[0] === PG; })[0] || [])[1];
     if (PG === "team") { if (u && u.leader) { if (D.locked) offTeamView(mine, u); else teamInfoView(mine, u); } else if (u && u.team) memberView(mine, u); }
@@ -2003,6 +2066,7 @@
     if (PG === "profile") { var pfw = el("div"); if ((KIND || (u || {}).kind) === "manager") mgrForm(pfw); else profForm(pfw, false);
       if (!(u || {}).leader && !(u || {}).team && !(u || {}).mteam) { var swm2 = el("button", "", (KIND || (u || {}).kind) === "manager" ? "🎮 選手として登録する に切り替える" : "🧑‍💼 マネージャーとして登録する に切り替える"); swm2.type = "button"; swm2.addEventListener("click", function () { KIND = (KIND || (u || {}).kind) === "manager" ? "player" : "manager"; PF = null; render(); }); var swr2 = el("div", "row"); swr2.appendChild(swm2); pfw.appendChild(swr2); }
       mine.appendChild(pfw); }
+    if (PG === "stats") statsPage(mine);
     if (PG === "wishes" && u) wishesView(mine, u);
     if (PG === "create" && u && !u.leader && !u.team) {
       if (arr(u.wishes).some(function (w) { return w.status === "pending" || w.status === "approved"; })) mine.appendChild(el("div", "notice", "応募中のチームがあるあいだは、チームを作れません（「📨 あなたの応募」で取り消してから作ってください）。"));
@@ -2060,7 +2124,7 @@
       : u && u.leader ? "あなたはチームリーダーです。"
       : u && u.team ? "あなたは、もうチームに入っています。下は、いま募集しているチームの一覧です（応募するときは、先に脱退してください）。"
       : "あなたに合うチームを、上に並べています。カードを押して、内容を見てから応募してください（同時に" + (D.max_wishes || 3) + "チームまで）。";
-    if (me && PG !== "home") { document.getElementById("empty").hidden = true; document.getElementById("lead").textContent = ""; if (OPEN != null) dialog(DSTEP); else if (SKIND && PAGE !== SKIND && !document.getElementById("ov")) staffDialog(); else if (PROFOPEN) openProfile(); return; }   // ほかのページ：チームの一覧は出さない
+    if ((me || PG === "stats") && PG !== "home") { document.getElementById("empty").hidden = true; document.getElementById("lead").textContent = ""; if (OPEN != null) dialog(DSTEP); else if (SKIND && PAGE !== SKIND && !document.getElementById("ov")) staffDialog(); else if (PROFOPEN) openProfile(); return; }   // ほかのページ：チームの一覧は出さない
     var teams = arr(D.teams).slice();
     var rank = { open: 0, extra: 1, done: 2, full: 2, closed: 3 };
     teams.forEach(function (t) { t._fit = fits(t); });
@@ -2290,16 +2354,18 @@
   function load() {
     fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.closed) {                                                             // 募集が終わった（抽選のあとなど）：大会ルールだけは、読めるように
-        var ld = document.getElementById("lead"); ld.textContent = ONLY ? "いまは、キャスター日程を使えません。" : "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
+        var ld = document.getElementById("lead"); ld.textContent = ONLY ? "いまは、キャスター日程を使えません。" : d && d.finished ? "この大会は終了しました。大会のホームページ・ルールは、下のボタンから見られます。" : "いまは、メンバー募集を受け付けていません（大会の設定・組み合わせの抽選のあとなど）。";
         if (d && d.title) document.getElementById("ttl").textContent = d.title;
         if (d && /^[A-Za-z0-9]{12}$/.test(d.rulebook || "") && !document.getElementById("rbopen")) {
           var rr = el("div", "row"), rbtn = el("button", "go", "📖 大会ルールを見る"); rbtn.type = "button"; rbtn.id = "rbopen";
           rbtn.addEventListener("click", function () { try { localStorage.setItem("rb_back:" + d.rulebook, location.href); } catch (e) { /* そのまま */ } location.href = "rulebook.html?t=" + d.rulebook; });
           rr.appendChild(rbtn); ld.parentNode.insertBefore(rr, ld.nextSibling);
         }
+        if (d && d.stats && !ONLY) { document.getElementById("mine").textContent = ""; document.getElementById("grid").textContent = ""; document.getElementById("empty").hidden = true; finishedView(d); }
         return;
       }
       var rbo = document.getElementById("rbopen"); if (rbo) rbo.parentNode.remove();      // 募集がまた始まった
+      var fbx = document.getElementById("finbox"); if (fbx) fbx.remove();
       D = d; loadRulebook(); if (me && d.cs) admInit();
       var r = d.result;
       if (ADM_WAIT && r && r.nonce === ADM_WAIT) {                                    // 管理者かどうかの返事（静かに受け取る）
@@ -2341,6 +2407,7 @@
         return;
       }
       var sg = JSON.stringify(d, function (k, v) { return k === "at" ? undefined : v; });             // 公開した時刻だけが変わっても、描き直さない
+      unwrapStats().then(function (ch) { if (ch && PAGE === "stats") render(); });
       unwrapProf().then(function (changed) {
         if (WAIT && PEND && PEND.kind === "img" && me && me.prof && me.prof.img && Date.now() - IMG_SENT_AT > 4000) {     // 返事が届かなくても、公開データに画像が出ていたら、届いている
           BUSY = false; WAIT = null; PEND = null; IMG = null; IMG_SET_AT = Date.now(); IMG_FAIL = false; render(); setMsg("ok", "✅ プロフィール画像を登録しました。"); return;

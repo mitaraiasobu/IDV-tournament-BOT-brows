@@ -439,7 +439,184 @@
     return wrap;
   }
 
-  window.RBF = { render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
+
+  // ── 📊 集計の見せ方（大会ルールのページ・メンバー募集のページで共通）。「自チーム」「自選手」「試合ごと」「大会全体」のタブ。
+  //    pub＝公開の集計（大会全体の数字とTop3だけ）／mine＝自分のチームの集計（本人の鍵で開いたものだけ。無ければ、大会全体のほかのタブには説明だけ）──
+  var FACE_POS = null;                                                                  // 顔の位置のデータ（配信の画面・大会ルールと同じ）
+  function facePos() {
+    function get(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    if (!FACE_POS) FACE_POS = Promise.all([get("face_positions.json"), get("assets/face_positions.json")]).then(function (r) { return (r[0] && r[0].faces) || (r[1] && r[1].faces) || {}; });
+    return FACE_POS;
+  }
+  function faceIcon(name, img, size) {                                                  // キャラの丸い顔アイコン（画像が無ければ、名前の1文字目）
+    var px = size || 52;
+    var f = document.createElement("div"); f.style.cssText = "position:relative;flex:none;width:" + px + "px;height:" + px + "px;border-radius:50%;overflow:hidden;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:" + Math.round(px * 0.4) + "px";
+    function letter() { f.textContent = String(name || "?").slice(0, 1); }
+    if (!img) { letter(); return f; }
+    var im = new Image(); im.alt = ""; im.draggable = false;                              // 名前は、となりに文字で出す
+    im.style.cssText = "position:absolute;height:100%;left:50%;top:0;transform:translateX(-50%)";
+    im.onload = function () {
+      facePos().then(function (F) {
+        var d = F[img]; if (!d || !(d.r > 0) || !im.naturalHeight) return;
+        var hf = 0.9 / (2 * d.r), wf = hf * im.naturalWidth / im.naturalHeight;
+        im.style.cssText = "position:absolute;max-width:none;height:" + (hf * 100) + "%;width:" + (wf * 100) + "%;left:" + ((0.5 - d.cx * wf) * 100) + "%;top:" + ((0.5 - d.cy * hf) * 100) + "%";
+      });
+    };
+    im.onerror = function () { im.remove(); letter(); };
+    im.src = String(img).split("/").map(encodeURIComponent).join("/"); f.appendChild(im); return f;
+  }
+  var STATS_TAB = "", STATS_OPEN = {};                                                   // 描き直しても、選んだタブ・開いた欄はそのまま
+  function statsView(pub, mine) {
+    function e(tag, text, st) { var x = document.createElement(tag); if (text != null) x.textContent = text; if (st) x.style.cssText = st; return x; }
+    function A(x) { return Array.isArray(x) ? x : []; }
+    function N(a) { a = A(a); return (a[0] || 0) + (a[1] || 0) + (a[2] || 0); }
+    function pct(n, g) { return g ? Math.round(n / g * 100) + "%" : "—"; }
+    function wr(a) { a = A(a); return pct((a[0] || 0) + (a[1] || 0), N(a)); }                  // 勝率（引き分けは勝ちに含む）
+    function rec(a) { a = A(a); return (a[0] || 0) + "勝" + (a[1] || 0) + "分" + (a[2] || 0) + "敗"; }
+    function wdl(r) { return [r.w || 0, r.d || 0, r.l || 0]; }
+    function avg(h) { var g = 0, s = 0; A(h).forEach(function (c, i) { g += c; s += c * i; }); return g ? (s / g).toFixed(2) : "—"; }
+    var SIDE = { survivor: "サバイバー", hunter: "ハンター" }, RES = { win: "勝ち", loss: "負け", draw: "引き分け" }, KIND = { survivor: "サバイバー", hunter: "ハンター", map: "マップ" };
+    var card = "background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px";
+    var NONE = "color:var(--sub);font-size:13px", p = pub || {};
+    function sec(to, title, note) { var b = e("div", null, card); b.appendChild(e("div", title, "font-weight:800;margin:0 0 6px")); if (note) b.appendChild(e("div", note, "font-size:12px;color:var(--sub);margin:0 0 6px")); to.appendChild(b); return b; }
+    var FACES_OF = {}; A(p.faces).forEach(function (x) { FACES_OF[x.name] = x.img; });
+    function chip(name) {                                                                // 顔＋名前（顔の無いもの（マップなど）は、名前だけ）
+      var c = e("span", null, "display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle");
+      if (FACES_OF[name]) c.appendChild(faceIcon(name, FACES_OF[name], 30));
+      c.appendChild(e("span", String(name))); return c;
+    }
+    function lineup(box, label, names) {                                                 // PICK・BANの並び：順番どおりに、必ず1行（顔の下に名前。数が多いときは、小さくなる）
+      box.appendChild(e("div", label, "font-size:12px;color:var(--sub);margin:10px 0 4px"));
+      if (!A(names).length) { box.appendChild(e("div", "—", "font-size:13px")); return; }
+      var row = e("div", null, "display:flex;flex-wrap:nowrap;gap:4px;align-items:flex-start");
+      A(names).forEach(function (n) {
+        var c = e("div", null, "flex:1 1 0;min-width:0;max-width:72px;display:flex;flex-direction:column;align-items:center;gap:3px");
+        var f = faceIcon(n, FACES_OF[n], 48); f.style.width = "100%"; f.style.maxWidth = "48px"; f.style.height = "auto"; f.style.aspectRatio = "1";
+        c.appendChild(f); c.appendChild(e("div", n, "font-size:11px;line-height:1.3;text-align:center;overflow-wrap:anywhere")); row.appendChild(c);
+      });
+      box.appendChild(row);
+    }
+    function table(box, heads, rows) {
+      if (!rows.length) { box.appendChild(e("div", "まだ、ありません。", NONE)); return; }
+      var w = e("div", null, "overflow-x:auto"), t = e("table", null, "width:100%;border-collapse:collapse;font-size:13px"), h = e("tr");     // 列が多い表は、横にずらして見る
+      heads.forEach(function (x, i) { h.appendChild(e("th", x, "text-align:" + (i ? "right" : "left") + ";padding:4px 6px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap")); }); t.appendChild(h);
+      rows.forEach(function (r) { var tr = e("tr"); r.forEach(function (c, i) { var td = e("td", c && c.nodeType ? null : c, "text-align:" + (i ? "right" : "left") + ";padding:5px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums" + (i ? ";white-space:nowrap" : "")); if (c && c.nodeType) td.appendChild(c); tr.appendChild(td); }); t.appendChild(tr); });
+      w.appendChild(t); box.appendChild(w);
+    }
+    function fold(to, key, title) {                                                       // 押すと開く欄
+      var d = e("details", null, card); d.open = !!STATS_OPEN[key]; d.appendChild(e("summary", title, "cursor:pointer;font-weight:800"));
+      d.addEventListener("toggle", function () { STATS_OPEN[key] = d.open; }); to.appendChild(d); return d;
+    }
+    function sub(box, title) { box.appendChild(e("div", title, "font-weight:700;font-size:13px;margin:12px 0 4px")); return box; }
+    function hangTable(box, hs, hh) {                                                     // 吊り人数の内訳：サバイバー側のとき（吊られた）／ハンター側のとき（吊った）
+      var gs = A(hs).reduce(function (a, b) { return a + b; }, 0), gh = A(hh).reduce(function (a, b) { return a + b; }, 0);
+      table(box, ["吊り人数", "サバイバー側のとき", "ハンター側のとき"], [0, 1, 2, 3, 4].map(function (i) { return [i + "吊", (A(hs)[i] || 0) + "（" + pct(A(hs)[i] || 0, gs) + "）", (A(hh)[i] || 0) + "（" + pct(A(hh)[i] || 0, gh) + "）"]; }).concat([["平均", avg(hs), avg(hh)]]));
+    }
+    function wdlTable(box, head, rows, label, hangHead) {
+      table(box, [head, "勝率", "戦績"].concat(hangHead ? [hangHead] : []), A(rows).map(function (r) { return [label ? label(r.name) : String(r.name), wr(r.wdl), rec(r.wdl)].concat(hangHead ? [Number(r.avg).toFixed(2)] : []); }));
+    }
+    function gameTable(box, games) {
+      table(box, ["試合", "相手", "マップ", "結果"], games.map(function (g) { return [(g.round ? g.round + "回戦 " : "") + g.slot + "・" + SIDE[g.side], g.opp, g.map || "—", RES[g.res] + "（" + g.hangs + "吊）"]; }));
+    }
+
+    function drawMine(to) {
+      if (!mine) { sec(to, "自チーム").appendChild(e("div", NOT_MINE, NONE)); return; }
+      var m = mine, all = wdl(m.all || {}), games = A(m.games);
+      var b0 = sec(to, "🔒 " + m.team, "このチームの選手・マネージャーだけが見られます。1戦＝前半戦または後半戦。勝率は、引き分けも勝ちに含みます。");
+      b0.appendChild(e("div", N(all) ? "勝率 " + wr(all) + "（" + rec(all) + "）" : "まだ、結果の入った試合がありません。", "font-size:20px;font-weight:800"));
+      table(b0, ["陣営", "勝率", "戦績"], [["サバイバー側", wr(m.survivor), rec(m.survivor)], ["ハンター側", wr(m.hunter), rec(m.hunter)]]);
+      hangTable(sub(b0, "吊り人数"), m.hang_s, m.hang_h);
+      wdlTable(sec(to, "チーム：マップ別"), "マップ", m.maps, null, "平均吊り");
+      wdlTable(sec(to, "チーム：相手別"), "相手", m.opps, null, "平均吊り");
+      wdlTable(sec(to, "チーム：回戦別"), "回戦", m.rounds, function (n) { return n ? n + "回戦" : "その他"; }, "平均吊り");
+      wdlTable(sec(to, "チーム：使ったハンター"), "キャラ", m.hunters, chip, "平均吊り");
+      wdlTable(sec(to, "チーム：PICKしたサバイバー"), "キャラ", m.picks, chip, "平均吊られ");
+      var bb = sec(to, "チーム：BAN");
+      [["bans_us", "自分たちがBANしたもの"], ["bans_them", "相手にBANされたもの"]].forEach(function (k) { table(sub(bb, k[1]), ["名前", "種類", "回数"], A(m[k[0]]).map(function (r) { return [chip(r.name), KIND[r.kind] || r.kind, String(r.n)]; })); });
+    }
+
+    function drawGames(to) {                                                             // 自チームの試合ごと
+      if (!mine) { sec(to, "試合ごと").appendChild(e("div", NOT_MINE, NONE)); return; }
+      var games = A(mine.games);
+      to.appendChild(e("div", "🔒 " + mine.team + " の試合（押すと開きます）", "font-weight:800;margin:4px 0 8px"));
+      if (!games.length) to.appendChild(e("div", "まだ、ありません。", NONE));
+      games.forEach(function (g, i) {
+        var d = fold(to, "g" + i, (g.round ? g.round + "回戦 " : "") + g.slot + "　vs " + g.opp + "　" + RES[g.res] + "（" + g.hangs + "吊）");
+        table(d, ["項目", "内容"], [["陣営", SIDE[g.side]], ["マップ", g.map || "—"], ["出場", A(g.players).join("、") || "—"]]);
+        [].slice.call(d.querySelectorAll("td:last-child")).forEach(function (td) { td.style.whiteSpace = "normal"; });
+        if (g.side === "hunter") { lineup(d, "使ったハンター", g.hunter ? [g.hunter] : []); lineup(d, "相手のサバイバー", g.opp_picks); }
+        else { lineup(d, "PICKしたサバイバー", g.picks); lineup(d, "相手のハンター", g.opp_hunter ? [g.opp_hunter] : []); }
+        lineup(d, "自分たちのBAN（順番どおり）", g.bans_us);
+        lineup(d, "相手のBAN（順番どおり）", g.bans_them);
+      });
+    }
+
+    var NOT_MINE = "自分のチームの集計は、この大会の選手・マネージャーだけが見られます。Discordの「大会結果・集計」ボタンから開いてください。";
+    function drawPlayers(to) {                                                           // 自チームの選手ごと（自分がいちばん上で、最初から開く）
+      if (!mine) { sec(to, "自選手").appendChild(e("div", NOT_MINE, NONE)); return; }
+      var games = A(mine.games), list = A(mine.members).slice().sort(function (a, b) { return (b.me ? 1 : 0) - (a.me ? 1 : 0); });
+      to.appendChild(e("div", "🔒 " + mine.team + " の選手（名前を押すと開きます）", "font-weight:800;margin:4px 0 8px"));
+      if (!list.length) to.appendChild(e("div", "まだ、ありません。", NONE));
+      list.forEach(function (r) {
+        var key = "p:" + r.name;
+        if (r.me && !(key in STATS_OPEN)) STATS_OPEN[key] = true;
+        var a = wdl(r), d = fold(to, key, r.name + (r.me ? "（あなた）" : "") + "　" + (N(a) ? "勝率 " + wr(a) + "（" + rec(a) + "）" : "まだ出場なし"));
+        if (!N(a)) return;
+        table(sub(d, "陣営別"), ["陣営", "勝率", "戦績", "平均吊り"], [["サバイバー", wr(r.s), rec(r.s), avg(r.hang_s)], ["ハンター", wr(r.h), rec(r.h), avg(r.hang_h)]]);
+        hangTable(sub(d, "吊り人数"), r.hang_s, r.hang_h);
+        wdlTable(sub(d, "マップ別"), "マップ", r.maps, null, "平均吊り");
+        if (A(r.chars).length) wdlTable(sub(d, "使ったハンター"), "キャラ", r.chars, chip, "平均吊り");
+        gameTable(sub(d, "出場した試合"), A(r.games).map(function (n) { return games[n]; }).filter(Boolean));
+      });
+      to.appendChild(e("div", "サバイバーのキャラは、だれが使ったかを記録していないため、「自チーム」にチームの分だけを出しています。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
+    }
+
+    function drawAll(to) {
+      var n = p.min_games || 2;
+      table(sec(to, "🏅 チームの勝率 Top3", n + "戦以上のチームが対象です（4位以下の勝率は出しません。前半戦・後半戦をひとつと数え、引き分けは勝ちに含みます）。"), ["チーム", "勝率", "戦績"], A(p.top_teams).map(function (r) { return [r.name, wr(wdl(r)), rec(wdl(r))]; }));
+      table(sec(to, "🏅 選手の勝率 Top3", n + "戦以上の選手が対象です（4位以下の勝率は出しません）。"), ["選手", "勝率", "戦績"], A(p.top_players).map(function (r) { return [r.name + (r.team ? "（" + r.team + "）" : ""), wr(wdl(r)), rec(wdl(r))]; }));
+      var sd = A(p.side), g = N(sd), ob = sec(to, "大会全体", "結果が入った半戦（前半戦・後半戦）：" + (p.with_result || 0));
+      if (!g) { ob.appendChild(e("div", "まだ、結果の入った試合がありません。", NONE)); return; }
+      table(ob, ["結果", "数", "割合"], [["サバイバー側の勝ち", String(sd[0]), pct(sd[0], g)], ["ハンター側の勝ち", String(sd[1]), pct(sd[1], g)], ["引き分け", String(sd[2]), pct(sd[2], g)]]);
+      table(sub(ob, "吊り人数"), ["吊り人数", "数", "割合"], A(p.hangs).map(function (c, i) { return [i + "吊（" + (4 - i) + "逃げ）", String(c), pct(c, g)]; }).concat([["平均", avg(p.hangs), ""]]));
+      function sideRows(list, label) { return A(list).map(function (r) { return [label(r), String(r.games), pct(r.survivor, r.games), pct(r.hunter, r.games), pct(r.draw, r.games), avg(r.hangs)]; }); }
+      var HEAD = ["試合数", "サバ勝率", "ハンター勝率", "引分", "平均吊り"];
+      var mb = sec(to, "マップ別の勝率", "サバ勝率・ハンター勝率は、勝った半戦の割合です（引き分けは、別の列）。");
+      table(mb, ["マップ"].concat(HEAD), sideRows(A(p.maps).filter(function (r) { return r.games; }), function (r) { return r.name; }));
+      table(sub(mb, "マップのPICKとBAN"), ["マップ", "PICK", "BAN"], A(p.maps).map(function (r) { return [r.name, String(r.picks), String(r.bans)]; }));
+      table(sub(mb, "マップ別の吊り人数"), ["マップ", "0吊", "1吊", "2吊", "3吊", "4吊"], A(p.maps).filter(function (r) { return r.games; }).map(function (r) { return [r.name].concat([0, 1, 2, 3, 4].map(function (i) { return String(A(r.hangs)[i] || 0); })); }));
+      table(sec(to, "回戦ごと"), ["回戦"].concat(HEAD), sideRows(p.rounds, function (r) { return r.round ? r.round + "回戦" : "その他"; }));
+      [["hunters", "ハンター"], ["survivors", "サバイバー"]].forEach(function (k) {
+        var box = sec(to, k[1] + "のキャラ（PICKが多い順）", "勝率は、そのキャラをPICKしたチームの成績です。");
+        var grid = e("div", null, "display:flex;flex-direction:column;gap:8px");
+        if (!A(p[k[0]]).length) box.appendChild(e("div", "まだ、ありません。", NONE));
+        A(p[k[0]]).forEach(function (r) {
+          var a = wdl(r), g = N(a), c = e("div", null, "display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0");
+          c.appendChild(faceIcon(r.name, r.img));
+          var t = e("div", null, "flex:1;min-width:0;font-variant-numeric:tabular-nums"); c.appendChild(t);
+          t.appendChild(e("div", r.name, "font-weight:800;font-size:14px;overflow-wrap:anywhere"));
+          t.appendChild(e("div", "勝率 " + wr(a) + "（" + rec(a) + "）", "font-size:12px"));
+          var bar = e("div", null, "height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0"); bar.appendChild(e("div", null, "height:100%;background:var(--accent);width:" + (g ? (a[0] + a[1]) / g * 100 : 0) + "%")); t.appendChild(bar);
+          t.appendChild(e("div", "PICK " + r.picks + "・BAN " + r.bans + (k[0] === "hunters" && g ? "・平均" + avg(r.hangs) + "吊" : ""), "font-size:12px;color:var(--sub)"));
+          grid.appendChild(c);
+        });
+        box.appendChild(grid);
+      });
+    }
+
+    var root = e("div"), bar = e("div", null, "display:flex;gap:5px;margin:0 0 12px"), body = e("div"), buttons = {};
+    function show(k) {
+      body.textContent = "";
+      Object.keys(buttons).forEach(function (x) { var on = x === k; buttons[x].style.cssText = "flex:1;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;min-width:0;padding:8px 2px;border-radius:999px;cursor:pointer;border:2px solid " + (on ? "var(--accent)" : "var(--line)") + ";background:" + (on ? "var(--panel)" : "transparent") + ";color:inherit;opacity:" + (on ? "1" : ".65"); buttons[x].setAttribute("aria-pressed", on ? "true" : "false"); });
+      ({ mine: drawMine, players: drawPlayers, games: drawGames, all: drawAll })[k](body);
+    }
+    [["mine", "自チーム"], ["players", "自選手"], ["games", "試合ごと"], ["all", "大会全体"]].forEach(function (x) { var b = e("button", x[1]); b.type = "button"; b.addEventListener("click", function () { STATS_TAB = x[0]; show(x[0]); }); buttons[x[0]] = b; bar.appendChild(b); });
+    root.appendChild(bar); root.appendChild(body);
+    show(STATS_TAB || (mine ? "mine" : "all"));
+    return root;
+  }
+
+  window.RBF = { statsView: statsView, render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
                   markChanges: markChanges, changeFor: changeFor, seenId: seenId, setSeen: setSeen, kindChanges: kindChanges, attention: attention,
                   quizList: quizList, quizDone: quizDone, quizBox: function (pub, doc, onPass) { css(); return quizBox(pub, doc, onPass); }, quizReview: function (doc) { css(); return quizReview(doc); }, markAll: markAll, normAns: normAns };
 })();
