@@ -699,6 +699,9 @@
   #lofull .lotraits { grid-template-columns: repeat(4, 1fr); } #lofull .lotraits button { font-size: 16px; padding: 12px 4px; }
   #lofull .btn.go { display: block; width: 100%; font-size: 20px; padding: 14px; margin-top: 16px !important; }
   #lofull .losending { text-align: center; font-weight: 900; font-size: 18px; color: #ffd24a; margin-top: 10px; }
+  .pkswap { font-size: 12px; opacity: .85; margin: 4px 2px 0; line-height: 1.5; }
+  button.pkwho.swap { font: inherit; font-size: 12px; cursor: pointer; color: inherit; background: rgba(255,255,255,.08); border: 1px dashed currentColor; border-radius: 6px; padding: 3px 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  button.pkwho.swap.on { background: #ffd24a; color: #111; border-style: solid; }
   .lotimer { text-align: center; font-weight: 900; font-size: 20px; color: #9fe8ff; margin: 6px 0; } .lotimer.warn { color: #ffd24a; } .lotimer.lolate { font-size: 15px; text-align: left; }
   .lolate { font-weight: 900; font-size: 14px; color: #fff; background: #d12a2a; padding: 6px 8px; margin: 6px 0; border-radius: 6px; }
   .lonotice { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: rgba(4, 6, 16, .93); text-align: center; padding: 24px; cursor: pointer; }
@@ -1044,6 +1047,25 @@
   var ASGK = "bp_asg_" + key, ASG = null, MOVING = null, TSLOT = null, PSLOT = {}, CSLOT = {};           // TSLOT：いま選んでいる枠（誰が使うか）／PSLOT：確定前の名札の枠／CSLOT：確定した名札の枠（確定の直後の描き直し用）
   function asgLoad() { if (ASG) return ASG; try { ASG = JSON.parse(localStorage.getItem(ASGK) || "{}"); } catch (e) { ASG = {}; } return ASG; }
   function asgSave() { try { localStorage.setItem(ASGK, JSON.stringify(ASG)); } catch (e) { /* 無視 */ } }
+  var SWAP_TEXT = "🔁 キャラ確定後も別の選手へ配置を入れ替えられます。", SWAPSEL = null;   // SWAPSEL：人格の相談の画面で、先に押した名前のキャラ
+  var MOVED = null, MOVE_SEQ = 0;                                                          // MOVED：入れ替えて、まだBOTから戻ってきていない並び
+  function sharedSlot(id) {                                                                // 仲間みんなが見る枠（BOTが覚えているもの。自分が入れ替えた直後は、その並び）
+    if (MOVED && MOVED[id] != null) return MOVED[id];
+    var sl = OPENED.data && OPENED.data.sl;
+    return sl && sl[id] != null ? sl[id] : null;
+  }
+  function shareSlots(items, n, a) {                                                      // 入れ替えを、BOTに送る（担当者と管理者の分だけ、反映される）
+    if (SIDE !== "s" || window.BP_DEMO) return;
+    var map = {}; items.slice(0, n).forEach(function (it) { if (a[it.id] != null) map[it.id] = a[it.id]; });
+    if (!Object.keys(map).length) return;
+    MOVED = map; var seq = ++MOVE_SEQ;
+    var same = function () { var sl = (OPENED.data && OPENED.data.sl) || {}; return Object.keys(map).every(function (k) { return sl[k] === map[k]; }); };
+    sendActRetry("slots", { slots: map }, same, function () { return seq === MOVE_SEQ && !STOPPED; }).then(function (res) {
+      if (seq !== MOVE_SEQ) return;                                                        // もっと新しい入れ替えがある
+      if (!(res && res.ok)) { MOVED = null; delete asgLoad().s; asgSave(); msg("ng", "⚠ " + ((res && res.error) || "入れ替えを送れませんでした。")); return refresh().then(render); }
+      msg("", ""); return refresh().then(function () { setTimeout(function () { if (seq === MOVE_SEQ) { MOVED = null; render(); } }, 3000); });
+    });
+  }
   function survivorPickBlock(sd, list) {
     var total = list.reduce(function (n, x) { return n + x[0].n; }, 0), own = sd === MY, lu = own ? lineupOf() : [];
     var hasCur = list.some(function (x) { return x[1] === S.cur; }) && S.status === "active";
@@ -1063,13 +1085,16 @@
     var nCommitted = items.length;
     if (mine) SEL.forEach(function (id) { if (CH[id]) items.push({ id: id, pend: true }); });
     var a = own ? (asgLoad()[sd] = asgLoad()[sd] || {}) : {}, used = {};
-    items.forEach(function (it, ix) {                                                          // 場所：前に決めた場所を使う。確定していない名札は、選んだ枠にだけ入る（枠を押すまでは、盤面に入らない）。確定していない名札の場所は、覚えない
-      var want = ix < nCommitted ? (a[it.id] != null ? a[it.id] : CSLOT[it.id]) : PSLOT[it.id];
-      if (want != null && want < total && !used[want]) { used[want] = true; it.pos = want; if (ix < nCommitted) a[it.id] = want; return; }
-      if (ix >= nCommitted) return;                                                            // 枠を決めていない名札：盤面には、置かない
-      for (var q = 0; q < total; q++) if (!used[q]) { used[q] = true; it.pos = q; a[it.id] = q; return; }       // 確定済みで、場所の記録が無いもの（相手側の画面・別の端末など）：見えるように、空いている枠に並べるだけ
+    var put = function (it, q) { if (q != null && q < total && !used[q]) { used[q] = true; it.pos = q; } };
+    items.forEach(function (it, ix) {                                                          // 場所：BOTが覚えている枠が一番（仲間の画面も同じ並びになる）。確定していない名札は、選んだ枠にだけ入る
+      if (ix < nCommitted && own) put(it, sharedSlot(it.id));
     });
-    if (own) asgSave();
+    items.forEach(function (it, ix) {
+      if (it.pos != null) return;
+      put(it, ix < nCommitted ? (a[it.id] != null ? a[it.id] : CSLOT[it.id]) : PSLOT[it.id]);
+      if (it.pos == null && ix < nCommitted) for (var q = 0; q < total && it.pos == null; q++) put(it, q);       // 確定済みで、場所の記録が無いもの：空いている枠に並べる。確定していない名札は、枠を押すまで置かない
+    });
+    if (own) { items.forEach(function (it, ix) { if (ix < nCommitted && it.pos != null) a[it.id] = it.pos; }); asgSave(); }
     var wantSlot = mine ? SEL.filter(function (id) { return CH[id] && PSLOT[id] == null; })[0] : null;            // 名札を選んだのに、まだ枠に入れていない：空の枠を、光らせる
     if (own && mine) { var aa = el("div", "asgarrow", "⬇ どの選手が使うか、割り当ててください"); if (wantSlot == null) aa.style.visibility = "hidden"; blk.appendChild(aa); }   // 自分のPICKの番は、いつも場所をとっておく（出たり消えたりで、画面がずれないように）
     var grid = el("div", "drop pgrid"), emptyQs = [];
@@ -1091,18 +1116,18 @@
       if (occ) {
         slot = makeTag(CH[occ.id], occ.pend ? "" : (MOVING === occ.id ? "sel" : "locked"));
         if (occ.pend) { slot.title = "もう一度タップすると、外れます"; slot.addEventListener("click", function () { SEL = SEL.filter(function (x) { return x !== occ.id; }); delete PSLOT[occ.id]; render(); }); }
-        else if (own) {
+        else if (own && SIDE && !editClosed()) {                                              // 入れ替えは担当者だけ。仲間の画面では動かせない
           slot.style.cursor = "pointer"; slot.title = MOVING ? "ここと入れ替えます" : "押して、移したい枠を押してください";
           slot.addEventListener("click", function () {
             if (MOVING == null) { MOVING = occ.id; render(); return; }
             if (MOVING === occ.id) { MOVING = null; render(); return; }
-            var o = a[MOVING]; a[MOVING] = a[occ.id]; a[occ.id] = o; MOVING = null; asgSave(); render();       // 入れ替え
+            var o = a[MOVING]; a[MOVING] = a[occ.id]; a[occ.id] = o; MOVING = null; asgSave(); shareSlots(items, nCommitted, a); render();       // 入れ替え
           });
         }
       } else {
         slot = el("div", "frame" + (mine || MOVING ? " open" : ""), mine || MOVING ? "＋" : "");
         if (own) slot.addEventListener("click", function () {
-          if (MOVING != null) { a[MOVING] = q; MOVING = null; asgSave(); render(); return; }
+          if (MOVING != null) { a[MOVING] = q; MOVING = null; asgSave(); shareSlots(items, nCommitted, a); render(); return; }
           var unp2 = mine ? SEL.filter(function (id) { return CH[id] && PSLOT[id] == null; })[0] : null;
           if (unp2 != null) { PSLOT[unp2] = q; TSLOT = null; HL = null; render(); return; }               // 名札を押したあとに、枠を押した：その枠に入れる
           if (mine) { var on = TSLOT === q; TSLOT = on ? null : q; HL = on || !lu.length ? null : q; render(); return; }        // 空の枠を押す：この選手が使うキャラを選ぶ枠にする（その選手の常用キャラも、光って先頭に来る）
@@ -1116,6 +1141,7 @@
       col.appendChild(slot); grid.appendChild(col);
     })(q);
     blk.appendChild(grid);
+    if (own && SIDE && nCommitted && !editClosed()) blk.appendChild(el("div", "pkswap", SWAP_TEXT));
     return blk;
   }
   function blockOf(sd, act, tg) {                                                          // 側（s/h）・BAN/PICK・対象（s/h/m）の枠：その手順の枠を、順番に並べる
@@ -1168,24 +1194,40 @@
   }
   // 1ステップの時間：前回の入力からの経過を出し、目安（90秒）を超えたら、お知らせを出す（Discordの催促と同じ基準・同じ文）
   function mmss(n) { return Math.floor(n / 60) + ":" + ("0" + (n % 60)).slice(-2); }
+  // データを送っている間は、タイマーを止める（表示は止めたまま。警告・自動で選ぶこともしない）
+  var HOLD = null, LO_SHOWN = "", SEL_SHOWN = "";                                           // HOLD＝送った手順 { k: 手順の目印, left: 止めた残り秒数 }
+  function stepKey() { return S ? S.sid + ":" + S.cur : ""; }
+  function holdStep() { HOLD = S && S.since ? { k: stepKey(), left: Math.max(0, (S.limit || 90) - Math.floor(Date.now() / 1000 - S.since)) } : null; }
+  // 警告音・自動で選ぶのは、新しいデータを見てから。裏に回った画面は更新を止めているので、古いままだと、試合が始まったあとにも時間切れの音が鳴る
+  var FRESH = 0, CHECKING = false;
+  function stale() {
+    if (Date.now() - FRESH < 3500) return false;
+    if (!CHECKING) { CHECKING = true; var before = FRESH; refresh().then(function () { CHECKING = false; if (FRESH !== before) tick(); }, function () { CHECKING = false; }); }
+    return true;
+  }
   var LO_T0 = null;
   function loTimer() {                                                                     // ハンターの人格・特質：90秒の目安の残り。過ぎたら、警告（選ぶのは、そのまま続けられる）
     if (!S || !S.loadout_pending) { LO_T0 = null; return; }
     var lt = document.getElementById("lotimer"); if (!lt) return;
+    if (LO.busy) { lt.textContent = "⏸ " + (LO_SHOWN ? "残り " + LO_SHOWN + "　" : "") + "データ送信中…"; lt.className = "lotimer"; return; }
     if (LO_T0 == null) LO_T0 = Date.now() / 1000;                                            // BOTが始まりの時刻を、まだ記録していないとき：このページで見え始めた時刻から
     var lim = S.loadout_limit || 90, t0 = S.loadout_since || LO_T0, rem = Math.ceil(t0 + lim - Date.now() / 1000);
+    LO_SHOWN = rem > 0 && !S.loadout_late ? mmss(rem) : "";
     if (rem > 0 && !S.loadout_late) { lt.textContent = "⏱ 残り " + mmss(rem); lt.className = "lotimer" + (rem <= 20 ? " warn" : ""); }
     else { lt.textContent = "⏰ " + lim + "秒を過ぎたので、いったん閉じます。左の枠から、カウントダウンが10秒になるまで選べます。"; lt.className = "lotimer lolate"; }
   }
   function tick() {
+    if (STOPPED) return;                                                                   // 使えなくなった画面は、音も出さない
     loTimer();
     var ss = document.getElementById("selstat");
-    if (ss && S && S.select && S.select.since) {                                          // 選手選び：90秒の目安。過ぎたら、警告
+    if (ss && S && S.select && S.select.since && BUSY) { ss.textContent = "⏸ " + (SEL_SHOWN ? SEL_SHOWN + "　" : "") + "データ送信中…"; ss.className = ""; }
+    else if (ss && S && S.select && S.select.since) {                                     // 選手選び：90秒の目安。過ぎたら、警告
       var el0 = Math.max(0, Math.floor(Date.now() / 1000 - S.select.since)), lim0 = S.select.limit || 90, over0 = el0 >= lim0;
+      SEL_SHOWN = mmss(el0) + " / " + lim0 + "秒";
       ss.textContent = "⏱ " + mmss(el0) + " / " + lim0 + "秒" + (over0 ? "　⏰ 90秒を過ぎました。試合がおくれてしまうので、急いで選んでください🙏" : "");
       ss.className = over0 ? "ng" : el0 >= lim0 - 20 ? "warn" : "";
       var sd0 = OPENED.data && OPENED.data.sel, me0 = sd0 && sd0.who ? sd0.who[UID] : null;
-      if (over0 && me0 && (MY === "h" ? !sd0.hp : !sd0.rep)) overAlert("sel:" + S.select.since);
+      if (over0 && me0 && (MY === "h" ? !sd0.hp : !sd0.rep) && !stale()) overAlert("sel:" + S.select.since);
     }
     var ds = document.getElementById("dshot");
     if (ds && S && S.dummy_shot_at) {                                                     // ダミーのサバイバーが、スクショを送るまで（ハンターが部屋に入る時間）
@@ -1202,11 +1244,18 @@
     var wl0 = document.getElementById("wlate"), wt0 = document.getElementById("wtime");
     lt.hidden = true;                                                                      // 赤い帯は出さない（「◯◯の操作中です」の下に書く）
     if (!S || S.status !== "active" || !S.since || S.select || S.sync || S.rec || S.pause) { st.textContent = ""; st.className = ""; if (wl0) wl0.textContent = ""; hurry(false, false); return; }
+    if (HOLD && HOLD.k !== stepKey()) HOLD = null;                                          // 次の手順に進んだ：止めるのを終わる
+    if (HOLD) {                                                                            // 送っている間と、次の手順が届くまで
+      st.textContent = ""; st.className = ""; if (wl0) wl0.textContent = "";
+      if (wt0) { wt0.textContent = "⏸ 残り" + HOLD.left + "秒"; wt0.className = "wtime"; }
+      return;
+    }
     var e = Math.max(0, Math.floor(Date.now() / 1000 - S.since)), lim = S.limit || 90, over = e >= lim;
     var late = e >= lim + (S.grace || 0);                                                  // 表示は lim で0秒。実際に自動で選ぶのは、grace 秒あと（画面では知らせない）
     var hu = S.hurry_at || lim - 40, rb = S.rainbow_at || lim - 20;                            // キャラ・マップとも：80秒で警告・100秒で追加の警告（虹色）・120秒で自動
     hurry(e >= hu, e >= rb);
     st.textContent = ""; st.className = "";                                                // 右上の時間は出さない（「◯◯の操作中です」の中に、残りの秒数を出す）
+    if (e >= hu && myTurn() && stale()) return;                                             // 取り直してから、もう一度ここに来る
     var bk = "bp:" + S.sid + ":" + S.cur + ":" + S.since;
     var ap = !!S.auto_pick;                                                                // 自動選択モード（大会の設定。オフなら、時間切れでも待つ）
     if (e >= rb && !over && myTurn()) overAlert(bk + ":2", "⏰ 残り" + (lim - rb) + "秒です！\n" + (ap ? "すぐに選ばないと、ランダムに選ばれます。" : "すぐに選んでください。"));     // 追加の警告
@@ -1268,16 +1317,21 @@
   }
   // 90秒を過ぎたとき：入力する本人に、アラーム（ぴーぴー）と、中央の大きなお知らせ（同じ手順で1回だけ。お知らせは、数秒で消える）
   var OVER_SEEN = {}, OVER_TM = null, ACTX = null, OVER_TEXT = "⏰ 制限時間を過ぎました。\n相手チームが待っています。すぐに選んでください。";
+  // 音は、いま鳴らせるときだけ。音が止められている間に予約すると、あとで画面に戻ったときにまとめて鳴る（試合開始のあとに時間切れの音、になる）
+  function soundNow(play) {
+    ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
+    if (ACTX.state === "running") { play(); return; }
+    var asked = Date.now(), p = ACTX.resume();
+    if (p && p.then) p.then(function () { if (Date.now() - asked < 500) play(); }, function () { /* 鳴らせない */ });
+  }
   function beep() {
     try {
-      ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
-      if (ACTX.state === "suspended") ACTX.resume();
-      [0, 0.32].forEach(function (t0) {
+      soundNow(function () { [0, 0.32].forEach(function (t0) {
         var o = ACTX.createOscillator(), g = ACTX.createGain(), t = ACTX.currentTime + t0;
         o.type = "sine"; o.frequency.value = 1175; o.connect(g); g.connect(ACTX.destination);          // やわらかい音（正弦波・小さめの音量。カウントダウンの音と同じ作り）
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.02); g.gain.setValueAtTime(0.09, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
         o.start(t); o.stop(t + 0.26);
-      });
+      }); });
     } catch (e) { /* 音が出せなくても、表示は出す */ }
   }
   function overAlert(key, text) {
@@ -1372,8 +1426,17 @@
     var row = el("div", "row"); row.appendChild(close); card.appendChild(row);
     ov.appendChild(card); $("stage").appendChild(ov);
   }
+  function whoSlot(id) { var q = sharedSlot(id); return q != null ? q : (asgLoad().s || {})[id]; }     // そのキャラを使う選手の番号
+  function swapTap(id, ids) {                                                              // 名前を2つ順に押すと、使う選手を入れ替える
+    if (SWAPSEL == null || SWAPSEL === id) { SWAPSEL = SWAPSEL === id ? null : id; buildPanel(); return; }
+    var a = asgLoad().s = asgLoad().s || {};
+    ids.forEach(function (x) { var q = whoSlot(x); if (q != null) a[x] = q; });
+    var t = a[SWAPSEL]; a[SWAPSEL] = a[id]; a[id] = t; SWAPSEL = null; asgSave();
+    shareSlots(ids.map(function (x) { return { id: x }; }), ids.length, a); render();
+  }
   function picksBlock(editable, vertical) {                                                         // PICKされたキャラの一覧：サバイバー目線＝サバイバー4人／ハンター目線＝サバイバー4人＋ハンター（サバイバー側には、ハンターは見えない）
     var box = el("div", "picks" + (vertical ? " v" : "")), pers = ownPers(), canEdit = editable && !!UID && MY === "s";          // 人格の名札：サバイバー側だけ（ハンターは、BAN/PICKのあとに、人格・特質を選ぶ）
+    var canSwap = canEdit && SIDE === "s" && !editClosed();                                 // 入れ替えは担当者だけ
     function group(side, title, ids, lock) {
       var g = el("div", "grp " + side); g.appendChild(el("h5", "", title));
       var row = el("div", "prow");
@@ -1382,8 +1445,12 @@
         var cell = el("div", "pk"), tg = makeTag(ch, "locked"), marks = el("div", "marks");
         cell.appendChild(tg);
         if (side === "s" && MY === "s") {                                                   // だれが使うか（BAN/PICKで割り当てた選手。自分の側だけ）
-          var q0 = (asgLoad().s || {})[id], lu0 = lineupOf();
-          if (q0 != null && lu0[q0]) cell.appendChild(el("div", "pkwho", "@" + lu0[q0].n));
+          var q0 = whoSlot(id), lu0 = lineupOf();
+          if (q0 != null && lu0[q0]) {
+            var who = el(canSwap ? "button" : "div", "pkwho" + (canSwap ? " swap" + (SWAPSEL === id ? " on" : "") : ""), lu0[q0].n);
+            if (canSwap) { who.type = "button"; who.addEventListener("click", function () { swapTap(id, ids); }); }
+            cell.appendChild(who);
+          }
         }
         if (MY === side && side === "s") (pers[id] || []).forEach(function (m) { var im = el("img"); im.src = personaUrl(side, m); im.alt = PERSONA[side][m][1]; im.title = PERSONA[side][m][1]; marks.appendChild(im); });
         cell.appendChild(marks);
@@ -1391,7 +1458,9 @@
         row.appendChild(cell);
       });
       if (lock) row.appendChild(el("div", "lockbox", "🔒"));
-      g.appendChild(row); return g;
+      g.appendChild(row);
+      if (canSwap && side === "s" && ids.length > 1) g.appendChild(el("div", "pkswap", SWAP_TEXT));
+      return g;
     }
     var sv = []; S.steps.forEach(function (s) { if (s.t === "s" && s.a === "p" && s.ids) sv = sv.concat(s.ids); });
     var hp = myHunterPick() != null ? myHunterPick() : fixedHunter(), hunterSet = S.steps.some(function (s) { return s.t === "h" && s.a === "p" && s.set; });
@@ -1533,7 +1602,7 @@
     ov.appendChild(el("div", "al1", "認証が切れたのでDiscordに戻って再度「ブラウザで開く」ボタンを押して新しいURLを発行してください。"));
     $("stage").appendChild(ov);
   }
-  function sendActRetry(act, extra, isDone) {                                           // 受け箱は部屋に1つだけ：ほぼ同時に押すと、ほかの人の依頼と重なって、返事が来ないことがある。同じ操作は、何度送っても同じなので、返事が無ければ、少しずらして送り直す
+  function sendActRetry(act, extra, isDone, keep) {                                     // keep：true を返すあいだは、何回でも送り直す                                           // 受け箱は部屋に1つだけ：ほぼ同時に押すと、ほかの人の依頼と重なって、返事が来ないことがある。同じ操作は、何度送っても同じなので、返事が無ければ、少しずらして送り直す
     var n = 0;
     function once() {
       n++;
@@ -1543,8 +1612,9 @@
         if (res) return res;                                                              // BOTが、はっきり断った
         return refresh().then(function () {
           if (isDone && isDone()) return { ok: true };
-          if (n >= 4) return null;
-          return new Promise(function (ok) { setTimeout(ok, 300 + Math.random() * 1500); }).then(once);
+          if (keep ? !keep() : n >= 4) return null;
+          if (keep) msg("ng", "⚠ 送れませんでした。自動で送り直しています…");
+          return new Promise(function (ok) { setTimeout(ok, (n >= 4 ? 2000 : 300) + Math.random() * 1500); }).then(once);
         });
       });
     }
@@ -1730,13 +1800,14 @@
     if (window.BP_DEMO) { setTimeout(function () { DEMO_LO = { p: p, t: t }; S.loadout_pending = false; S.hunter_room_ready = true; LO.busy = false; LO.edit = false; LO.p = null; render(); loNoticeDone(true); }, 1200); return; }
     var ok = false, err = "";
     var cosTodo = ownCostumes().filter(function (c) { return LO.cs[c.c] && LO.cs[c.c] !== c.v; });          // 人格・特質のあとに、衣装も送る（「決定する」1回で）
-    sendAct("loadout", { p: p, t: t }).then(function (res) {
+    var keep = function () { return !STOPPED && !!S && S.status === "done" && !editClosed(); };
+    sendActRetry("loadout", { p: p, t: t }, null, keep).then(function (res) {
       if (!(res && res.ok)) { err = "⚠ " + ((res && res.error) || "BOTからの返事がありません。"); SP_NOTE = { cls: "ng", text: err }; return; }
       return cosTodo.reduce(function (pr, c) {
         return pr.then(function () {
           if (err) return;
           LOCALC[c.c] = LO.cs[c.c];
-          return sendAct("costume", { c: c.c, v: LO.cs[c.c] }).then(function (r2) { if (!(r2 && r2.ok)) { delete LOCALC[c.c]; err = "⚠ " + ((r2 && r2.error) || "衣装を送れませんでした。"); SP_NOTE = { cls: "ng", text: err }; } });
+          return sendActRetry("costume", { c: c.c, v: LO.cs[c.c] }, null, keep).then(function (r2) { if (!(r2 && r2.ok)) { delete LOCALC[c.c]; err = "⚠ " + ((r2 && r2.error) || "衣装を送れませんでした。"); SP_NOTE = { cls: "ng", text: err }; } });
         });
       }, Promise.resolve()).then(function () { if (!err) { ok = true; LO.edit = false; LO.p = null; LO.cs = {}; } });
     }).then(function () {
@@ -1843,7 +1914,7 @@
     return outer;
   }
   function ensurePickCol() {                                                              // 左の「PICK」の枠：説明の枠の外に置いて、説明が更新されても、描き直さない（チカチカしない）。PICKの中身が変わったときだけ、作り直す
-    var sig = JSON.stringify([S.steps.map(function (s) { return s.ids || null; }), myHunterPick(), ownPers(), MY, !!UID, myCostumeCards().map(function (c) { return c.c; }), !!S.costume_pending, !!S.loadout_pending, !!S.loadout_late, ownLoadout(), LO.edit, LO.p, LO.t, LO.busy, LO.cs, editClosed()]);
+    var sig = JSON.stringify([S.steps.map(function (s) { return s.ids || null; }), myHunterPick(), ownPers(), MY, !!UID, myCostumeCards().map(function (c) { return c.c; }), !!S.costume_pending, !!S.loadout_pending, !!S.loadout_late, ownLoadout(), LO.edit, LO.p, LO.t, LO.busy, LO.cs, editClosed(), SWAPSEL, MOVED, OPENED.data && OPENED.data.sl]);
     var pc = $("sppick");
     if (pc && pc.getAttribute("data-sig") === sig) return pc;
     var top = pc ? pc.scrollTop : 0; if (pc) pc.remove();
@@ -2077,13 +2148,13 @@
   }
   function cdTone(freq, dur, vol) {                                                    // やわらかい音：正弦波を、小さめの音量で、ふわっと出して、すっと消す（耳に痛くない）
     try {
-      ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
-      if (ACTX.state === "suspended") ACTX.resume();
+      soundNow(function () {
       var o = ACTX.createOscillator(), g = ACTX.createGain(), t = ACTX.currentTime;
       o.type = "sine"; o.frequency.value = freq; o.connect(g); g.connect(ACTX.destination);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
       g.gain.setValueAtTime(vol, t + Math.max(0.02, dur - 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.start(t); o.stop(t + dur + 0.02);
+      });
     } catch (e) { /* 音が出せなくても、数字は出す */ }
   }
   function cdSound(n) {
@@ -2136,10 +2207,8 @@
   }
   function playChime() {
     try {
-      ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
-      if (ACTX.state === "suspended") ACTX.resume();
       var made = makeChime(); if (!made) return;
-      made.then(function (buf) { var src = ACTX.createBufferSource(); src.buffer = buf; src.connect(ACTX.destination); src.start(0, CHIME_SKIP); }).catch(function () { /* 鳴らせないときは、そのまま */ });
+      made.then(function (buf) { soundNow(function () { var src = ACTX.createBufferSource(); src.buffer = buf; src.connect(ACTX.destination); src.start(0, CHIME_SKIP); }); }).catch(function () { /* 鳴らせないときは、そのまま */ });
     } catch (e) { /* 音が出せなくても、文字は出す */ }
   }
   // ── カウントダウンが0になったあと：「今すぐ試合開始してください」。試合終了を押せるようになる頃（3分）まで。押せば閉じる ──
@@ -2278,7 +2347,7 @@
     if (BUSY) return;
     BUSY = true; msg("", "データ送信中…（BOTが確認します。数秒かかります。そのままお待ちください）"); render();
     var body = k ? { k: k } : {}; for (var ek in (extra || {})) body[ek] = extra[ek];
-    sendActRetry(act, body, isDone).then(function (res) {
+    sendActRetry(act, body, isDone, function () { return !STOPPED && !!(S && (S.select || S.sync || S.rec)); }).then(function (res) {
       BUSY = false;
       if (!(res && res.ok)) msg("ng", "⚠ " + ((res && res.error) || "BOTからの返事がありません。")); else { msg("", res.note ? "ℹ " + res.note : ""); SELP = {}; }
       return refresh().then(render);
@@ -2595,17 +2664,42 @@
   function sendNow(stepNo, picked, wasHidden, auto) {                                     // auto：時間切れで、自動で選んだ（チームの時間切れの回数に数える）
     if (BUSY) return;
     CSLOT = {}; picked.forEach(function (id) { if (PSLOT[id] != null) CSLOT[id] = PSLOT[id]; });                // 確定した名札が入る枠（確定したあとの描き直しで、同じ枠に入れる）
-    BUSY = true; render(); msg("", "データ送信中…");
-    var nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-    fetch(INBOX_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonce: nonce, at: Date.now(), assignments: { _bp: { side: SIDE, uid: UID, tok: TOK, ids: SEL, slots: SEL.map(function (id) { return PSLOT[id] != null ? PSLOT[id] : -1; }), auto: auto ? 1 : undefined } } }) })
-      .then(function (r) { if (!r.ok) throw new Error(inboxErr(r.status)); return waitResult(nonce, 25); })
-      .then(function (res) {
-        BUSY = false;
-        if (isAuthLost(res)) showAuthLost();
-        if (res && res.ok) { if (wasHidden) remember(stepNo, picked); SEL = []; PSLOT = {}; TSLOT = null; msg("ok", auto ? "⏰ 時間切れのため、自動で選んで確定しました。" : "✅ 確定しました。Discordのボードにも反映されます。"); }
-        else msg("ng", "⚠ " + ((res && res.error) || "BOTからの返事がありません。しばらくして、画面を確かめてください。"));
-        return refresh();
-      }).catch(function (e) { BUSY = false; msg("ng", "⚠ " + (e.message || "つながりませんでした。")); render(); });
+    var slots = picked.map(function (id) { return PSLOT[id] != null ? PSLOT[id] : -1; }), sid = S.sid;
+    holdStep(); BUSY = true; render(); msg("", "データ送信中…");
+    var nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);          // 送り直しても同じ番号（BOTは、同じ依頼を2回は処理しない）
+    var body = JSON.stringify({ nonce: nonce, at: Date.now(), assignments: { _bp: { side: SIDE, uid: UID, tok: TOK, step: stepNo, ids: picked, slots: slots, auto: auto ? 1 : undefined } } });
+    function delivered() {                                                                 // 届いた：次の手順が来るまで、タイマーは止めたまま（古い手順で、自動で選ばないように）
+      BUSY = false;
+      if (wasHidden) remember(stepNo, picked); SEL = []; PSLOT = {}; TSLOT = null; msg("ok", auto ? "⏰ 時間切れのため、自動で選んで確定しました。" : "✅ 確定しました。Discordのボードにも反映されます。");
+      return refresh().then(render);
+    }
+    function attempt() {
+      putInbox(body).then(function (r) { if (!r.ok) throw new Error(inboxErr(r.status)); return waitResult(nonce, 8); })
+        .then(function (res) {
+          if (isAuthLost(res)) showAuthLost();
+          if (res && res.ok) return delivered();
+          if (!res) return again();                                                        // 返事が無い：送り直す
+          BUSY = false; msg("ng", "⚠ " + (res.error || "確定できませんでした。"));           // BOTが、はっきり断った：同じものは送り直さない
+          return refresh().then(function () { HOLD = null; render(); });
+        }).catch(again);                                                                   // つながらない：送り直す
+    }
+    function again() {
+      msg("ng", "⚠ 送れませんでした。自動で送り直しています…");
+      setTimeout(function () {
+        refresh().then(function () {
+          var r = S && S.result;
+          if (r && r.nonce === nonce && r.ok) return delivered();                          // じつは届いていた
+          if (STOPPED || !S || S.sid !== sid || S.cur !== stepNo) { BUSY = false; HOLD = null; msg("", ""); render(); return; }   // もう次の手順：送り直さない
+          attempt();
+        });
+      }, 2000);
+    }
+    attempt();
+  }
+  function putInbox(body) {                                                               // 受け箱へ書く。通信が固まったときは、15秒であきらめる（送り直せるように）
+    var o = { method: "PUT", headers: { "Content-Type": "application/json" }, body: body };
+    if (window.AbortController) { var ac = new AbortController(); o.signal = ac.signal; setTimeout(function () { ac.abort(); }, 15000); }
+    return fetch(INBOX_URL, o);
   }
   function waitResult(nonce, tries) {
     return new Promise(function (resolve) {
@@ -2643,14 +2737,15 @@
         stopped(); return;
       }
       if (STOPPED) { location.reload(); return; }                                          // 止めたあとで、データが戻った：最初から読み直す
-      NULLS = 0; GONE = 0;
+      NULLS = 0; GONE = 0; FRESH = Date.now();
       var lwk = $("work"); if (!S && lwk.firstChild && !lwk.querySelector(".blk, .selwrap")) lwk.textContent = "";
       var changed = !S || d.cur !== S.cur || d.n !== S.n || d.status !== S.status || d.stage !== S.stage || d.confirmed !== S.confirmed || d.start_at !== S.start_at || d.costume_pending !== S.costume_pending || d.loadout_pending !== S.loadout_pending || d.hunter_room_ready !== S.hunter_room_ready || d.dummy_shot_at !== S.dummy_shot_at || d.gate !== S.gate
         || JSON.stringify([d.ended, d.res_in, d.res_mismatch, d.res_done]) !== JSON.stringify([S.ended, S.res_in, S.res_mismatch, S.res_done])
-        || JSON.stringify([d.select, d.sealed, d.pm, d.sync, d.rec]) !== JSON.stringify([S.select, S.sealed, S.pm, S.sync, S.rec]);
+        || JSON.stringify([d.select, d.pm, d.sync, d.rec]) !== JSON.stringify([S.select, S.pm, S.sync, S.rec]);
+      var secret = !changed && JSON.stringify(d.sealed) !== JSON.stringify(S.sealed);       // 側の秘密だけが変わった（並びの入れ替えなど）：描き直すが、選びかけは消さない
       if (changed) { SEL = []; NEWSTEP = true; HL = null; MOVING = null; TSLOT = null; PSLOT = {}; }
       S = d; buildCH(d);
-      if (changed || !$("work").firstChild) softRender();
+      if (changed || secret || !$("work").firstChild) softRender();
     });
   }
   function stopped() {
