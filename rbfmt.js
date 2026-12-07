@@ -465,7 +465,82 @@
     im.onerror = function () { im.remove(); letter(); };
     im.src = String(img).split("/").map(encodeURIComponent).join("/"); f.appendChild(im); return f;
   }
-  var STATS_TAB = "", STATS_OPEN = {}, STATS_SORT = {}, STATS_DRAW = {};                                                   // 描き直しても、選んだタブ・開いた欄はそのまま
+  // ───── 表彰台（1位にスポットライト）と、MVP ─────
+  var LOGOS = {};                                                                        // 置き場所の12文字 -> 画像を読み込む約束
+  function podiumCss() {
+    if (document.getElementById("rbf-podium-css")) return;
+    var st = document.createElement("style"); st.id = "rbf-podium-css";
+    st.textContent = [
+      ".pd{position:relative;overflow:hidden;border-radius:16px;margin:0 0 12px;padding:18px 8px 14px;color:#fff;background:radial-gradient(120% 70% at 50% 100%,#2a2140 0%,#0d0f1c 60%,#07080f 100%);border:1px solid rgba(255,215,120,.28);text-align:center}",
+      ".pd-h{position:relative;z-index:2;font-weight:900;letter-spacing:.2em;font-size:13px;color:#ffe3a1;margin:0 0 10px}",
+      ".pd-light{position:absolute;left:50%;top:-30px;width:300px;height:340px;margin-left:-150px;pointer-events:none;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,226,140,.14) 70%,rgba(255,226,140,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(6px);animation:pdglow 3.2s ease-in-out infinite}",
+      ".pd-first{position:relative;z-index:1;max-width:340px;margin:0 auto}",
+      ".pd-row{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;margin-top:12px}",
+      ".pd-team{min-width:0;display:flex;flex-direction:column;align-items:center}",
+      ".pd-logo{width:62px;height:62px;border-radius:50%;object-fit:contain;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;background:#171a2c;border:3px solid #7d86a8;overflow:hidden;flex:none}",
+      ".pd-logo img{width:100%;height:100%;object-fit:contain}",
+      ".pd-first .pd-logo{width:112px;height:112px;font-size:44px;border-color:#ffd24a;box-shadow:0 0 0 4px rgba(255,210,74,.25),0 0 44px 10px rgba(255,210,74,.45)}",
+      ".pd-name{font-weight:900;font-size:13px;line-height:1.35;margin:6px 0 2px;overflow-wrap:anywhere}",
+      ".pd-first .pd-name{font-size:21px;color:#ffe9a8;text-shadow:0 0 18px rgba(255,210,74,.6)}",
+      ".pd-mem{font-size:11px;line-height:1.55;color:#c9cde0;overflow-wrap:anywhere;margin:0 0 6px}",
+      ".pd-first .pd-mem{font-size:13px;color:#f4f1e4}",
+      ".pd-mem span{display:inline-block;margin:0 4px}",
+      ".pd-step{align-self:stretch;margin-top:auto;border-radius:8px 8px 0 0;font-weight:900;display:flex;align-items:center;justify-content:center;color:#141622}",
+      ".pd-r1 .pd-step{height:58px;font-size:24px;background:linear-gradient(180deg,#ffe38a,#c8901f)}",
+      ".pd-r2 .pd-step{height:44px;font-size:18px;background:linear-gradient(180deg,#eef1f8,#8e97ad)}",
+      ".pd-r3 .pd-step{height:30px;font-size:15px;background:linear-gradient(180deg,#f0b98a,#9a5a30)}",
+      ".pd-mvp{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}",
+      ".pd-card{flex:1 1 220px;max-width:360px;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;border-radius:12px;padding:10px 12px;border:2px solid #ffd24a;background:rgba(255,210,74,.09)}",
+      ".pd-card b{display:block;font-size:11px;letter-spacing:.25em;color:#ffd24a}",
+      "@keyframes pdglow{0%,100%{opacity:.75}50%{opacity:1}}",
+      "@media (prefers-reduced-motion:reduce){.pd-light{animation:none}}"].join("\n");
+    document.head.appendChild(st);
+  }
+  function podium(data) {
+    podiumCss();
+    function d(cls, text) { var x = document.createElement("div"); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+    function A(x) { return Array.isArray(x) ? x : []; }
+    var key = /^[A-Za-z0-9]{12}$/.test((data || {}).lkey || "") ? data.lkey : "", base = window.TOURNAMENT_DATA_BASE || "";
+    if (key && base && !LOGOS[key]) LOGOS[key] = fetch(base + key + ".json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (x) { return (x && x.logos) || {}; }).catch(function () { delete LOGOS[key]; return {}; });
+    function logo(t) {                                                                     // ロゴ。無ければ、頭文字
+      var c = d("pd-logo", Array.from(String(t.name || "？"))[0]);
+      if (/^#[0-9a-fA-F]{6}$/.test(t.color || "")) c.style.background = t.color;
+      if (t.logo && LOGOS[key]) LOGOS[key].then(function (m) {
+        var src = m[String(t.id)];
+        if (typeof src === "string" && src.indexOf("data:image/") === 0) { var im = document.createElement("img"); im.alt = t.name + "のロゴ"; im.src = src; c.textContent = ""; c.style.background = "#171a2c"; c.appendChild(im); }
+      });
+      return c;
+    }
+    function team(t, rank) {
+      var w = d("pd-team pd-r" + rank); w.appendChild(logo(t)); w.appendChild(d("pd-name", t.name));
+      var m = d("pd-mem"); A(t.players).forEach(function (n) { var s = document.createElement("span"); s.textContent = n; m.appendChild(s); }); w.appendChild(m);
+      w.appendChild(d("pd-step", rank === 1 ? "👑 優勝" : rank === 2 ? "2位" : "3位")); return w;
+    }
+    var box = d("pd"), places = A((data || {}).places);
+    if (places.length) {
+      box.appendChild(d("pd-light")); box.appendChild(d("pd-h", "RESULT ／ 表彰"));
+      var first = d("pd-first"), row = d("pd-row");
+      places.forEach(function (p) { A(p.teams).forEach(function (t) { (p.rank === 1 ? first : row).appendChild(team(t, p.rank)); }); });
+      box.appendChild(first); if (row.firstChild) box.appendChild(row);
+    }
+    var mvps = A((data || {}).mvps);
+    if (mvps.length) {
+      var mw = d("pd-mvp");
+      mvps.forEach(function (m) {
+        var c = d("pd-card"); if (m.team) c.appendChild(logo(m.team));
+        var t = d(); t.style.minWidth = "0"; t.style.overflowWrap = "anywhere";
+        var h = document.createElement("b"); h.textContent = "🏆 MVP"; t.appendChild(h);
+        var n = d("", m.name); n.style.cssText = "font-weight:900;font-size:18px;color:#ffe9a8"; t.appendChild(n);
+        var sm = d("", m.kind === "team" ? A(m.team && m.team.players).join("・") : (m.team ? m.team.name : "")); sm.style.cssText = "font-size:12px;color:#c9cde0"; t.appendChild(sm);
+        if (m.reason) { var rs = d("", m.reason); rs.style.cssText = "font-size:12px;margin-top:4px;white-space:pre-wrap"; t.appendChild(rs); }
+        c.appendChild(t); mw.appendChild(c);
+      });
+      box.appendChild(mw);
+    }
+    return box;
+  }
+
+  var STATS_TAB = "", STATS_OPEN = {}, STATS_SORT = {}, STATS_DRAW = {}, STATS_PICK = {};                                                   // 描き直しても、選んだタブ・開いた欄はそのまま
   function statsView(pub, mine) {
     function e(tag, text, st) { var x = document.createElement(tag); if (text != null) x.textContent = text; if (st) x.style.cssText = st; return x; }
     function A(x) { return Array.isArray(x) ? x : []; }
@@ -655,10 +730,11 @@
         if (A(r.chars).length) wdlTable(sub(d, "使ったハンター"), "キャラ", r.chars, chip, "平均吊り", { key: "p-chars-" + r.name });
         gameTable(sub(d, "出場した試合"), A(r.games).map(function (n) { return games[n]; }).filter(Boolean));
       });
-      to.appendChild(e("div", "サバイバーのキャラは、だれが使ったかを記録していないため、「自チーム」にチームの分だけを出しています。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
+      to.appendChild(e("div", "サバイバーのキャラは、「傾向」の「自チームの選手」で見られます（BAN/PICKのブラウザで割り当てが記録された分）。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
     }
 
     function drawAll(to) {
+      if (p.podium) to.appendChild(podium(p.podium));                                     // 表彰台とMVP（決勝・発表のあと）
       var n = p.min_games || 2;
       var tt = sec(to, "🏅 チームの勝率 Top3", n + "戦以上のチームが対象です（4位以下の勝率は出しません。前半戦・後半戦をひとつと数えます。順位は、引き分けを勝ちに含めて決めています）。"), incTT = drawBar(tt, "a-topt", true);
       table(tt, ["チーム", "勝率", "戦績"], A(p.top_teams).map(function (r) { return [r.name, wr(wdl(r), incTT), rec(wdl(r))]; }));
@@ -712,13 +788,137 @@
       });
     }
 
+    // ───── 傾向（何が読み取れるか） ─────
+    var MIN_N = 3, T = p.trend || {};
+    function G(a) { return N(a); }
+    function rate(a, inc) { a = A(a); var g = N(a); return g ? ((a[0] || 0) + (inc ? a[1] || 0 : 0)) / g : 0; }
+    function barRow(box, name, wdlv, inc) {                                              // 名前｜棒｜割合｜試合数｜参考：列の幅は固定（桁が違っても、ずれない）
+      var g = G(wdlv), q = rate(wdlv, inc), few = g < MIN_N;
+      var r = e("div", null, "display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) 3.2em 3em 2.8em;column-gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums");
+      var n = e("div", null, "min-width:0;overflow-wrap:anywhere"); n.appendChild(typeof name === "string" ? chip(name) : name); r.appendChild(n);
+      var track = e("div", null, "height:10px;border-radius:5px;background:var(--line);overflow:hidden");
+      track.appendChild(e("div", null, "height:100%;width:" + Math.round(q * 100) + "%;background:" + (few ? "var(--sub)" : q >= 0.6 ? "var(--ok, #45c07c)" : q <= 0.4 ? "var(--ng, #ff7070)" : "var(--accent)"))); r.appendChild(track);
+      r.appendChild(e("div", Math.round(q * 100) + "%", "text-align:right;font-weight:700;white-space:nowrap"));
+      r.appendChild(e("div", g + "戦", "text-align:right;white-space:nowrap"));
+      var tag = e("div", null, "text-align:center"); if (few) tag.appendChild(e("span", "参考", "font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 3px;white-space:nowrap")); r.appendChild(tag);
+      box.appendChild(r);
+    }
+    function ranked(list, inc) {                                                         // 3戦以上を、勝率の高い順。そのあとに「参考」（試合数の多い順）
+      return A(list).slice().sort(function (a, b) {
+        var x = G(a.wdl) >= MIN_N, y = G(b.wdl) >= MIN_N;
+        if (x !== y) return x ? -1 : 1;
+        return (x ? rate(b.wdl, inc) - rate(a.wdl, inc) : 0) || G(b.wdl) - G(a.wdl);
+      });
+    }
+    function bars(box, title, list, inc) {
+      sub(box, title);
+      if (!A(list).length) { box.appendChild(e("div", "まだ、ありません。", NONE)); return; }
+      var s = scroller(box); ranked(list, inc).forEach(function (r) { barRow(s, r.name, r.wdl, inc); });
+    }
+    function pickList(box, key, names) {                                                  // 顔を押して選ぶ
+      if (!names.length) { box.appendChild(e("div", "まだ、ありません。", NONE)); return null; }
+      var cur = names.indexOf(STATS_PICK[key]) >= 0 ? STATS_PICK[key] : names[0];
+      var w = e("div", null, "display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto;margin:4px 0 8px;padding:2px");
+      names.forEach(function (n) {
+        var on = n === cur, face = FACES_OF[n];
+        var b = e("button", null, "font:inherit;cursor:pointer;color:var(--text);background:transparent;border-radius:10px;border:2px solid " + (on ? "var(--accent)" : "var(--line)") + ";padding:4px;" + (face ? "width:62px;display:flex;flex-direction:column;align-items:center;gap:2px" : "padding:6px 10px"));
+        b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+        if (face) b.appendChild(faceIcon(n, face, 40));
+        b.appendChild(e("span", n, "font-size:11px;line-height:1.3;overflow-wrap:anywhere"));
+        b.addEventListener("click", function () { STATS_PICK[key] = n; show(CUR); }); w.appendChild(b);
+      });
+      box.appendChild(w); return cur;
+    }
+    function pairs(inc) {                                                                 // サバイバーの2人組（同じ組を、2回数えない）
+      var out = [];
+      A(T.survivors).forEach(function (s) { A(s.mate).forEach(function (m) { if (s.name < m.name) out.push({ a: s.name, b: m.name, wdl: m.wdl }); }); });
+      return out;
+    }
+    function pairName(r) { var w = e("div", null, "display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center"); w.appendChild(chip(r.a)); w.appendChild(chip(r.b)); return w; }
+    function insights(inc) {                                                             // 気づき：3戦以上で、ふだんの勝率との差が大きいもの
+      var list = [];
+      function find(kind, owner, others, make) {
+        A(others).forEach(function (o) {
+          var g = G(o.wdl), q = rate(o.wdl, inc), base = rate(owner.wdl, inc), diff = q - base;
+          if (g >= MIN_N && G(owner.wdl) > g && Math.abs(diff) >= 0.2) list.push({ kind: kind, text: make(owner.name, o.name, diff > 0), q: q, note: g + "戦。" + owner.name + "の全体では" + Math.round(base * 100) + "%", up: diff > 0, score: Math.abs(diff) * Math.sqrt(g) });
+        });
+      }
+      A(T.hunters).forEach(function (h) {
+        find("ハンター × マップ", h, h.maps, function (n, o, up) { return n + "は、" + o + (up ? "で強い" : "が苦手"); });
+        find("ハンター × サバイバー", h, h.vs, function (n, o, up) { return n + "は、" + o + (up ? "に強い" : "が苦手"); });
+      });
+      A(T.survivors).forEach(function (s) {
+        find("サバイバー × マップ", s, s.maps, function (n, o, up) { return n + "は、" + o + (up ? "で強い" : "が苦手"); });
+        find("サバイバー × ハンター", s, s.vs, function (n, o, up) { return n + "は、" + o + (up ? "に強い" : "が苦手"); });
+      });
+      pairs(inc).forEach(function (r) {
+        var g = G(r.wdl), q = rate(r.wdl, inc);
+        if (g >= MIN_N && q >= 0.65) list.push({ kind: "組み合わせ", text: r.a + "と" + r.b + "は、好相性", q: q, note: g + "戦", up: true, score: (q - 0.4) * Math.sqrt(g) });
+      });
+      var count = {};
+      return list.sort(function (a, b) { return b.score - a.score; }).filter(function (x) { count[x.kind] = (count[x.kind] || 0) + 1; return count[x.kind] <= 3; });
+    }
+    function drawTrend(to) {
+      var box = sec(to, "傾向", "このキャラはどのマップ・相手に強いか。" + MIN_N + "戦より少ないものは「参考」です（試合数が少ないので、目安にしてください）。");
+      var views = [["tips", "気づき"], ["map", "マップから"], ["hunter", "ハンターから"], ["survivor", "サバイバーから"], ["pair", "組み合わせ"]];
+      if (mine) views.push(["player", "自チームの選手"]);
+      var view = views.some(function (v) { return v[0] === STATS_PICK.view; }) ? STATS_PICK.view : "tips";
+      var nav = e("div", null, "display:flex;flex-wrap:wrap;gap:6px;margin:8px 0");
+      views.forEach(function (v) {
+        var b = e("button", v[1], "font:inherit;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--text);background:transparent;border:2px solid " + (v[0] === view ? "var(--accent)" : "var(--line)"));
+        b.type = "button"; b.setAttribute("aria-pressed", v[0] === view ? "true" : "false"); b.addEventListener("click", function () { STATS_PICK.view = v[0]; show(CUR); }); nav.appendChild(b);
+      });
+      box.appendChild(nav);
+      var inc = drawBar(box, "trend", true), body = sec(to, views.filter(function (v) { return v[0] === view; })[0][1]);
+      if (view === "tips") {
+        var tips = insights(inc);
+        if (!tips.length) { body.appendChild(e("div", "まだ、はっきりした傾向はありません（" + MIN_N + "戦以上の組み合わせが増えると、出てきます）。", NONE)); return; }
+        var grid = e("div", null, "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px");
+        tips.forEach(function (x) {
+          var c = e("div", null, "border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0");
+          c.appendChild(e("div", x.kind, "font-size:11px;font-weight:700;color:" + (x.up ? "var(--ok, #45c07c)" : "var(--ng, #ff7070)")));
+          c.appendChild(e("div", x.text, "font-weight:800;font-size:14px;overflow-wrap:anywhere"));
+          c.appendChild(e("div", Math.round(x.q * 100) + "%", "font-size:26px;font-weight:800;font-variant-numeric:tabular-nums"));
+          c.appendChild(e("div", x.note, "font-size:12px;color:var(--sub)")); grid.appendChild(c);
+        });
+        body.appendChild(grid); return;
+      }
+      if (view === "map") {
+        var maps = []; A(T.hunters).concat(A(T.survivors)).forEach(function (c) { A(c.maps).forEach(function (m) { if (maps.indexOf(m.name) < 0) maps.push(m.name); }); });
+        var mp = pickList(body, "map", maps); if (!mp) return;
+        [["hunters", "このマップのハンターの勝率"], ["survivors", "このマップのサバイバーの勝率"]].forEach(function (k) {
+          bars(body, k[1], A(T[k[0]]).map(function (c) { var m = A(c.maps).filter(function (x) { return x.name === mp; })[0]; return m ? { name: c.name, wdl: m.wdl } : null; }).filter(Boolean), inc);
+        });
+        return;
+      }
+      if (view === "hunter" || view === "survivor") {
+        var all = A(T[view + "s"]), name = pickList(body, view, all.map(function (c) { return c.name; })); if (!name) return;
+        var c = all.filter(function (x) { return x.name === name; })[0];
+        body.appendChild(e("div", name + "：全体の勝率 " + wr(c.wdl, inc) + "（" + rec(c.wdl) + "）", "font-weight:800;margin:6px 0"));
+        bars(body, "マップ別の勝率", c.maps, inc);
+        bars(body, view === "hunter" ? "相手のサバイバーごとの勝率（" + name + "の側）" : "相手のハンターごとの勝率（" + name + "の側）", c.vs, inc);
+        if (view === "survivor") bars(body, "一緒に出た味方ごとの勝率", c.mate, inc);
+        return;
+      }
+      if (view === "pair") {
+        var list = ranked(pairs(inc), inc);
+        if (!list.length) { body.appendChild(e("div", "まだ、ありません。", NONE)); return; }
+        var sc = scroller(body); list.forEach(function (r) { barRow(sc, pairName(r), r.wdl, inc); }); return;
+      }
+      A(mine.members).slice().sort(function (a, b) { return (b.me ? 1 : 0) - (a.me ? 1 : 0); }).forEach(function (r) {
+        var d = fold(body, "tr-" + r.name, r.name + (r.me ? "（あなた）" : "")); if (!A(r.chars).length && !A(r.schars).length) { d.appendChild(e("div", "まだ、キャラの記録がありません。", NONE)); return; }
+        if (A(r.schars).length) bars(d, "サバイバーのキャラごとの勝率", r.schars, inc);
+        if (A(r.chars).length) bars(d, "ハンターのキャラごとの勝率", r.chars, inc);
+      });
+    }
+
     var root = e("div"), bar = e("div", null, "display:flex;gap:5px;margin:0 0 12px"), body = e("div"), buttons = {};
     function show(k) {
       CUR = k; body.textContent = "";
       Object.keys(buttons).forEach(function (x) { var on = x === k; buttons[x].style.cssText = "flex:1;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;min-width:0;padding:8px 2px;border-radius:999px;cursor:pointer;border:2px solid " + (on ? "var(--accent)" : "var(--line)") + ";background:" + (on ? "var(--panel)" : "transparent") + ";color:inherit;opacity:" + (on ? "1" : ".65"); buttons[x].setAttribute("aria-pressed", on ? "true" : "false"); });
-      ({ mine: drawMine, players: drawPlayers, games: drawGames, all: drawAll })[k](body);
+      ({ mine: drawMine, players: drawPlayers, games: drawGames, all: drawAll, trend: drawTrend })[k](body);
     }
-    [["mine", "自チーム"], ["players", "自選手"], ["games", "試合ごと"], ["all", "大会全体"]].forEach(function (x) { var b = e("button", x[1]); b.type = "button"; b.addEventListener("click", function () { STATS_TAB = x[0]; show(x[0]); }); buttons[x[0]] = b; bar.appendChild(b); });
+    [["mine", "自チーム"], ["players", "自選手"], ["games", "試合ごと"], ["all", "大会全体"], ["trend", "傾向"]].forEach(function (x) { var b = e("button", x[1]); b.type = "button"; b.addEventListener("click", function () { STATS_TAB = x[0]; show(x[0]); }); buttons[x[0]] = b; bar.appendChild(b); });
     root.appendChild(bar); root.appendChild(body);
     var up = e("button", null, "position:fixed;right:calc(14px + env(safe-area-inset-right, 0px));bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:30;width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer");   // いつも右下に浮かせる
     var sv = "http://www.w3.org/2000/svg", ic = document.createElementNS(sv, "svg"), ln = document.createElementNS(sv, "path");     // 矢印は、絵で描く（文字だと、円の中心からずれる）
@@ -732,7 +932,7 @@
     return root;
   }
 
-  window.RBF = { statsView: statsView, render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
+  window.RBF = { statsView: statsView, podium: podium, render: render, serialize: serialize, editor: editor, theme: theme, applyTheme: applyTheme, COLORS: COLORS, isRead: isRead, setRead: setRead, progress: progress,
                   markChanges: markChanges, changeFor: changeFor, seenId: seenId, setSeen: setSeen, kindChanges: kindChanges, attention: attention,
                   quizList: quizList, quizDone: quizDone, quizBox: function (pub, doc, onPass) { css(); return quizBox(pub, doc, onPass); }, quizReview: function (doc) { css(); return quizReview(doc); }, markAll: markAll, normAns: normAns };
 })();

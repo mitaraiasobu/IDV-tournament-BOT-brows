@@ -530,6 +530,7 @@
     if (h.tagline) hero.appendChild(el("div", "hm-tag", h.tagline));
     if (h.text) { var tx = el("div", "hm-text"); tx.appendChild(mdRender(h.text)); hero.appendChild(tx); }
     w.appendChild(hero);
+    if (h.podium && window.RBF && RBF.podium) w.appendChild(RBF.podium(h.podium));      // 表彰台とMVP（決勝・MVP発表のあと）
     var e = h.entry || {}, L = h.links || {};
     var soon = streamSoon(h);
     function addStreams() { if (!arr0(h.streams).length) return; var gs = el("div", "embs" + (h.streams.length === 1 ? " one" : "")); h.streams.forEach(function (x) { gs.appendChild(embedCard(x, x.label)); }); w.appendChild(hmSec("生配信", gs)); }
