@@ -455,12 +455,13 @@
     if (bu) {
       var eb = el("button", "tb entry"); eb.type = "button"; eb.style.marginTop = "10px";
       if (entryAttn() > 0) eb.appendChild(bang());
-      eb.appendChild(el("span", "nm", "📝 エントリーのページへ")); eb.addEventListener("click", function () { location.href = bu; }); pn.appendChild(eb);
+      eb.appendChild(el("span", "nm", finished() ? "📊 自分のチームの集計へ" : "📝 エントリーのページへ"));       // 終わった大会：同じページは、本人の集計を見る所 eb.addEventListener("click", function () { location.href = bu; }); pn.appendChild(eb);
     }
     mw.appendChild(pn);
   }
   document.getElementById("menu").addEventListener("click", function (e) { if (e.target.id === "menu") closeMenu(); });
   document.getElementById("menubtn").addEventListener("click", function () { drawMenu(); document.getElementById("menu").hidden = false; });
+  function finished() { return !!((tabs().filter(function (t) { return t.builtin === "home"; })[0] || {}).home || {}).finished; }
   function entryHref() {                                                              // エントリーのページ：自分用のURLがあればそれ。無ければ、だれでも見られる公開のページ（エントリーできない時期でも見られる）
     var bu = backUrl(); if (bu) return bu;
     var h = (tabs().filter(function (t) { return t.builtin === "home"; })[0] || {}).home;
@@ -532,16 +533,16 @@
     w.appendChild(hero);
     if (h.podium && window.RBF && RBF.podium) w.appendChild(RBF.podium(h.podium));      // 表彰台とMVP（決勝・MVP発表のあと）
     var e = h.entry || {}, L = h.links || {};
-    var soon = streamSoon(h);
+    var fin = !!h.finished;                                                            // 終わった大会：表彰台 → 生配信 →…→ 大会日時 → 紹介動画（いちばん下）。募集は出さない
+    var soon = fin || streamSoon(h);
     function addStreams() { if (!arr0(h.streams).length) return; var gs = el("div", "embs" + (h.streams.length === 1 ? " one" : "")); h.streams.forEach(function (x) { gs.appendChild(embedCard(x, x.label)); }); w.appendChild(hmSec("生配信", gs)); }
     if (soon) addStreams();                                                           // 生配信が近い：紹介動画より先に
-    if (h.intro) { var gi = el("div", "embs one"); gi.appendChild(embedCard(h.intro, "")); w.appendChild(hmSec("大会紹介動画", gi)); }
+    function addIntro() { if (!h.intro) return; var gi = el("div", "embs one"); gi.appendChild(embedCard(h.intro, "")); w.appendChild(hmSec("大会紹介動画", gi)); }
+    if (!fin) addIntro();
     // ① 大会日時：「受付」（エントリー・キャスター/モデレーターの締め切り）と、「ラウンド」（日付ごとに、縦の線でつなぐ。同じ日は同じところに並べる）
-    var dts = arr0(h.dates);
-    if (dts.length) {
-      var gd = datesBox(dts, h.dates_note);
-      w.appendChild(hmSec("大会日時", gd));
-    }
+    var dts = arr0(h.dates).filter(function (x) { return !(fin && x.kind === "deadline"); });          // 終わったら、締め切りは出さない
+    function addDates() { if (dts.length) w.appendChild(hmSec("大会日時", datesBox(dts, fin ? "" : h.dates_note))); }
+    if (!fin) addDates();
     // ② 賞品（注意事項は、これまでどおり「ルール」のタブに置く）
     if (arr0(D.prizes).length) w.appendChild(hmSec("賞品", prizeCards()));
     // ③ トーナメント表
@@ -568,12 +569,15 @@
       row(k[1] + "の条件", s.cond);
     });
     p.appendChild(dl);
-    var eh = entryHref(); if (eh) { var a = el("a", "go big", "📝 エントリーのページへ"); a.href = eh; p.appendChild(a); }
-    w.appendChild(hmSec("エントリー/メンバー募集", p));
+    if (!fin) {
+      var eh = entryHref(); if (eh) { var a = el("a", "go big", "📝 エントリーのページへ"); a.href = eh; p.appendChild(a); }
+      w.appendChild(hmSec("エントリー/メンバー募集", p));
+    }
     // ⑤ 各ページへ（ルールなど）
     var go = el("div", "hm-go small");
     tabs().forEach(function (t, i) { if (t.builtin === "home" || t.builtin === "bracket" || t.builtin === "dates") return; var b = el("button", "", nm(t)); b.type = "button"; b.addEventListener("click", function () { goTab(i); }); go.appendChild(b); });
     if (go.children.length) w.appendChild(hmSec("ルールを読む", go));
+    if (fin) { addDates(); addIntro(); }
     // ⑥ いちばん下：次へ（ルールのタブに進む）
     var ts = tabs(), nx = -1;                                                         // 次へ：ホームに出したもの（トーナメント表・日時）は飛ばして、ルールのタブへ
     for (var q = TAB + 1; q < ts.length; q++) if (ts[q].builtin !== "bracket" && ts[q].builtin !== "dates") { nx = q; break; }
@@ -820,7 +824,7 @@
     var main = document.getElementById("main"), ts = tabs();
     document.getElementById("title").textContent = ((ts[TAB] || {}).builtin === "home" && D.title ? D.title + "｜" : "") + "大会ルール";          // 大会名は、ホームだけに出す
     document.title = (D.title ? D.title + "｜" : "") + "大会ルール";
-    document.getElementById("menubtn").hidden = false; document.getElementById("sharebtn").hidden = false; document.getElementById("entrybtn").hidden = !entryHref();
+    document.getElementById("menubtn").hidden = false; document.getElementById("sharebtn").hidden = false; document.getElementById("entrybtn").hidden = finished() || !entryHref();
     main.textContent = "";
     if (!ts.length) { main.appendChild(el("div", "msg", "まだ、大会ルールはありません。")); document.getElementById("now").textContent = ""; return; }
     if (TAB >= ts.length) TAB = 0;

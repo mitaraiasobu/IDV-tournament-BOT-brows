@@ -471,27 +471,29 @@
     if (document.getElementById("rbf-podium-css")) return;
     var st = document.createElement("style"); st.id = "rbf-podium-css";
     st.textContent = [
-      ".pd{position:relative;overflow:hidden;border-radius:16px;margin:0 0 12px;padding:18px 8px 14px;color:#fff;background:radial-gradient(120% 70% at 50% 100%,#2a2140 0%,#0d0f1c 60%,#07080f 100%);border:1px solid rgba(255,215,120,.28);text-align:center}",
-      ".pd-h{position:relative;z-index:2;font-weight:900;letter-spacing:.2em;font-size:13px;color:#ffe3a1;margin:0 0 10px}",
+      ".pd{--pd-gold:#ffe3a1;position:relative;margin:0 0 12px;padding:18px 0 14px;color:var(--text);text-align:center}",   // 枠・背景は付けない（後ろが透ける）
+      ":root[data-theme=light] .pd{--pd-gold:#8a6200}",
+      ".pd-h{position:relative;z-index:2;font-weight:900;letter-spacing:.2em;font-size:13px;color:var(--pd-gold);margin:0 0 10px}",
       ".pd-light{position:absolute;left:50%;top:-30px;width:300px;height:340px;margin-left:-150px;pointer-events:none;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,226,140,.14) 70%,rgba(255,226,140,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(6px);animation:pdglow 3.2s ease-in-out infinite}",
       ".pd-first{position:relative;z-index:1;max-width:340px;margin:0 auto}",
       ".pd-row{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;margin-top:12px}",
       ".pd-team{min-width:0;display:flex;flex-direction:column;align-items:center}",
-      ".pd-logo{width:62px;height:62px;border-radius:50%;object-fit:contain;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;background:#171a2c;border:3px solid #7d86a8;overflow:hidden;flex:none}",
+      ".pd-logo{width:62px;height:62px;border-radius:50%;object-fit:contain;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex:none}",
+      ".pd-logo.pd-img{border-radius:0;background:none}",                                       // ロゴの画像は、切り抜かない・縁取りもしない
       ".pd-logo img{width:100%;height:100%;object-fit:contain}",
-      ".pd-first .pd-logo{width:112px;height:112px;font-size:44px;border-color:#ffd24a;box-shadow:0 0 0 4px rgba(255,210,74,.25),0 0 44px 10px rgba(255,210,74,.45)}",
+      ".pd-first .pd-logo{width:112px;height:112px;font-size:44px}",
       ".pd-name{font-weight:900;font-size:13px;line-height:1.35;margin:6px 0 2px;overflow-wrap:anywhere}",
-      ".pd-first .pd-name{font-size:21px;color:#ffe9a8;text-shadow:0 0 18px rgba(255,210,74,.6)}",
-      ".pd-mem{font-size:11px;line-height:1.55;color:#c9cde0;overflow-wrap:anywhere;margin:0 0 6px}",
-      ".pd-first .pd-mem{font-size:13px;color:#f4f1e4}",
+      ".pd-first .pd-name{font-size:21px;color:var(--pd-gold);text-shadow:0 0 18px rgba(255,210,74,.5)}",
+      ".pd-mem{font-size:11px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere;margin:0 0 6px}",
+      ".pd-first .pd-mem{font-size:13px;color:var(--text)}",
       ".pd-mem span{display:inline-block;margin:0 4px}",
-      ".pd-step{align-self:stretch;margin-top:auto;border-radius:8px 8px 0 0;font-weight:900;display:flex;align-items:center;justify-content:center;color:#141622}",
-      ".pd-r1 .pd-step{height:58px;font-size:24px;background:linear-gradient(180deg,#ffe38a,#c8901f)}",
-      ".pd-r2 .pd-step{height:44px;font-size:18px;background:linear-gradient(180deg,#eef1f8,#8e97ad)}",
-      ".pd-r3 .pd-step{height:30px;font-size:15px;background:linear-gradient(180deg,#f0b98a,#9a5a30)}",
+      ".pd-step{align-self:stretch;margin-top:auto;border-radius:8px 8px 0 0;font-weight:900;display:flex;align-items:center;justify-content:center;color:var(--text);border-top:2px solid}",
+      ".pd-r1 .pd-step{height:58px;font-size:24px;border-color:rgba(255,214,90,.95);background:linear-gradient(180deg,rgba(255,210,74,.5),rgba(255,210,74,.04))}",
+      ".pd-r2 .pd-step{height:44px;font-size:18px;border-color:rgba(190,200,225,.9);background:linear-gradient(180deg,rgba(180,192,222,.42),rgba(180,192,222,.03))}",
+      ".pd-r3 .pd-step{height:30px;font-size:15px;border-color:rgba(232,158,102,.9);background:linear-gradient(180deg,rgba(232,148,86,.42),rgba(232,148,86,.03))}",
       ".pd-mvp{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}",
-      ".pd-card{flex:1 1 220px;max-width:360px;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;border-radius:12px;padding:10px 12px;border:2px solid #ffd24a;background:rgba(255,210,74,.09)}",
-      ".pd-card b{display:block;font-size:11px;letter-spacing:.25em;color:#ffd24a}",
+      ".pd-card{flex:1 1 220px;max-width:360px;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;border-radius:12px;padding:10px 12px;background:rgba(255,210,74,.1)}",
+      ".pd-card b{display:block;font-size:11px;letter-spacing:.25em;color:var(--pd-gold)}",
       "@keyframes pdglow{0%,100%{opacity:.75}50%{opacity:1}}",
       "@media (prefers-reduced-motion:reduce){.pd-light{animation:none}}"].join("\n");
     document.head.appendChild(st);
@@ -507,7 +509,7 @@
       if (/^#[0-9a-fA-F]{6}$/.test(t.color || "")) c.style.background = t.color;
       if (t.logo && LOGOS[key]) LOGOS[key].then(function (m) {
         var src = m[String(t.id)];
-        if (typeof src === "string" && src.indexOf("data:image/") === 0) { var im = document.createElement("img"); im.alt = t.name + "のロゴ"; im.src = src; c.textContent = ""; c.style.background = "#171a2c"; c.appendChild(im); }
+        if (typeof src === "string" && src.indexOf("data:image/") === 0) { var im = document.createElement("img"); im.alt = t.name + "のロゴ"; im.src = src; c.textContent = ""; c.className = "pd-logo pd-img"; c.style.background = "none"; c.appendChild(im); }
       });
       return c;
     }
@@ -530,8 +532,8 @@
         var c = d("pd-card"); if (m.team) c.appendChild(logo(m.team));
         var t = d(); t.style.minWidth = "0"; t.style.overflowWrap = "anywhere";
         var h = document.createElement("b"); h.textContent = "🏆 MVP"; t.appendChild(h);
-        var n = d("", m.name); n.style.cssText = "font-weight:900;font-size:18px;color:#ffe9a8"; t.appendChild(n);
-        var sm = d("", m.kind === "team" ? A(m.team && m.team.players).join("・") : (m.team ? m.team.name : "")); sm.style.cssText = "font-size:12px;color:#c9cde0"; t.appendChild(sm);
+        var n = d("", m.name); n.style.cssText = "font-weight:900;font-size:18px;color:var(--pd-gold)"; t.appendChild(n);
+        var sm = d("", m.kind === "team" ? A(m.team && m.team.players).join("・") : (m.team ? m.team.name : "")); sm.style.cssText = "font-size:12px;color:var(--sub)"; t.appendChild(sm);
         if (m.reason) { var rs = d("", m.reason); rs.style.cssText = "font-size:12px;margin-top:4px;white-space:pre-wrap"; t.appendChild(rs); }
         c.appendChild(t); mw.appendChild(c);
       });
@@ -733,9 +735,21 @@
       to.appendChild(e("div", "サバイバーのキャラは、「傾向」の「自チームの選手」で見られます（BAN/PICKのブラウザで割り当てが記録された分）。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
     }
 
+    function drawAwards(to, a) {                                                          // 優勝チームとMVPを短く書いて、そのあと優勝チームの成績（チーム全体の数字だけ）
+      var c = a.champion, box = sec(to, "🏆 優勝チーム・MVP");
+      if (c) box.appendChild(e("div", "優勝：" + c.team, "font-weight:800;font-size:18px;overflow-wrap:anywhere"));
+      A(a.mvps).forEach(function (m) { box.appendChild(e("div", "MVP：" + m.name + (m.team ? "（" + m.team + "）" : ""), "font-weight:700;overflow-wrap:anywhere")); });
+      if (!c || !N(c.wdl)) return;
+      var b = sec(to, "🏆 " + c.team + "の成績", "1戦＝前半戦または後半戦。"), inc = drawBar(b, "a-champ", true);
+      b.appendChild(e("div", "勝率 " + wr(c.wdl, inc) + "（" + rec(c.wdl) + "）", "font-weight:800;font-size:18px;margin:4px 0"));
+      var two = pair(b);
+      table(sub(two[0], "陣営別"), ["陣営", "勝率", "戦績"], [["サバイバー側", wr(c.s, inc), rec(c.s)], ["ハンター側", wr(c.h, inc), rec(c.h)]]);
+      hangTable(sub(two[1], "吊り人数"), c.hang_s, c.hang_h);
+      if (A(c.maps).length) table(sub(b, "マップ別"), ["マップ", "勝率", "戦績", "平均吊り"], byHang(c.maps, avgOf).map(function (r) { return [String(r.name), wr(r.wdl, inc), rec(r.wdl), Number(r.avg).toFixed(2)]; }), { key: "a-champ-maps", i: 3 });
+    }
     function drawAll(to) {
-      if (p.podium) to.appendChild(podium(p.podium));                                     // 表彰台とMVP（決勝・発表のあと）
       var n = p.min_games || 2;
+      if (p.awards) drawAwards(to, p.awards);
       var tt = sec(to, "🏅 チームの勝率 Top3", n + "戦以上のチームが対象です（4位以下の勝率は出しません。前半戦・後半戦をひとつと数えます。順位は、引き分けを勝ちに含めて決めています）。"), incTT = drawBar(tt, "a-topt", true);
       table(tt, ["チーム", "勝率", "戦績"], A(p.top_teams).map(function (r) { return [r.name, wr(wdl(r), incTT), rec(wdl(r))]; }));
       var tp = sec(to, "🏅 選手の勝率 Top3", n + "戦以上の選手が対象です（4位以下の勝率は出しません。順位は、引き分けを勝ちに含めて決めています）。"), incTP = drawBar(tp, "a-topp", true);
