@@ -888,6 +888,20 @@
         ac.appendChild(btnx(el, "primary", "登録する", function () { if (!SM.ah || SM.an === "") { K.msg("ng", "⚠ ハンター側と結果を選んでください。"); return; } if (confirm(m.next_label + " の結果を登録します。よろしいですか？")) { K.send([{ op: "res_add", match: m.id, hunter: SM.ah, hangs: SM.an, time: SM.at }], "保存中…"); SM.ah = SM.an = SM.at = ""; } }));
         rc.appendChild(ac);
       }
+      if (m.clinched) {
+        var ec = el("div", "card"); ec.style.marginTop = "8px";
+        ec.appendChild(el("div", "", "🏁 " + m.clinched[1] + " の勝利が確定できる点差です（残りの半戦を全勝しても追いつけません）。両チームの出場選手に、残りの半戦をやるかきいて、返事がそろうまで次の半戦を待ちます（どちらかが「やらない」なら終了）。管理者は、下のボタンで強制できます。"));
+        var er = el("div", "row");
+        er.appendChild(btnx(el, "primary", m.clinched[1] + " の勝利を強制確定する", function () { if (confirm(m.clinched[1] + " の勝利を確定します（残りの半戦は行いません）。よろしいですか？")) K.send([{ op: "early_win", match: m.id }], "保存中…"); }));
+        er.appendChild(btnx(el, "", "強制続行（確認をやめる）", function () { if (confirm("選手への確認をやめて、残りの半戦をふだんどおり行います。よろしいですか？")) K.send([{ op: "early_go", match: m.id }], "保存中…"); }));
+        ec.appendChild(er); rc.appendChild(ec);
+      }
+      if (m.early_win) {
+        var uc = el("div", "card"); uc.style.marginTop = "8px";
+        uc.appendChild(el("div", "", "🏁 勝利確定（残りの半戦は行わない）にしています。続けて戦うときは、取り消してください。"));
+        uc.appendChild(btnx(el, "", "確定を取り消す", function () { if (confirm("確定を取り消して、残りの半戦を続けます。よろしいですか？")) K.send([{ op: "early_undo", match: m.id }], "保存中…"); }));
+        rc.appendChild(uc);
+      }
       if (m.status === "undecided") {
         var dc = el("div", "card"); dc.style.marginTop = "8px";
         dc.appendChild(el("div", "", "⚖ 保留の判断：延長戦でも決着しませんでした。勝者を選んでください。"));
