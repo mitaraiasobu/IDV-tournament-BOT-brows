@@ -1030,7 +1030,7 @@
       var sx = el("button", "", brk ? "⏹ 本日の配信を終了" : "⏹ 配信終了"); sx.type = "button"; sx.addEventListener("click", function () { if (confirm(brk ? "ごあいさつ →「本日の全試合が終了しました」の画面 → 暗転、と進めます（大会は終わりません。優勝・賞品・「ありがとうございました」は出しません）。よろしいですか？" : "閉会のごあいさつ →「大会終了」の画面 → 暗転、と進めます。よろしいですか？")) K.send([{ op: "stream_close" }], brk ? "本日の配信終了を頼んでいます…" : "配信終了を頼んでいます…"); });
       var sz = el("button", "", "↺ 最初（真っ黒）に戻す"); sz.type = "button"; sz.addEventListener("click", function () { if (confirm("生配信演出ブラウザを真っ黒に戻します。戻してから2分後に、開会の演出が自動で始まります。BAN/PICKや試合の最中は、終わるのを待ってから戻します。試合は、開会の演出と紹介が終わるまで始まりません。よろしいですか？")) K.send([{ op: "stream_reset" }], "戻しています…"); });
       sr.appendChild(so); sr.appendChild(sx); sr.appendChild(sz); sc.appendChild(sr);
-      sc.appendChild(el("div", "note", "いま：" + (S.close_started ? (S.on_break ? "本日の配信は終了しました（次は第" + S.part + "部）" : "配信終了の演出を始めました") : S.open_started ? "配信の演出が始まっています" : "まだ始めていません") + "。主催者名・決め台詞は「⚙ 大会設定」、配信開始の時刻は「⏱ 時間管理」で決めます。"));
+      sc.appendChild(el("div", "note", "いま：" + (S.close_started ? (S.on_break ? "本日の配信は終了しました（次は第" + S.part + "部）" : "配信終了の演出を始めました") : S.open_started ? "配信の演出が始まっています" : "まだ始めていません") + "。主催者名・決め台詞は「⚙ 大会設定」、配信開始の時刻は「⏱ 時間管理」で決めます。決勝は、最後のトーナメント表になると、約1分で自動で閉会します。"));
       root.appendChild(sc);
       // MVP
       var M = D.mvp || {}, mc = box(el, "🏆 MVP選出", M.enabled ? "チーム・選手のどちらでも、いくつでも選べます。確定すると取り消せません（大会名チャンネルに公開で通知し、本人（チームはリーダー）にもDMを送ります）。" : "MVP選出は「使わない」になっています（⚙ 大会設定で「使う」にできます）。");
