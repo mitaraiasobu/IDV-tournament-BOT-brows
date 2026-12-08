@@ -574,7 +574,8 @@
             opt.interview ? { cat: "インタビュー", big: bg, who: "tcm", dur: msec(pmvi), edit: pEd, xcast: xk("interview", pi - 1) } : { cat: "インタビュー", big: bg, off: true, go: ["interview", "⚙ 使う設定にする"] });
         add(a5, "本日の配信終了", "ごあいさつ → 「本日の全試合が終了しました」の画面 → 暗転（優勝・「ありがとうございました」は出ません）", "", { cat: "閉会", big: bg, who: "c", xcast: xk("close", pi - 1), edit: [E("close_greet_sec", "ごあいさつ", "秒"), E("end_screen_sec", "「本日の全試合が終了しました」の画面", "秒")] });
       }
-      if (st && lead != null && lead !== "") add(addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: xk("open", pi) });
+      var own = pt.own_open ? parseLocal(pt.own_open) : null;                       // この部だけ、日時で決めてある
+      if (own || (st && lead != null && lead !== "")) add(own || addMin(st, -lead), "配信開始（もう一度、開会の演出）", nm + "から", "", { cat: "開会", big: "第" + pt.no + "部", who: "cm", dur: msec(openSec), xcast: xk("open", pi) });
     });
     var last = null;
     (TM.mod_rounds || []).forEach(function (mr) {                                       // モデレーター：ラウンドごとの見守り（担当は、エントリーのページの「🛡 モデレーター」で決める）
