@@ -735,23 +735,8 @@
       to.appendChild(e("div", "サバイバーのキャラは、「傾向」の「自チームの選手」で見られます（BAN/PICKのブラウザで割り当てが記録された分）。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
     }
 
-    function drawAwards(to, a) {                                                          // 優勝チームとMVPを短く書いて、そのあと優勝チームの成績（チーム全体の数字だけ）
-      var c = a.champion, box = sec(to, "🏆 優勝チーム・MVP");
-      if (c) box.appendChild(e("div", "優勝：" + c.team, "font-weight:800;font-size:18px;overflow-wrap:anywhere"));
-      A(a.mvps).forEach(function (m) { box.appendChild(e("div", "MVP：" + m.name + (m.team ? "（" + m.team + "）" : ""), "font-weight:700;overflow-wrap:anywhere")); });
-      if (!c || !N(c.wdl)) return;
-      var b = sec(to, "🏆 " + c.team + "の成績", "1戦＝前半戦または後半戦。"), inc = drawBar(b, "a-champ", true);
-      b.appendChild(e("div", "勝率 " + wr(c.wdl, inc) + "（" + rec(c.wdl) + "）", "font-weight:800;font-size:18px;margin:4px 0"));
-      var two = pair(b);
-      table(sub(two[0], "陣営別"), ["陣営", "勝率", "戦績"], [["サバイバー側", wr(c.s, inc), rec(c.s)], ["ハンター側", wr(c.h, inc), rec(c.h)]]);
-      hangTable(sub(two[1], "吊り人数"), c.hang_s, c.hang_h);
-      if (A(c.maps).length) table(sub(b, "マップ別"), ["マップ", "勝率", "戦績", "平均吊り"], byHang(c.maps, avgOf).map(function (r) { return [String(r.name), wr(r.wdl, inc), rec(r.wdl), Number(r.avg).toFixed(2)]; }), { key: "a-champ-maps", i: 3 });
-    }
     function drawAll(to) {
       var n = p.min_games || 2;
-      if (p.awards) drawAwards(to, p.awards);
-      var tt = sec(to, "🏅 チームの勝率 Top3", n + "戦以上のチームが対象です（4位以下の勝率は出しません。前半戦・後半戦をひとつと数えます。順位は、引き分けを勝ちに含めて決めています）。"), incTT = drawBar(tt, "a-topt", true);
-      table(tt, ["チーム", "勝率", "戦績"], A(p.top_teams).map(function (r) { return [r.name, wr(wdl(r), incTT), rec(wdl(r))]; }));
       var tp = sec(to, "🏅 選手の勝率 Top3", n + "戦以上の選手が対象です（4位以下の勝率は出しません。順位は、引き分けを勝ちに含めて決めています）。"), incTP = drawBar(tp, "a-topp", true);
       table(tp, ["選手", "勝率", "戦績"], A(p.top_players).map(function (r) { return [r.name + (r.team ? "（" + r.team + "）" : ""), wr(wdl(r), incTP), rec(wdl(r))]; }));
       var sd = A(p.side), g = N(sd), ob = sec(to, "大会全体", "結果が入った半戦（前半戦・後半戦）：" + (p.with_result || 0));
