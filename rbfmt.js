@@ -566,6 +566,7 @@
     function byHang(rows, val) { return A(rows).slice().sort(function (a, b) { return val(b) - val(a); }); }   // 平均吊りが高い順（同じなら、元の順）
     function hangAvg(r) { var v = Number(avg(r.hangs)); return isNaN(v) ? -1 : v; }                          // 試合の無いマップは、最後
     function avgOf(r) { return Number(r.avg) || 0; }
+    function esc(a) { return isNaN(Number(a)) ? "—" : (4 - Number(a)).toFixed(2); }          // 平均逃げ（人）＝4 − 平均吊り
     var SIDE = { survivor: "サバイバー", hunter: "ハンター" }, RES = { win: "勝ち", loss: "負け", draw: "引き分け" };
     var card = "background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px";
     var NONE = "color:var(--sub);font-size:13px", p = pub || {};
@@ -646,9 +647,9 @@
       var gs = A(hs).reduce(function (a, b) { return a + b; }, 0), gh = A(hh).reduce(function (a, b) { return a + b; }, 0);
       table(box, ["吊り人数", "サバイバー側", "ハンター側"], [0, 1, 2, 3, 4].map(function (i) { return [i + "吊", (A(hs)[i] || 0) + "（" + pct(A(hs)[i] || 0, gs) + "）", (A(hh)[i] || 0) + "（" + pct(A(hh)[i] || 0, gh) + "）"]; }).concat([["平均", avg(hs), avg(hh)]]));
     }
-    function wdlTable(box, head, rows, label, hangHead, sort) {
+    function wdlTable(box, head, rows, label, hangHead, sort, withEsc) {                 // withEsc：平均の列を「吊り／逃げ」にする（列は増やさない：スマホで隠れないように）
       var inc = drawBar(box, sort.key, true);
-      table(box, [head, "勝率", "戦績"].concat(hangHead ? [hangHead] : []), A(rows).map(function (r) { return [label ? label(r.name) : String(r.name), wr(r.wdl, inc), rec(r.wdl)].concat(hangHead ? [Number(r.avg).toFixed(2)] : []); }), sort);
+      table(box, [head, "勝率", "戦績"].concat(hangHead ? [hangHead + (withEsc ? "／逃げ" : "")] : []), A(rows).map(function (r) { return [label ? label(r.name) : String(r.name), wr(r.wdl, inc), rec(r.wdl)].concat(hangHead ? [Number(r.avg).toFixed(2) + (withEsc ? "／" + esc(r.avg) : "")] : []); }), sort);
     }
     function gameTable(box, games) {
       table(box, ["試合", "相手", "マップ", "結果"], games.map(function (g) { return [(g.round ? g.round + "回戦 " : "") + g.slot + "・" + SIDE[g.side], g.opp, g.map || "—", RES[g.res] + "（" + g.hangs + "吊）"]; }));
@@ -667,7 +668,7 @@
       wdlTable(sec(to, "チーム：相手別"), "相手", m.opps, null, "平均吊り", { key: "t-opps" });
       wdlTable(sec(to, "チーム：回戦別"), "回戦", m.rounds, function (n) { return n ? n + "回戦" : "その他"; }, "平均吊り", { key: "t-rounds" });
       wdlTable(scroller(foldSec(to, "t-hunters", "チーム：使ったハンター")), "キャラ", m.hunters, chip, "平均吊り", { key: "t-hunters" });
-      wdlTable(scroller(foldSec(to, "t-picks", "チーム：PICKしたサバイバー")), "キャラ", m.picks, chip, "平均吊られ", { key: "t-picks" });
+      wdlTable(scroller(foldSec(to, "t-picks", "チーム：PICKしたサバイバー")), "キャラ", m.picks, chip, "平均吊られ", { key: "t-picks" }, true);
       var bb = sec(to, "チーム：BAN");
       var any = false;                                                                     // 上下：陣営（サバイバー・ハンター・マップ）。左：自分たちがBAN／右：相手がBAN
       [["survivor", "サバイバー"], ["hunter", "ハンター"], ["map", "マップ"]].forEach(function (k) {
@@ -726,10 +727,11 @@
         var a = wdl(r), incP = incOf("p-side-" + r.name, true), d = fold(to, key, r.name + (r.me ? "（あなた）" : "") + "　" + (N(a) ? "勝率 " + wr(a, incP) + "（" + rec(a) + "）" : "まだ出場なし"));
         drawBar(d, "p-side-" + r.name, true);
         if (!N(a)) return;
-        table(sub(d, "陣営別"), ["陣営", "勝率", "戦績", "平均吊り"], [["サバイバー", wr(r.s, incP), rec(r.s), avg(r.hang_s)], ["ハンター", wr(r.h, incP), rec(r.h), avg(r.hang_h)]]);
+        table(sub(d, "陣営別"), ["陣営", "勝率", "戦績"], [["サバイバー", wr(r.s, incP), rec(r.s)], ["ハンター", wr(r.h, incP), rec(r.h)]]);
+        table(sub(d, "平均吊り・平均逃げ"), ["陣営", "平均吊り", "平均逃げ"], [["サバイバー", avg(r.hang_s), esc(avg(r.hang_s))], ["ハンター", avg(r.hang_h), esc(avg(r.hang_h))]]);
         hangTable(sub(d, "吊り人数"), r.hang_s, r.hang_h);
-        wdlTable(sub(d, "マップ別"), "マップ", byHang(r.maps, avgOf), null, "平均吊り", { key: "p-maps-" + r.name, i: 3 });
-        if (A(r.chars).length) wdlTable(sub(d, "使ったハンター"), "キャラ", r.chars, chip, "平均吊り", { key: "p-chars-" + r.name });
+        wdlTable(sub(d, "マップ別"), "マップ", byHang(r.maps, avgOf), null, "平均吊り", { key: "p-maps-" + r.name, i: 3 }, true);
+        if (A(r.chars).length) wdlTable(sub(d, "使ったハンター"), "キャラ", r.chars, chip, "平均吊り", { key: "p-chars-" + r.name }, true);
         gameTable(sub(d, "出場した試合"), A(r.games).map(function (n) { return games[n]; }).filter(Boolean));
       });
       to.appendChild(e("div", "サバイバーのキャラは、「傾向」の「自チームの選手」で見られます（BAN/PICKのブラウザで割り当てが記録された分）。", "font-size:12px;color:var(--sub);margin:0 0 12px"));
@@ -744,6 +746,7 @@
       var two = pair(ob);
       table(sub(two[0], "勝敗"), ["結果", "数", "割合"], [["サバイバー勝利", String(sd[0]), pct(sd[0], g)], ["ハンター勝利", String(sd[1]), pct(sd[1], g)], ["引き分け", String(sd[2]), pct(sd[2], g)]]);
       table(sub(two[1], "吊り人数"), ["吊り人数", "数", "割合"], A(p.hangs).map(function (c, i) { return [i + "吊（" + (4 - i) + "逃げ）", String(c), pct(c, g)]; }).concat([["平均", avg(p.hangs), ""]]));
+      function escOf(h) { var v = Number(avg(h)); return isNaN(v) ? null : 4 - v; }
       function sideRows(list, label, inc) { return A(list).map(function (r) { var d = inc ? r.draw : 0; return [label(r), String(r.games), pct(r.survivor + d, r.games), pct(r.hunter + d, r.games), pct(r.draw, r.games), avg(r.hangs)]; }); }
       var HEAD = ["試合数", "サバ勝率", "ハンター勝率", "引分", "平均吊り"];
       var maps = byHang(p.maps, hangAvg), mb = foldSec(to, "a-maps", "マップ別の勝率", "はじめは平均吊りが高い順です。見出しの▼を押すと並び替えます。サバ勝率・ハンター勝率は、勝った半戦の割合です。");
@@ -754,7 +757,7 @@
       var rb = sec(to, "回戦ごと"), incR = drawBar(rb, "a-rounds", false);
       table(rb, ["回戦"].concat(HEAD), sideRows(p.rounds, function (r) { return r.round ? r.round + "回戦" : "その他"; }, incR), { key: "a-rounds" });
       [["hunters", "ハンター"], ["survivors", "サバイバー"]].forEach(function (k) {
-        var box = foldSec(to, "a-" + k[0], k[1] + "のキャラ", "勝率は、そのキャラをPICKしたチームの成績です。");
+        var box = foldSec(to, "a-" + k[0], k[1] + "のキャラ", "勝率は、そのキャラをPICKしたチームの成績です。" + (k[0] === "survivors" ? "平均逃げは、そのキャラが出た半戦で、4人のうち何人逃げたかの平均です（％は4人に対する割合。キャラ1人ごとの脱出は記録していません）。" : ""));
         var grid = e("div", null, "display:flex;flex-direction:column;gap:8px");
         if (!A(p[k[0]]).length) box.appendChild(e("div", "まだ、ありません。", NONE));
         var incC = A(p[k[0]]).length ? drawBar(box, "a-" + k[0], true) : true;
@@ -766,11 +769,12 @@
           t.appendChild(e("div", "勝率 " + wr(a, incC) + "（" + rec(a) + "）", "font-size:12px"));
           var bar = e("div", null, "height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0"); bar.appendChild(e("div", null, "height:100%;background:var(--accent);width:" + (g ? won / g * 100 : 0) + "%")); t.appendChild(bar);
           t.appendChild(e("div", "PICK " + r.picks + "・BAN " + r.bans + (k[0] === "hunters" && g ? "・平均" + avg(r.hangs) + "吊" : ""), "font-size:12px;color:var(--sub)"));
+          var out = escOf(r.hangs); if (k[0] === "survivors" && out !== null) t.appendChild(e("div", "平均逃げ " + out.toFixed(2) + "人（" + Math.round(out / 4 * 100) + "%）", "font-size:12px;font-weight:700"));
           grid.appendChild(c);
           var hg = Number(avg(r.hangs));
-          return { el: c, v: [r.picks, g ? won / g : null, r.bans, g && !isNaN(hg) ? hg : null] };
+          return { el: c, v: [r.picks, g ? won / g : null, r.bans, k[0] === "survivors" ? out : g && !isNaN(hg) ? hg : null] };
         });
-        var keys = ["PICK", "勝率", "BAN"].concat(k[0] === "hunters" ? ["平均吊り"] : []), skey = "a-" + k[0];
+        var keys = ["PICK", "勝率", "BAN"].concat([k[0] === "hunters" ? "平均吊り" : "平均逃げ"]), skey = "a-" + k[0];
         var bar = e("div", null, "display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"), tabs = [];
         var apply = function () {
           var st = STATS_SORT[skey] || { i: 0, dir: -1 };
